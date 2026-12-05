@@ -964,9 +964,30 @@ const UPKEEP={eye:.2,eye2:.15,legs:.15,legs2:.15,cilia:.15,fangs:.08,tent:.15,tc
 // шипы работают как защита, только если подняты (складные — только когда ощетинилась)
 const spk=a=>a.oops!=='inSpike'&&has(a,'spikes')&&!(a.spOff>0)&&(!has(a,'sfold')||a.bris>0||a.ball>0);
 // хищник укололся о шипы: теряет сытость (и отстаёт — см. a.miss при укусе)
+// ===== пищевые связи нового мира: кто кого ест, кто кого кормит, кто кому мешает =====
+// сидячие (трубач, губка, полип, грибница) строят риф: затеняют дно и кормят друг друга
+const REEF={stentor:1,sponge:1,biped:1,fungus:1};
+// фаг — вирус бактерий: заражает спирилл, простые капли и старые ветви, а клетки с ядром ему не по зубам
+const NOPHAGE={stentor:1,volvox:1,sponge:1,fungus:1,neuron:1,slime:1,biped:1};
+function webTick(a,d,di,dt){if(a.held||a.z||a.stoneT>0||a.swal)return;a.wbT=(a.wbT??Math.random()*.5)-dt;if(a.wbT>0)return;a.wbT=.5;
+ const b=a.G.bent,ra=rad(a),near=(R2,f)=>{for(const v of d.ams){if(v===a||v.held||v.z||v.swal)continue;const dd=Math.hypot(v.x-a.x,v.y-a.y);if(dd<R2+ra+rad(v))f(v,dd)}};
+ // трубач: воронка затягивает мелких чужих без пути и глотает целиком
+ if(b==='stentor'&&!(a.nap>0))near(55,(v,dd)=>{if(kin(a,v)||v.G.bent||rad(v)>ra*.62)return;const an=Math.atan2(a.y-v.y,a.x-v.x);v.x+=Math.cos(an)*7;v.y+=Math.sin(an)*7;
+  if(dd<ra+rad(v)*.7&&Math.random()<.4){a.e+=.18+Math.max(0,v.e)*.5;v.swal=1;v.e=0;a.chomp=.4;a.pop=.5;vfx(di,'bite',v.x,v.y,{r:rad(v)});ev(di,'трубач затянул воронкой мелкую амёбу')}});
+ // грибница: фаг, попавший на её гифы, переваривается
+ else if(b==='fungus'&&d.myc&&d.myc.length){const own=d.myc.filter(m=>m.lin===a.lin);for(const v of d.ams){if(v.swal||v.held||v.G.bent!=='phage'||kin(a,v))continue;
+  if(own.some(m=>Math.hypot(m.x-v.x,m.y-v.y)<14)&&Math.random()<.3){a.e+=.3;v.swal=1;v.e=0;a.chomp=.3;vfx(di,'goo',v.x,v.y,{r:rad(v)*.8,h:a.hue});ev(di,'грибница переварила фага на своих гифах');break}}}
+ // спирилла: ввинчивается в губку и пьёт её
+ else if(b==='spiral')near(3,v=>{if(v.G.bent!=='sponge'||kin(a,v))return;v.e-=.05;a.e+=.05;v.pop=.4;a.chomp=.25;vfx(di,'crumb',v.x,v.y,{h:v.hue});if(Math.random()<.2)ev(di,'спириллы сверлят губку')});
+ // вольвокс: кормится светом, а под рифом тень, он голодает и уплывает
+ else if(b==='volvox'){let sh=null;near(70,v=>{if(REEF[v.G.bent])sh=v});const nv=d.ams.reduce((n,v)=>n+(v.G.bent==='volvox'?1:0),0),lux=Math.min(1,3/Math.max(1,nv));if(!sh)a.e+=.03*lux-.008*(1-lux);else{a.e-=.006;const an=Math.atan2(a.y-sh.y,a.x-sh.x);a.x+=Math.cos(an)*5;a.y+=Math.sin(an)*5}}
+ // губка: цедит воду и подкармливает соседей по рифу
+ else if(b==='sponge')near(18,v=>{if(!REEF[v.G.bent]||v.e>1.2)return;v.e+=.012;a.e-=.006});
+ // слизевик: ест чужие гифы, так что грибница и слизевик воюют за дно
+ if(b==='slime'&&d.myc&&d.myc.length){let n=0;for(let i=d.myc.length-1;i>=0&&n<3;i--){const m=d.myc[i];if(m.lin===a.lin||Math.hypot(m.x-a.x,m.y-a.y)>ra+10)continue;d.myc.splice(i,1);a.e+=.02;n++}if(n){a.chomp=.25;if(Math.random()<.15)ev(di,'слизевик объедает чужую грибницу')}}}
 function planTick(a,d,di,dt){if(a.sboost>0)a.sboost-=dt;if(a.held||a.z)return;const b=a.G.bent;
  if(a.inf>0){a.inf-=dt;a.e-=.012*dt;if(a.inf<=0){a.inf=0;if(a.e>.25&&d.ams.length<MAXA&&a.infG){a.e-=.25;a.pop=1;const an=R(0,TAU),k=newAm({x:a.x+Math.cos(an)*10,y:a.y+Math.sin(an)*10,e:.5,hue:a.infH,lin:a.infL,G:a.infG,g:.6,pop:1,gen:2});if(a.infN)k.gn=a.infN;d.ams.push(k);vfx(di,'splat',a.x,a.y,{r:rad(a)});if(audible(di))snd.plop()}a.infG=null}}
- if(b==='phage'){a.pjT=(a.pjT??R(2,5))-dt;if(a.pjT<=0){a.pjT=1;for(const v of d.ams){if(v===a||v.held||v.z||v.inf>0||v.bub>0||v.G.bent==='phage'||kin(a,v))continue;if(Math.hypot(v.x-a.x,v.y-a.y)<rad(a)+rad(v)+6){v.inf=7;v.infG=GEN.copy(a.G);v.infL=a.lin;v.infH=a.hue;v.infN=a.gn?Object.assign({},a.gn):null;v.pop=.6;a.pjT=R(9,14);a.bite=.45;emote(v,'fear');vfx(di,'hit',v.x,v.y,{r:rad(v)});ev(di,linDesc(a)+' впрыснули себя в '+linDesc(v));break}}}}
+ if(b==='phage'){a.pjT=(a.pjT??R(2,5))-dt;if(a.pjT<=0){a.pjT=1;for(const v of d.ams){if(v===a||v.held||v.z||v.inf>0||v.bub>0||v.G.bent==='phage'||NOPHAGE[v.G.bent]||kin(a,v))continue;if(Math.hypot(v.x-a.x,v.y-a.y)<rad(a)+rad(v)+6){v.inf=7;v.infG=GEN.copy(a.G);v.infL=a.lin;v.infH=a.hue;v.infN=a.gn?Object.assign({},a.gn):null;v.pop=.6;a.pjT=R(9,14);a.bite=.45;emote(v,'fear');vfx(di,'hit',v.x,v.y,{r:rad(v)});ev(di,linDesc(a)+' впрыснули себя в '+linDesc(v));break}}}}
  else if(b==='fungus'){const M=d.myc=d.myc||[];a.myT=(a.myT??1)-dt;if(a.myT<=0){a.myT=R(1.6,3);const own=M.filter(m=>m.lin===a.lin&&!(m.dead>0));if(own.length<70){const src=own.length&&Math.random()<.8?own[Math.floor(Math.random()*own.length)]:a,an=R(0,TAU),q=clampXY(src.x+Math.cos(an)*R(16,28),src.y+Math.sin(an)*R(16,28),DR*.9);M.push({x:q[0],y:q[1],px:src.x,py:src.y,lin:a.lin,hue:a.hue,t:0,k:R(-1,1)})}}
   a.mdT=(a.mdT||0)-dt;if(a.mdT<=0){a.mdT=.5;const own=M.filter(m=>m.lin===a.lin);for(const m of own){for(let i=d.food.length-1;i>=0;i--){const f=d.food[i];if(Math.hypot(f.x-m.x,f.y-m.y)<13&&Math.random()<.25){a.e+=fval(f)*.7;d.food.splice(i,1);a.chomp=.25;vfx(di,'puff',m.x,m.y,{r:6})}}for(const c of d.corpses||[])if(!c.held&&Math.hypot(c.x-m.x,c.y-m.y)<16){c.t+=1.2;a.e+=.012}for(const v of d.ams)if(v!==a&&!kin(a,v)&&Math.hypot(v.x-m.x,v.y-m.y)<12)v.nslow=.35}}}
  else if(b==='slime'){const Sl=d.slime=d.slime||[];if(a.slx===undefined||Math.hypot(a.x-a.slx,a.y-a.sly)>15){a.slx=a.x;a.sly=a.y;Sl.push({x:a.x,y:a.y+rad(a)*.3,t:0,lin:a.lin,hue:a.hue,r:rad(a)*.55});if(Sl.length>220)Sl.shift()}
@@ -1524,7 +1545,7 @@ function upDish(d,di,dt){parasites(d,di,dt);fights(d,di,dt);{const c={},n=d.ams.
   if(F0==='shrimp')shrimpEat(a,d,r,di,dt);
   if(a.lhost&&!a.lch){const h=ams.find(b=>b.id===a.lhost);if(!h||h.held||Math.hypot(h.x-a.x,h.y-a.y)>r+rad(h)+3)a.lhost=h&&!h.held&&Math.hypot(h.x-a.x,h.y-a.y)<260?a.lhost:null;else{a.lch=h.id;a.lT=0;a.lhost=null;a.pop=.5;if(audible(di))snd.plop()}}
   // кислота: рядом еда — выпустить лужу (не чаще раза в 5–7 с)
-  planTick(a,d,di,dt);if(a.G.bent==='stentor'&&!a.held&&!(a.nap>0))for(const f of d.food){const dx=a.x-f.x,dy=a.y-f.y,dd=Math.hypot(dx,dy);if(dd<78&&dd>5){const k=26*dt/dd;f.x+=dx*k-dy*k*.7;f.y+=dy*k+dx*k*.7}}
+  planTick(a,d,di,dt);webTick(a,d,di,dt);if(a.G.bent==='stentor'&&!a.held&&!(a.nap>0))for(const f of d.food){const dx=a.x-f.x,dy=a.y-f.y,dd=Math.hypot(dx,dy);if(dd<78&&dd>5){const k=26*dt/dd;f.x+=dx*k-dy*k*.7;f.y+=dy*k+dx*k*.7}}
   if(has(a,'acid')&&!farm){a.acT=(a.acT||0)-dt;if(a.acT<=0&&(d.food.some(f=>Math.hypot(f.x-a.x,f.y-a.y)<55)||has(a,'ascav')&&(d.corpses||[]).some(c=>!c.held&&Math.hypot(c.x-a.x,c.y-a.y)<55))){(d.acid=d.acid||[]).push({x:a.x,y:a.y,R:form(a)==='slug'?72:52,t:0,life:4,own:a.id,hue:a.hue});a.acT=R(5,7);a.e-=form(a)==='slug'||form(a)==='butt'?.02:.03;if(audible(di))snd.plop()}}
   // паутинка: раз в 8–11 с плетёт сеть там, где сейчас находится
   if(has(a,'web')&&a.oops!=='cocoon'){a.wbT=(a.wbT??R(2,5))-dt;
@@ -1552,7 +1573,7 @@ function upDish(d,di,dt){parasites(d,di,dt);fights(d,di,dt);{const c={},n=d.ams.
   if(dd<m*1.2&&kin(a,b)){share(a,b,dt);share(b,a,dt)}}
  stoneHit(d,ams);
  if(eaten.size)d.ams=ams.filter(a=>!eaten.has(a));
- for(const a of dead){const i=d.ams.indexOf(a);if(i<0)continue;if(!a.z)for(const p of d.ams)if(p.fin==='plaksa'&&p!==a&&kin(p,a)&&Math.hypot(p.x-a.x,p.y-a.y)<160){p.cry=6;p.spcd=0;if(!FF)txt(di,p.x,p.y-rad(p)-6,'ы-ы-ы','#2f74c8')}if(a.mobT>0){const o=(d.lins||{})[a.mobBy];if(has(a,'fangs')||has(a,'tclaw'))ev(di,'стая '+(o?o.desc:'')+' забила хищника у своего гнезда')}else if(!a.z)learn(d,a,'hunger',.25);d.ams.splice(i,1);if(rareDeath(d,di,a)){if(sel===a)closeCard();continue}vfx(di,'puff',a.x,a.y,{r:rad(a)});vfx(di,'ghost',a.x,a.y-rad(a)*.4,{r:rad(a)});d.corpses.push({x:a.x,y:a.y,r:rad(a),hue:a.hue,a:a.a,t:0,id:a.id,f:a.fin||form(a)||'drop',fl:a._f||1,m:a.muts.slice(),G:GEN.copy(a.G)})
+ for(const a of dead){const i=d.ams.indexOf(a);if(i<0)continue;if(a.swal){d.ams.splice(i,1);if(sel===a)closeCard();continue}if(!a.z)for(const p of d.ams)if(p.fin==='plaksa'&&p!==a&&kin(p,a)&&Math.hypot(p.x-a.x,p.y-a.y)<160){p.cry=6;p.spcd=0;if(!FF)txt(di,p.x,p.y-rad(p)-6,'ы-ы-ы','#2f74c8')}if(a.mobT>0){const o=(d.lins||{})[a.mobBy];if(has(a,'fangs')||has(a,'tclaw'))ev(di,'стая '+(o?o.desc:'')+' забила хищника у своего гнезда')}else if(!a.z)learn(d,a,'hunger',.25);d.ams.splice(i,1);if(rareDeath(d,di,a)){if(sel===a)closeCard();continue}vfx(di,'puff',a.x,a.y,{r:rad(a)});vfx(di,'ghost',a.x,a.y-rad(a)*.4,{r:rad(a)});d.corpses.push({x:a.x,y:a.y,r:rad(a),hue:a.hue,a:a.a,t:0,id:a.id,f:a.fin||form(a)||'drop',fl:a._f||1,m:a.muts.slice(),G:GEN.copy(a.G)})
   txt(di,a.x,a.y-10,'✝ с голоду');if(audible(di))snd.die();if(sel===a)closeCard()}
  for(const z of rise)if(d.ams.length<MAXA+4)d.ams.push(z); // зомби и возрождённые — с небольшим запасом сверх лимита
  for(const a of divs)if(d.ams.includes(a)){if(layKind(a))layEggs(d,di,a);else divide(d,di,a)}
