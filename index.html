@@ -179,7 +179,7 @@ function mutate0(G){
  for(let k=0;k<10&&!msg;k++){const r=Math.random()*s;msg=opts[Wc.findIndex(v=>v>=r)][1]()}
  if(!msg)return null;
  G.step++;
- if(!G.bent&&(Object.keys(S).length>=3&&G.step>=5||G.pre&&G.step>=4)){let best=G.pre||null,bv=-1e9;if(!best)for(const k in BENT){const v=Object.keys(S).reduce((a,t)=>a+(Math.min(BENT[k].t[t]||0,2.5)||-1.5),-(BENT[k].bias||0))+rnd(0,6)-(TAKEN&&TAKEN[k]?2+TAKEN[k]*5:0);if(v>bv){bv=v;best=k}}
+ if(!G.bent&&(Object.keys(S).length>=3&&G.step>=5||G.pre&&G.step>=4)){let best=G.pre||null,bv=-1e9;if(!best)for(const k in BENT){const v=Object.keys(S).reduce((a,t)=>a+(Math.min(BENT[k].t[t]||0,2.5)||-1.5),-(BENT[k].bias||0)-(BENT[k].plan||k==='leuko'?0:5))+rnd(0,6)-(TAKEN&&TAKEN[k]?2+TAKEN[k]*5:0);if(v>bv){bv=v;best=k}}
   G.bent=best;msg+=`. Род выбрал путь: <b>${BENT[best].n}</b>`}
  return msg}
 const FEM={капля:1,гусеница:1,муха:1,рыба:1,звезда:1,спирилла:1,губка:1,грибница:1,пасть:1};
@@ -193,7 +193,7 @@ function nameOf0(G){const S=G.s,B=G.bent?BENT[G.bent]:null,Aj=[],ad=(t,min,word)
 
 /* ====================== геометрия тела ====================== */
 function nodes(G,t){ // голова и узлы хребта. t===null — статичная поза
- const st=t===null,b=st||!G.vb?G.b:G.vb,B=G.bent?BENT[G.bent]:null,seg=!!(B&&B.seg),br=st?1:1+.012*Math.sin(t*2),Rh=R0*b.head*br,N=[{x:0,y:0,r:Rh,u:0,th:b.up*PI/2}];
+ const st=t===null,b=st||!G.vb?G.b:G.vb,B=G.bent?BENT[G.bent]:null,seg=!!(B&&B.seg),br=1,Rh=R0*b.head*br,N=[{x:0,y:0,r:Rh,u:0,th:b.up*PI/2}];
  const m=b.len*(seg?1:2.4),n=Math.ceil(m-1e-6);let x=0,y=0,pr=Rh;
  for(let i=1;i<=n;i++){const f=i<n?1:m-(n-1),u=Math.min(1,i/Math.max(m,1e-6)),r=R0*b.body*br*(seg?1-b.taper*u*.6:(1-b.taper*Math.pow(u,1.5))*(1-b.neck*Math.max(0,1-u/.3)))*(.55+.45*f),
    th=b.up*PI/2+b.wave*Math.sin(u*5.5+G.seed)*.85+(st?0:b.wave*Math.sin(t*2.2-u*6)*.1),d=(pr+r)*(seg?.6:i===1?.52:.36)*f;
@@ -224,10 +224,10 @@ function topSlots(S){const used=[],out={},free=(a,w)=>used.every(u=>Math.abs(u[0
 
 /* ====================== другие планы тела: не «голова с лицом», а свои силуэты ====================== */
 const PLAN={
- stentor({G,t,st,P,S,L,E,mv}){const Lm=L('mouth'),Lt=L('tail'),Le=L('eye'),Ls=L('spike'),tt=st?0:t,con=st?0:Math.min(1,mv*1.6),
-   H=R0*(1.5+.38*Lt)*(1-.5*con),W=R0*(.62+.14*Lm)*(1-.25*con),fw=R0*(.16+.03*Lt),sway=st?0:Math.sin(tt*1.3+G.seed)*R0*.16*(1-con),gulp=st?0:(G.chomp||0),
+ stentor({G,t,st,P,S,L,E,mv}){const Lm=L('mouth'),Lt=L('tail'),Le=L('eye'),Ls=L('spike'),tt=st?0:t,con=st?0:mv>.3?1:0,
+   H=R0*(1.5+.38*Lt)*(1-.5*con),W=R0*(.62+.14*Lm)*(1-.25*con),fw=R0*(.16+.03*Lt),sway=0,gulp=st?0:(G.chomp||0),
    mx=-R0*.25+sway,my=-H*.55,fy=H*.45,ry=W*(.36+.3*gulp),cl2=R0*(.16+.04*Lm);
-  E(mx,my,W+cl2+LW);E(0,fy,fw+R0*.3+LW);if(G.chim==='radio')E(mx,my-R0*1.15,R0*.55);
+  E(mx,my,W+cl2+LW);E(0,fy,fw*(Lt>2?1.1:.5)+LW);if(G.chim==='radio')E(mx,my-R0*1.15,R0*.55);
   return c=>{c.lineCap=c.lineJoin='round';
    const side=(u,s)=>{const v=1-u,x0=mx+s*W,x1=mx+s*W*.95,x2=s*fw*1.2,x3=s*fw,y0=my,y1=my+H*.5,y2=fy-H*.45,y3=fy;return[v*v*v*x0+3*v*v*u*x1+3*v*u*u*x2+u*u*u*x3,v*v*v*y0+3*v*v*u*y1+3*v*u*u*y2+u*u*u*y3]};
    if(Ls>.04){const n=Math.round(1+Ls),z=R0*(.13+.05*Ls),ps=[];for(let i=0;i<n;i++)for(const s of[-1,1]){const u=.2+.5*(n>1?i/(n-1):.5),q=side(u,s),p=new Path2D();p.moveTo(q[0],q[1]-z*.55);p.lineTo(q[0]+s*z*1.9,q[1]-z*.2);p.lineTo(q[0],q[1]+z*.55);p.closePath();ps.push(p)}piece(c,ps,BONE,LW*.7)}
@@ -275,7 +275,7 @@ const PLAN={
    const ne=S.eye?Math.min(S.eye.n,2):0;for(let i=0;i<ne;i++)drawEye(c,hd[0]-w*.12+i*w*1.05,hd[1]-w*.06,R0*(.045+.02*Le),{bead:true,ph:G.seed},t,'rgba(0,0,0,0)',P.d)}}};
 
 Object.assign(PLAN,{
- phage({G,t,st,P,S,L,E,mv}){const Lsh=L('shell'),Ll=L('leg'),Le=L('eye'),Lm=L('mouth'),tt=st?0:t,Rh=R0*(.5+.1*Lsh),gy=R0*(.75+.07*Ll),py=R0*.12,ny=-R0*(.42+.05*Ll),hy=ny-Rh*.82,np=Math.min(4,2+(S.leg?S.leg.n:1)),wp=G.wp===undefined?tt*8:G.wp,sa=Math.min(1,mv*3),bob=st?0:Math.sin(tt*2.2+G.seed)*R0*.03,nd=Lm>.04?R0*(.12+.1*Lm):0,
+ phage({G,t,st,P,S,L,E,mv}){const Lsh=L('shell'),Ll=L('leg'),Le=L('eye'),Lm=L('mouth'),tt=st?0:t,Rh=R0*(.5+.1*Lsh),gy=R0*(.75+.07*Ll),py=R0*.12,ny=-R0*(.42+.05*Ll),hy=ny-Rh*.82,np=Math.min(4,2+(S.leg?S.leg.n:1)),wp=G.wp===undefined?tt*8:G.wp,sa=Math.min(1,mv*3),bob=0,nd=Lm>.04?R0*(.12+.1*Lm):0,
    legs=[];for(let i=0;i<np;i++)for(const s of[-1,1]){const f=i*1.3+(s>0?PI:0),dx=st?0:Math.sin(wp+f)*R0*.16*sa,lf=st?0:Math.max(0,Math.cos(wp+f))*R0*.12*sa,sp=.45+.34*i;legs.push([[s*R0*.22,py],[s*R0*(sp+.1),py-R0*(.42-.05*i)],[s*R0*(sp+.5)+dx,gy-lf]])}
   E(0,hy,Rh+LW);E(-R0*.5,gy,0);E(R0*.5,gy,0);for(const l of legs)E(l[2][0],l[2][1],LW+3);
   return c=>{c.lineCap=c.lineJoin='round';const leg=()=>{c.beginPath();for(const l of legs){c.moveTo(l[0][0],l[0][1]);c.lineTo(l[1][0],l[1][1]);c.lineTo(l[2][0],l[2][1])}c.stroke()};
@@ -314,7 +314,7 @@ Object.assign(PLAN,{
 
 Object.assign(PLAN,{
  fungus({G,t,st,P,S,L,E,mv}){const Lk=L('stalk'),Lm=L('mouth'),Le=L('eye'),tt=st?0:t,n=Math.min(6,2+Math.round(Lk)+(S.stalk?S.stalk.n-1:0)),by=R0*.55,brain=G.chim==='brain',ne=S.eye&&!brain?Math.min(2,S.eye.n):0,T=[];
-  for(let i=0;i<n;i++){const u=n>1?i/(n-1):.5,k=.55+.6*hs(i+1,G.seed)+(Math.abs(u-.5)<.26?.3:0),h=R0*(.55+.2*Lk)*k,sw=st?0:Math.sin(tt*1.2+i*1.9)*R0*.06,bx=(u-.5)*R0*1.5,tx=bx+(u-.5)*R0*.5+sw,ty=by-R0*.25-h,cw=R0*(.34+.035*Lk)*(.75+.5*hs(i+4,G.seed));T.push({bx,tx,ty,cw,z:hs(i+9,G.seed)});E(tx,ty-cw*.6,cw+LW)}
+  for(let i=0;i<n;i++){const u=n>1?i/(n-1):.5,k=.55+.6*hs(i+1,G.seed)+(Math.abs(u-.5)<.26?.3:0),h=R0*(.55+.2*Lk)*k,sw=0,bx=(u-.5)*R0*1.5,tx=bx+(u-.5)*R0*.5+sw,ty=by-R0*.25-h,cw=R0*(.34+.035*Lk)*(.75+.5*hs(i+4,G.seed));T.push({bx,tx,ty,cw,z:hs(i+9,G.seed)});E(tx,ty-cw*.6,cw+LW)}
   T.sort((a,b)=>a.z-b.z);E(-R0*1.25,by,0);E(R0*1.25,by,0);E(0,by+R0*.5,0);const btop=Math.min(...T.map(q=>q.ty-q.cw*.7)),bx0=0,by0=btop-R0*.32,brx=R0*.78,bry=R0*.5,pulse=st?1:1+.035*Math.sin(tt*2.2);if(brain)E(bx0,by0,brx+LW*2);
   return c=>{c.lineCap=c.lineJoin='round';c.fillStyle='rgba(235,225,255,.16)';c.beginPath();c.ellipse(0,by+R0*.3,R0*1.25,R0*.15,0,0,TAU);c.fill();
    const base=[circ(-R0*.5,by+R0*.05,R0*.45),circ(0,by-R0*.02,R0*.5),circ(R0*.5,by+R0*.05,R0*.45),circ(-R0*.88,by+R0*.2,R0*.26),circ(R0*.88,by+R0*.2,R0*.26)],stems=[];for(const q of T)stems.push(...linePaths({P:[[q.bx,by-R0*.15],[(q.bx*.4+q.tx*.6),(by+q.ty)/2],[q.tx,q.ty]],w0:R0*.3,w1:R0*.2}));piece(c,[...base,...stems],P.t);
@@ -356,7 +356,7 @@ Object.assign(PLAN,{
    if(S.eye){const d=(Rb+Rm+Rb*.13)/2+Rb*.02;for(const sx of[-1,1]){const a=-PI/2+sx*.78;drawEye(c,cx+Math.cos(a)*d,Math.sin(a)*d,Math.min(R0*(.07+.03*Le),(Rb-Rm)*.32),{bead:true,ph:G.seed},t,'rgba(0,0,0,0)',P.d)}}c.strokeStyle='#fff';c.lineWidth=2.6;c.beginPath();c.arc(0,0,Rb*.86,PI*1.08,PI*1.22);c.stroke()}}});
 
 Object.assign(PLAN,{
- weaver({G,t,st,P,S,L,E,mv}){const Ll=L('leg'),Le=L('eye'),Lm=L('mouth'),Ls=L('spike'),tt=st?0:t,Rb=R0*.52,np=Math.min(4,Math.max(2,(S.leg?S.leg.n:1)+1)),gy=R0*.8,wp=G.wp===undefined?tt*8:G.wp,sa=Math.min(1,mv*3),bob=st?0:Math.sin(tt*2.6+G.seed)*R0*.04,kh=R0*(.75+.16*Ll),ne=S.eye?Math.min(S.eye.n,2):0,er=R0*(.065+.012*Le),legs=[];
+ weaver({G,t,st,P,S,L,E,mv}){const Ll=L('leg'),Le=L('eye'),Lm=L('mouth'),Ls=L('spike'),tt=st?0:t,Rb=R0*.52,np=Math.min(4,Math.max(2,(S.leg?S.leg.n:1)+1)),gy=R0*.8,wp=G.wp===undefined?tt*8:G.wp,sa=Math.min(1,mv*3),bob=0,kh=R0*(.75+.16*Ll),ne=S.eye?Math.min(S.eye.n,2):0,er=R0*(.065+.012*Le),legs=[];
   for(let i=0;i<np;i++)for(const s of[-1,1]){const f=i*1.4+(s>0?PI:0),dx=st?0:Math.sin(wp+f)*R0*.18*sa,lf=st?0:Math.max(0,Math.cos(wp+f))*R0*.14*sa,sp=.75+.34*i;legs.push([[s*Rb*.6,bob],[s*R0*(sp*.62),-kh*(1-.12*i)+bob],[s*R0*(sp+.45)+dx,gy-lf]])}
   for(const l of legs){E(l[1][0],l[1][1],LW+4);E(l[2][0],l[2][1],LW+3)}E(0,bob-Rb*.4-er*2.2,er+LW);E(-Rb-LW,gy,0);E(Rb+LW,gy,0);
   return c=>{c.lineCap=c.lineJoin='round';const leg=()=>{c.beginPath();for(const l of legs){c.moveTo(l[0][0],l[0][1]);c.quadraticCurveTo(l[1][0],l[1][1]-R0*.1,l[1][0]*1.15,l[1][1]);c.lineTo(l[2][0],l[2][1])}c.stroke()};
@@ -366,7 +366,7 @@ Object.assign(PLAN,{
    const hx=-Rb*.15,hy2=bob-Rb*.62,hr=Rb*.62,eyes=[];if(ne)for(const sx of[-1,1])eyes.push([hx+sx*hr*.52,hy2-hr*.08,er]);
    piece(c,[circ(0,bob,Rb)],P.b);c.save();c.beginPath();c.arc(0,bob,Rb,0,TAU);c.clip();c.fillStyle=P.d;c.beginPath();c.arc(-Rb*.28,bob-Rb*.3,Rb*1.08,0,TAU);c.rect(-Rb*3,-Rb*3,Rb*6,Rb*6);c.fill('evenodd');c.restore();piece(c,[circ(hx,hy2,hr)],P.b);c.strokeStyle='#fff';c.lineWidth=2.2;c.beginPath();c.arc(hx,hy2,hr*.72,PI*1.12,PI*1.4);c.stroke();c.fillStyle=P.dd;for(let k=0;k<4;k++){c.beginPath();c.arc(Rb*(.1+.5*hs(k,G.seed)),bob+Rb*(-.2+.7*hs(k,G.seed+3)),Rb*.09,0,TAU);c.fill()}
    for(const e of eyes)drawEye(c,e[0],e[1],e[2],{bead:true,ph:G.seed},t,'rgba(0,0,0,0)',P.d);if(ne){c.strokeStyle=INK;c.lineWidth=LW*.8;c.beginPath();c.moveTo(hx-hr*.12,hy2+hr*.2);c.lineTo(hx+hr*.12,hy2+hr*.2);c.stroke()}}},
- polyp({G,t,st,P,S,L,E,mv}){const Ll=L('leg'),La=L('arm'),Le=L('eye'),Lm=L('mouth'),Lh=L('horn'),tt=st?0:t,gy=R0*.95,H=R0*(1.25+.13*Ll),tw=R0*.34,wp=G.wp===undefined?tt*8:G.wp,sa=Math.min(1,mv*3),sw=st?0:Math.sin(tt*1.5+G.seed)*R0*.1,top=[sw-R0*.1,gy-H],mid=[sw*.5,gy-H*.55],Rc=R0*(.34+.06*Lm),np=Math.round(5+Lm),al=R0*(.6+.22*La),feet=[],arms=[];
+ polyp({G,t,st,P,S,L,E,mv}){const Ll=L('leg'),La=L('arm'),Le=L('eye'),Lm=L('mouth'),Lh=L('horn'),tt=st?0:t,gy=R0*.95,H=R0*(1.25+.13*Ll),tw=R0*.34,wp=G.wp===undefined?tt*8:G.wp,sa=Math.min(1,mv*3),sw=0,top=[sw-R0*.1,gy-H],mid=[sw*.5,gy-H*.55],Rc=R0*(.34+.06*Lm),np=Math.round(5+Lm),al=R0*(.6+.22*La),feet=[],arms=[];
   if(Ll>.04)for(const s of[-1,1]){const f=s>0?PI:0,dx=st?0:Math.sin(wp+f)*R0*.16*sa,lf=st?0:Math.max(0,Math.cos(wp+f))*R0*.12*sa;feet.push([[s*tw*.3,gy-R0*.45],[s*R0*.3+dx*.5,gy-R0*.2],[s*R0*.42+dx,gy-lf]])}
   if(La>.04)for(const s of[-1,1]){const a=-.3+(st?0:Math.sin(tt*1.9+s*2)*.25)-(st?0:(G.chomp||0)*1.2),ex=mid[0]+s*al*Math.cos(a)*.9,ey=mid[1]-R0*.1+al*Math.sin(a)*.8;arms.push([[mid[0]+s*tw*.4,mid[1]-R0*.1],[mid[0]+s*al*.55,mid[1]+R0*.12],[ex,ey],s]);E(ex+s*R0*.2,ey,R0*.22+LW)}
   E(top[0],top[1],Rc+R0*.3+LW);E(-R0*.6,gy,0);E(R0*.6,gy,0);
