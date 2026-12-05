@@ -1219,7 +1219,9 @@ function flame(x,y,s,t,sd,gl=1){if(!isFinite(x+y+s))return;const f=1+.18*Math.si
  L(1,'#d9442a');L(.72,'#f08a2c');L(.42,'#ffd95a')}
 function drawRareGround(d,i,t,lw){
  drawSlime(d,t,lw);drawMyc(d,t,lw);drawNests(d,t,lw);
- for(const s of d.stones||[]){g.globalAlpha=Math.min(1,s.t*3)*Math.min(1,(s.life-s.t)/3);const z=11*Math.min(1,.5+s.t*2);g.fillStyle='rgba(0,0,0,.32)';g.beginPath();g.roundRect(s.x-z+2,s.y-z+5,z*2,z*2,4);g.fill();g.beginPath();g.roundRect(s.x-z,s.y-z,z*2,z*2,4);{const q=g.createLinearGradient(0,s.y-z,0,s.y+z);q.addColorStop(0,'#c6bfb2');q.addColorStop(.35,'#9a9388');q.addColorStop(1,'#5e584f');g.fillStyle=q}g.fill();g.lineWidth=2.2*lw;g.strokeStyle='#120c18';g.stroke();g.fillStyle='rgba(255,250,235,.5)';g.beginPath();g.roundRect(s.x-z+3,s.y-z+2.5,z*2-6,3.5,1.75);g.fill();g.globalAlpha=1}
+ for(const s of d.stones||[]){g.globalAlpha=Math.min(1,s.t*3)*Math.min(1,(s.life-s.t)/3);const z=11*Math.min(1,.5+s.t*2),m=(Math.round(s.x/22)+Math.round(s.y/22))%2?-1:1,P=(x,y)=>[s.x+m*x*z,s.y+y*z],A=P(-1,-.3),B=P(-.2,-1),C=P(.7,-.8),D=P(1,-.1),E2=P(.6,1),F=P(-.7,1),M=P(-.05,-.15),poly=(pts,col)=>{g.beginPath();pts.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.closePath();if(col){g.fillStyle=col;g.fill()}};
+  g.fillStyle='#2A2364';g.beginPath();g.ellipse(s.x,s.y+z,z*.95,z*.22,0,0,TAU);g.fill(); // камень гранями в три тона
+  poly([A,B,C,M],'#F3EEFA');poly([C,D,E2,M],'#8E86B8');poly([A,M,E2,F],'#C4BDE0');g.lineJoin='round';g.lineWidth=1.6*lw;g.strokeStyle='#14112B';poly([A,B,C,D,E2,F]);g.stroke();g.lineWidth=1.1*lw;g.beginPath();g.moveTo(A[0],A[1]);g.lineTo(M[0],M[1]);g.lineTo(C[0],C[1]);g.moveTo(M[0],M[1]);g.lineTo(E2[0],E2[1]);g.stroke();g.globalAlpha=1}
  for(const c of d.crystals||[]){c.t+=1/60;g.save();g.translate(c.x,c.y);g.lineWidth=1.6*lw;
   g.lineJoin='round';const ap=Math.min(1,c.t*3),pu=.5+.5*Math.sin(t*2.2+c.x);g.scale(ap,ap);
   {const q=g.createRadialGradient(0,-8,0,0,-8,34);q.addColorStop(0,`hsla(${c.h},85%,78%,${.3+.12*pu})`);q.addColorStop(1,`hsla(${c.h},85%,70%,0)`);g.fillStyle=q;g.beginPath();g.arc(0,-8,34,0,TAU);g.fill()}
@@ -1943,7 +1945,7 @@ function drawDish(i,t,fr,dropHi){const l=L[i],s=l.R/DR,d=S.dishes[i];curD=d;
  drawRareTop(d,i,t,lw);
  drawVfx(d,t,lw,1); // брызги, крошки, укусы
  // эффекты
- for(const f of fx)if(f.di===i&&l.R>120){g.globalAlpha=cl(1.6-f.t,0,1);g.fillStyle=f.c;g.font=`600 ${Math.max(14,15*lw)}px Onest,sans-serif`;g.textAlign='center';g.lineJoin='round';g.lineWidth=4*lw;g.strokeStyle='#120c18';g.strokeText(f.txt,f.x,f.y-f.t*40);g.fillText(f.txt,f.x,f.y-f.t*40);g.globalAlpha=1}
+ for(const f of fx)if(f.di===i&&l.R>120){g.globalAlpha=cl(1.6-f.t,0,1);g.fillStyle=f.c;g.font=`600 ${Math.max(14,15*lw)}px Onest,sans-serif`;g.textAlign='center';g.lineJoin='round';g.lineWidth=7*lw;g.strokeStyle='#fff';g.strokeText(f.txt,f.x,f.y-f.t*40);g.fillStyle='#14112B';g.fillText(f.txt,f.x,f.y-f.t*40);g.globalAlpha=1}
  g.restore();
  // подпись
  g.fillStyle='#14112B';g.font=`600 ${l.R>60?16:13}px Onest,sans-serif`;g.textAlign='left';
