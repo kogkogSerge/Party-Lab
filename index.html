@@ -1902,7 +1902,7 @@ function drawDish(i,t,fr,dropHi){const l=L[i],s=l.R/DR,d=S.dishes[i];curD=d;
  // стекло: внешняя стенка светлее сверху, внутренняя — снизу, так у бортика появляется толщина
  // стекло: одна ровная полоса одинаковой толщины; радиус внутреннего угла = внешний минус толщина
  const rbox=(h,c)=>{const q=h-c,P=[];for(const[cx,cy,a0]of[[q,-q,-Math.PI/2],[q,q,0],[-q,q,Math.PI/2],[-q,-q,Math.PI]])for(let j=0;j<=12;j++){const an=a0+j/12*Math.PI/2;P.push([cx+Math.cos(an)*c,cy+Math.sin(an)*c])}return P},HO=DR*1.02,HI=DR*.958,RO=HO*CRK,RI=RO-(HO-HI);
- let gr;blobPath(rbox(HO,RO));g.fillStyle=dropHi?'rgba(255,243,184,.8)':'rgba(255,255,255,.55)';g.fill();g.lineWidth=Math.max(.8,1*lw);g.strokeStyle=INK;g.stroke();
+ let gr;blobPath(rbox(HO,RO));g.fillStyle='#C5DEF7';g.fill();g.fillStyle=dropHi?'rgba(255,243,184,.8)':'rgba(255,255,255,.55)';g.fill();g.lineWidth=Math.max(.8,1*lw);g.strokeStyle=INK;g.stroke();
  // дно: светлее к центру
  const agar=rbox(HI,RI);blobPath(agar);
  g.fillStyle=d.farm?'rgba(205,240,205,.5)':'rgba(255,255,255,.3)';g.fill();g.lineWidth=Math.max(.7,.8*lw);g.strokeStyle=INK;g.stroke();blobPath(rbox(HI-(HO-HI)*.4,RI-(HO-HI)*.4));g.strokeStyle='rgba(255,255,255,.9)';g.lineWidth=1.2*lw;g.stroke();
