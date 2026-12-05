@@ -230,17 +230,23 @@ const PLAN={
   return c=>{c.lineCap=c.lineJoin='round';
    const side=(u,s)=>{const v=1-u,x0=mx+s*W,x1=mx+s*W*.95,x2=s*fw*1.2,x3=s*fw,y0=my,y1=my+H*.5,y2=fy-H*.45,y3=fy;return[v*v*v*x0+3*v*v*u*x1+3*v*u*u*x2+u*u*u*x3,v*v*v*y0+3*v*v*u*y1+3*v*u*u*y2+u*u*u*y3]};
    if(Ls>.04){const n=Math.round(1+Ls),z=R0*(.13+.05*Ls),ps=[];for(let i=0;i<n;i++)for(const s of[-1,1]){const u=.2+.5*(n>1?i/(n-1):.5),q=side(u,s),p=new Path2D();p.moveTo(q[0],q[1]-z*.55);p.lineTo(q[0]+s*z*1.9,q[1]-z*.2);p.lineTo(q[0],q[1]+z*.55);p.closePath();ps.push(p)}piece(c,ps,BONE,LW*.7)}
-   if(Lt>2){const ps=[];for(const s of[-1.4,0,1.4])ps.push(circ(s*fw*1.3,fy+fw*.2,fw*(.55+.1*Lt)));piece(c,ps,P.d)}
+   if(Lt>2){const ps=[];for(const s of[-1.4,0,1.4])ps.push(circ(s*fw*1.3,fy+fw*.2,fw*(.55+.1*Lt)));piece(c,ps,P.acc);c.strokeStyle='#fff';c.lineWidth=1.6;for(const s of[-1.4,0,1.4]){const r=fw*(.55+.1*Lt);c.beginPath();c.arc(s*fw*1.3,fy+fw*.2,r*.55,PI*1.1,PI*1.5);c.stroke()}}
    const body=new Path2D();body.moveTo(mx-W,my);body.bezierCurveTo(mx-W*.95,my+H*.5,-fw*1.2,fy-H*.45,-fw,fy);body.quadraticCurveTo(0,fy+fw*.9,fw,fy);body.bezierCurveTo(fw*1.2,fy-H*.45,mx+W*.95,my+H*.5,mx+W,my);body.closePath();
    const rim=new Path2D();rim.ellipse(mx,my,W,ry,0,0,TAU);
-   const n=Math.round(10+3*Lm);c.strokeStyle=INK;c.lineWidth=5.4;const hair=()=>{c.beginPath();for(let i=0;i<n;i++){const a=i/n*TAU,bx=mx+Math.cos(a)*W,by=my+Math.sin(a)*ry,wv=st?0:Math.sin(tt*9+i*.9)*.45,ax=Math.cos(a+wv),ay=Math.sin(a+wv)*.6-.5;c.moveTo(bx,by);c.lineTo(bx+ax*cl2,by+ay*cl2)}c.stroke()};hair();
-   piece(c,[body,rim],P.b);c.save();c.clip(body);c.fillStyle=P.t;c.beginPath();c.ellipse(mx-W*.5,my+H*.5,W*.5,H*.7,.25,0,TAU);c.fill();
-   c.strokeStyle=P.d;c.lineWidth=2.6;c.globalAlpha=.75;for(const k of[-.7,-.25,.25,.7]){c.beginPath();c.moveTo(mx+k*W,my);c.bezierCurveTo(mx+k*W*.95,my+H*.5,k*fw*1.2,fy-H*.45,k*fw,fy);c.stroke()}c.restore();
-   c.strokeStyle=P.l;c.lineWidth=2.4;hair();
-   c.fillStyle='#2a0d1c';c.beginPath();c.ellipse(mx,my,W*.84,ry*.78,0,0,TAU);c.fill();c.fillStyle='#6a2238';c.beginPath();c.ellipse(mx+W*.12,my+ry*.2,W*.5,ry*.42,0,0,TAU);c.fill();
-   c.strokeStyle='rgba(255,220,230,.35)';c.lineWidth=2;c.beginPath();for(let i=0;i<=20;i++){const a=i*.5+(st?0:tt*2),q=(1-i/22)*.7,x=mx+Math.cos(a)*W*q,y=my+Math.sin(a)*ry*q;i?c.lineTo(x,y):c.moveTo(x,y)}c.stroke();
-   c.strokeStyle=P.l;c.lineWidth=W*.07;c.beginPath();c.ellipse(mx,my,W*.93,ry*.9,0,PI*1.05,PI*1.4);c.stroke();
-   const ne=S.eye?Math.min(S.eye.n,4):0;for(let i=0;i<ne;i++){const k=(i-(ne-1)/2)*.42;drawEye(c,mx-W*.15+k*W,my+ry+R0*(.2+.05*Le)+Math.abs(k)*R0*-.12,R0*(.06+.035*Le),{bead:true,ph:G.seed},t,P.d,P.d)}}},
+   // реснички: тонкие штрихи по краю раструба
+   {const n=Math.round(10+3*Lm);c.strokeStyle=INK;c.lineWidth=LW*.7;c.beginPath();for(let i=0;i<n;i++){const a=i/n*TAU,bx=mx+Math.cos(a)*W,by=my+Math.sin(a)*ry,wv=st?0:Math.sin(tt*9+i*.9)*.45,ax=Math.cos(a+wv),ay=Math.sin(a+wv)*.6-.5;c.moveTo(bx,by);c.lineTo(bx+ax*cl2,by+ay*cl2)}c.stroke()}
+   // конус: плоская заливка, тень вторым тоном справа, три пояска, блик дугой
+   piece(c,[body],P.b);c.save();c.clip(body);
+   c.fillStyle=P.d;c.beginPath();c.moveTo(mx+W*.38,my-ry*2);c.bezierCurveTo(mx+W*.34,my+H*.5,fw*.35,fy-H*.4,fw*.25,fy+fw);c.lineTo(mx+W*1.3,fy+fw);c.lineTo(mx+W*1.3,my-ry*2);c.closePath();c.fill();
+   c.strokeStyle=P.dd;c.lineWidth=1.5;c.globalAlpha=.5;for(const u of[.34,.56,.76]){const a=side(u,-1),b=side(u,1);c.beginPath();c.moveTo(a[0],a[1]);c.quadraticCurveTo((a[0]+b[0])/2,(a[1]+b[1])/2+(b[0]-a[0])*.2,b[0],b[1]);c.stroke()}c.globalAlpha=1;
+   {const h0=side(.2,-1),h1=side(.46,-1);c.strokeStyle='#fff';c.lineWidth=3;c.beginPath();c.moveTo(h0[0]+W*.17,h0[1]);c.quadraticCurveTo(h0[0]+W*.13,(h0[1]+h1[1])/2,h1[0]+W*.14,h1[1]);c.stroke()}
+   c.restore();
+   // раструб: цветной ободок и тёмное отверстие рта
+   piece(c,[rim],P.acc);
+   c.fillStyle='#2a0d1c';c.beginPath();c.ellipse(mx,my,W*.8,ry*.72,0,0,TAU);c.fill();c.fillStyle='#6a2238';c.beginPath();c.ellipse(mx+W*.1,my+ry*.25,W*.45,ry*.36,0,0,TAU);c.fill();
+   c.strokeStyle='#fff';c.lineWidth=2;c.beginPath();c.ellipse(mx,my,W*.9,ry*.86,0,PI*1.08,PI*1.36);c.stroke();
+   // глаза: чёрные круги с бликом, широко расставлены
+   const ne=S.eye?Math.min(S.eye.n,4):0,half=W*(.5+.08*Math.max(0,ne-2)),er=Math.min(R0*(.06+.035*Le),ne>1?half/(ne-1)/1.6:99);for(let i=0;i<ne;i++){const k=ne>1?i/(ne-1)*2-1:0;drawEye(c,mx-(mx-0)*.25+k*half,my+ry+R0*(.24+.05*Le)-Math.abs(k)*R0*.04,er,{bead:true,ph:G.seed},t,'rgba(0,0,0,0)',P.d)}}},
  volvox({G,t,st,P,S,L,E,mv}){const Ls=L('stalk'),Le=L('eye'),tt=st?0:t,Rv=R0*(1.12+.05*Le),fl=R0*(.12+.09*Ls),roll=st?0:(G.wp||0)*.22+tt*.22,nd=S.eye?Math.min(6,S.eye.n+Math.round(Le/2)):0,ne=S.eye?S.eye.n*2+Math.round(Le):0;
   E(0,0,Rv+fl+LW);
   return c=>{c.lineCap=c.lineJoin='round';const nf=Math.round(14+4*Ls+(S.stalk?S.stalk.n*2:0));
