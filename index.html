@@ -1141,6 +1141,11 @@ const NOPHAGE={stentor:1,volvox:1,sponge:1,fungus:1,neuron:1,slime:1,biped:1};
 // потолок ниши: один вид не занимает всю чашу. Сидячих одного вида — не больше шести, подвижных — восьми; дальше род не делится
 function nicheFull(a,ams){const b=a.G.bent;if(!b)return false;let n=0;for(const v of ams)if(v.G.bent===b)n++;return n>=(REEF[b]?6:8)}
 const OLDBR=false;
+// если один из трёх родов в чашке вымер, самый молодой детёныш самого многочисленного рода рождается заново корнем пропавшего
+function nfSeed(d,di,dt){if(d.farm||d.ams.length<4)return;d.sdT=(d.sdT??20)-dt;if(d.sdT>0)return;d.sdT=25;const cnt={g:0,p:0,f:0};for(const v of d.ams)if(v.G&&!v.swal&&!v.z)cnt[nfSp(v)]++;
+ const miss=['g','p','f'].find(k=>!cnt[k]);if(!miss)return;const top=['g','p','f'].sort((x,y)=>cnt[y]-cnt[x])[0];if(cnt[top]<3)return;
+ let k=null;for(const v of d.ams)if(v.G&&!v.held&&!v.z&&!v.swal&&nfSp(v)===top&&(!k||v.age<k.age))k=v;if(!k)return;
+ const G=GEN.fresh();G.nf={g:'sponge',p:'hunter',f:'fungus'}[miss];k.G=G;syncM(k);k.g=Math.min(k.g,.5);k.e=Math.max(k.e,.8);k.pop=1.4;{const L=newLin();k.lin=L.lin;k.hue=L.hue}vfx(di,'ring',k.x,k.y,{r:rad(k)*1.6,h:k.hue});ev(di,'в чашке снова появилась '+({g:'губка',p:'пасть',f:'грибница'})[miss]+': детёныш родился другим родом')}
 function brTick(a,d,di,b,ra,near){nfTick(a,d,di);
  // излишек: вид упёрся в потолок ниши и не делится — сытость не копит, а сбрасывает лишнее кормом в чашу. Так сытые сидячие кормят остальных
  if(a.e>thr(a)*1.1&&nicheFull(a,d.ams)){a.e-=.3;if(d.food.length<16&&!d.farm){const an=R(0,TAU),p=clampXY(a.x+Math.cos(an)*(ra+18),a.y+Math.sin(an)*(ra+18),8);addFood(d,p[0],p[1]);vfx(di,'crumb',p[0],p[1],{h:a.hue})}}
@@ -1706,7 +1711,7 @@ function parasites(d,di,dt){const A=d.ams;
   if(bd<rad(L)+rad(best)+4&&L.sanT<=0){L.sanT=1.2;L.bite=.45;
    if(best.gl>0){best.gl=0;L.e+=.08;txt(di,best.x,best.y-24,'глист съеден','#bfe6ff');vfx(di,'ring',best.x,best.y,{r:rad(best)*1.5,h:200})}
    else{best.e-=best.z?.6:.3;txt(di,best.x,best.y-24,best.z?'санитар грызёт зомби':'санитар грызёт клеща','#bfe6ff')}}}}
-function upDish(d,di,dt){parasites(d,di,dt);fights(d,di,dt);{const c={},n=d.ams.length;for(const a of d.ams){const k=a.G.bent||'-';c[k]=(c[k]||0)+1}for(const a of d.ams)a.cw=n>=6?.72+.95*c[a.G.bent||'-']/n:1}d.grime=cl((d.grime||0)+dt*(d.ams.length/21600-(d.grime||0)/900-(d.ams.length?0:1/240)),0,1);
+function upDish(d,di,dt){parasites(d,di,dt);fights(d,di,dt);nfSeed(d,di,dt);{const c={},n=d.ams.length;for(const a of d.ams){const k=a.G.bent||'-';c[k]=(c[k]||0)+1}for(const a of d.ams)a.cw=n>=6?.72+.95*c[a.G.bent||'-']/n:1}d.grime=cl((d.grime||0)+dt*(d.ams.length/21600-(d.grime||0)/900-(d.ams.length?0:1/240)),0,1);
  upRemains(d,di,dt);upEggs(d,di,dt);upAcid(d,di,dt);rareDish(d,di,dt);if(!d.farm)growFood(d,di,dt);d.cens=(d.cens||0)-dt;if(d.cens<=0){d.cens=2;census(d,di)}
  d.cells=d.cells||[];const farm=!!d.farm,foods=d.food.concat(d.cells);
  if(farm||d.cells.length)upFarm(d,di,dt); // сама еда в чашках не появляется: только из мёртвых амёб и от игрока
@@ -2979,7 +2984,10 @@ function nfGuard(a){return NFM[nfKey(a)]&&(a.fr>.2||a.stun>0)?.5:1}
 // собственный удар формы раз в несколько секунд: плевок издалека, залп по площади, хватка с подтягиванием, ловушка или обычный удар
 function nfTick(a,d,di){if(d.farm||a.held||a.z||a.swal||a.stoneT>0||!a.G)return;const k=nfKey(a),M=NFM[k];if(!M)return;if(a.hitT>0)a.hitT-=.5;if(nfSp(a)!=='p'&&(M[1]==='Т'||M[1]==='К')&&a.e<thr(a))a.e+=.006;a.fmT=(a.fmT??R(2,5))-.5;if(a.fmT>0)return;
  if(+k[1]<2){a.fmT=3;return}const st=+k[1],ra=rad(a),kind=M[2],p=.02+.009*st,rng=kind==='ranged'?90+st*14:kind==='area'?46+st*8:kind==='pull'?70+st*10:ra+14,me=nfSp(a);
- let t=null,td=1e9;const foes=[];for(const v of d.ams){if(v===a||v.held||v.z||v.swal||!v.G||v.lin===a.lin||nfSp(v)===me||(me!=='p'&&nfSp(v)!=='p'))continue;const dd=Math.hypot(v.x-a.x,v.y-a.y)-rad(v);if(dd<rng){foes.push(v);if(dd<td){td=dd;t=v}}}
+ if(me==='p'&&a.e>thr(a)*.8){a.fmT=2;return} // сытая пасть не охотится
+ const cnt={g:0,p:0,f:0};for(const v of d.ams)if(v.G&&!v.swal)cnt[nfSp(v)]++;
+ let t=null,td=1e9;const foes=[];for(const v of d.ams){if(v===a||v.held||v.z||v.swal||!v.G||v.lin===a.lin||nfSp(v)===me||(me!=='p'&&nfSp(v)!=='p')||cnt[nfSp(v)]<=2)continue; // род, которого осталось двое, не трогают
+ const dd=Math.hypot(v.x-a.x,v.y-a.y)-rad(v);if(dd<rng){foes.push(v);if(dd<td){td=dd;t=v}}}
  if(!t||d.ams.length<4||(me!=='p'&&!(a.hitT>0))){a.fmT=1;return} // губка и грибница первыми не нападают: отвечают, только если их недавно ударили
  if(a.e<.12){a.fmT=2;return}
  const hit=(v,q)=>{v.hitT=6;for(const u of d.ams)if(u!==v&&u.lin===v.lin&&Math.hypot(u.x-v.x,u.y-v.y)<120)u.hitT=Math.max(u.hitT||0,4);v.e-=q*nfGuard(v)*(nfSp(v)==='p'?.7:1);v.pop=.5;emote(v,'fear')},col=me==='g'?'#2F8BFF':me==='p'?'#FF8A1F':'#FF5C8A';a.fmA=.45;a.e-=.012;a.a=a.cd=Math.atan2(t.y-a.y,t.x-a.x);
@@ -2988,7 +2996,7 @@ function nfTick(a,d,di){if(d.farm||a.held||a.z||a.swal||a.stoneT>0||!a.G)return;
  else if(kind==='pull'){const an=Math.atan2(a.y-t.y,a.x-t.x),m=Math.max(0,td-4)*.7;t.x+=Math.cos(an)*m;t.y+=Math.sin(an)*m;t.stun=Math.max(t.stun||0,.6);hit(t,p);vfx(di,'hit',t.x,t.y,{r:0})}
  else if(kind==='trap'){hit(t,p*1.5);t.stun=Math.max(t.stun||0,1);vfx(di,'hit',t.x,t.y,{r:0})}
  else{lungeTo(a,t,di);hit(t,p)}
- if(me==='p')a.e+=p*.6;d.nfHits=(d.nfHits||0)+1;if(Math.random()<.25)txt(di,a.x,a.y-ra-14,M[0],col);
+ if(me==='p')a.e+=p*1.1;d.nfHits=(d.nfHits||0)+1;if(Math.random()<.25)txt(di,a.x,a.y-ra-14,M[0],col);
  a.fmT=(kind==='ranged'?R(3,4.5):kind==='area'?R(4,6):R(2.5,4))*(me==='p'?1.6:1)}
 const SPW=280,SPH=210,SPX=140,SPY=125,SBOX=new WeakMap(); // холст спрайта и точка тела на нём
 // как вписать существо в спрайт: ноги на земле, длинные тела уменьшаются, чтобы поместиться
