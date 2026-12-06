@@ -1199,6 +1199,10 @@ const NFEXT={};function nfExt(k){let e=NFEXT[k];if(e)return e;const W0=440,H0=34
  try{NF.draw(x,k,{act:'idle',bob:0,leg:0,atk:0,def:0,shot:0,emit:false,stp:0,fr:false},[],false,1.8)}catch(_){return NFEXT[k]={w:70,h:60,d:0}}
  const d=x.getImageData(0,0,W0,H0).data;let x0=W0,x1=0,y0=H0,y1=0;for(let j=0;j<H0;j+=2)for(let i=0;i<W0;i+=2)if(d[(j*W0+i)*4+3]>40){if(i<x0)x0=i;if(i>x1)x1=i;if(j<y0)y0=j;if(j>y1)y1=j}
  return NFEXT[k]=x1>x0?{w:2*Math.max(W0/2-x0,x1-W0/2),h:H0-40-y0,d:Math.max(0,y1-(H0-40))}:{w:70,h:60,d:0}} // d — насколько форма уходит ниже линии дна (ямы, ковры-ловушки)
+// походка формы: безногие ползут сжатием, ногастым она назначается по форме раз и навсегда
+const NFG={},GAITL={walk:.7,trot:.42,stomp:.95,hop:1.15,crawl:.55},GAITT={walk:.14,trot:.075,stomp:.21,hop:.2,crawl:.14},GAITD={walk:.05,trot:.03,stomp:.15,hop:.11,crawl:.09};
+function nfGait(k){let q=NFG[k];if(q)return q;if(!NF.LEGGED[k])return NFG[k]='crawl';const h=NFH(k.charCodeAt(0)*7+k.length*13+(k.charCodeAt(k.length-1)||0)*3+(k.charCodeAt(2)||0));return NFG[k]=h<.38?'walk':h<.62?'trot':h<.82?'stomp':'hop'}
+const nfTempo=k=>.85+.4*NFH((k.charCodeAt(1)||0)*5+(k.charCodeAt(k.length-1)||0)*11+k.length);
 const SPW=280,SPH=210,SPX=140,SPY=125,SBOX=new WeakMap(); // холст спрайта и точка тела на нём
 // как вписать существо в спрайт: ноги на земле, длинные тела уменьшаются, чтобы поместиться
 function kitSpr(a,t,r,gw,gl,gb){if(!isFinite(r)||r<=0)r=14;const sc=r/34,G=a.G;
@@ -1253,18 +1257,22 @@ function drawAm(a,t,fr,lw,ox,oy){
   /* походка: тело на экране движется рывками и только в ту долю шага, когда поза это показывает.
      Ногастые: шаг — нога поднята, тело перенеслось, приземление. Безногие: сжался на месте, вытянулся и перенёсся, осел.
      Логика по-прежнему считает ровное движение; рисунок догоняет её шагами длиной около полутела */
-  let gw=0,gb=0,gsx=1,gsy=1,gdy=0;
+  let gw=0,gb=0,gsx=1,gsy=1,gdy=0,legK=1,legAir=0;const gait=nfGait(nk0);
   if(ox===undefined){const dtg=cl(t-(A.gT??t),0,.1)*Math.max(SPD,.001);A.gT=t;const lag0=A.vx===undefined?1e9:Math.hypot(a.x-A.vx,a.y-A.vy);
-   if(lag0>90||a.held||a.split){A.vx=a.x;A.vy=a.y;A.gs=0;A.gt=0}
-   const lag=Math.hypot(a.x-A.vx,a.y-A.vy),Ls=r*(leg?.7:.55),fast=lag>Ls*2.2?.55:1;A.gt=(A.gt||0)+dtg;
-   if(!A.gs){if(lag>Ls||(lag>1.5&&(a.v||0)<4&&A.gt>.3)){A.gs=leg?2:1;A.gt=0;A.par=A.par?0:1;A.fx=A.vx;A.fy=A.vy;A.tx=a.x;A.ty=a.y}}
-   else if(A.gs===1){if(A.gt>.13*fast){A.gs=2;A.gt=0;A.tx=a.x;A.ty=a.y}}
-   else if(A.gs===2){const u=A.gt>.07*fast?1:.5;A.vx=A.fx+(A.tx-A.fx)*u;A.vy=A.fy+(A.ty-A.fy)*u;if(A.gt>.14*fast){A.gs=3;A.gt=0}}
-   else if(A.gs===3){if(A.gt>.09*fast){A.gs=0;A.gt=0}}
-   if(leg){if(A.gs===2){gw=1;gdy=-2.2}else if(A.gs===3){gsx=1.04;gsy=.95}}
-   else{if(A.gs===1){gsx=1.1;gsy=.86}else if(A.gs===2){gsx=.93;gsy=1.1}else if(A.gs===3){gsx=1.05;gsy=.95}}
+   if(lag0>90||a.held||a.split){A.vx=a.x;A.vy=a.y;A.gs=0;A.gt=0;A.bn=0}
+   /* походки: шаг — ровно, по одной ноге; рысь — три быстрых шажка и пауза; топот — редкий тяжёлый шаг с приседом;
+      прыжок — присел, поджав ноги, оттолкнулся, в воздухе ноги подобраны, приземлился на согнутые. Тело само не скачет: работают ноги.
+      У каждой формы свой темп */
+   const lag=Math.hypot(a.x-A.vx,a.y-A.vy),Ls=r*GAITL[gait],fast=(lag>Ls*(gait==='trot'?4.5:2.2)?.55:1)/nfTempo(nk0),T1=gait==='crawl'?.13:gait==='hop'?.15:0,T2=GAITT[gait],T3=GAITD[gait];A.gt=(A.gt||0)+dtg;
+   if(!A.gs){if(lag>(gait==='trot'&&!(A.bn>0)?Ls*3:Ls)||(lag>1.5&&(a.v||0)<4&&A.gt>.3)||(A.bn>0&&lag>1.5)){if(gait==='trot'&&!(A.bn>0))A.bn=lag>Ls*2?3:1;const q=gait==='trot'?1/Math.max(1,A.bn):1;A.gs=T1?1:2;A.gt=0;A.gu=0;A.par=A.par?0:1;A.fx=A.vx;A.fy=A.vy;A.tx=A.vx+(a.x-A.vx)*q;A.ty=A.vy+(a.y-A.vy)*q}}
+   else if(A.gs===1){if(A.gt>T1*fast){A.gs=2;A.gt=0;A.tx=a.x;A.ty=a.y}}
+   else if(A.gs===2){const n=gait==='stomp'||gait==='hop'?3:2,u=Math.min(1,Math.ceil(A.gt/(T2*fast)*n+.001)/n);A.vx=A.fx+(A.tx-A.fx)*u;A.vy=A.fy+(A.ty-A.fy)*u;A.gu=u;if(A.gt>T2*fast){A.gs=3;A.gt=0}}
+   else if(A.gs===3){if(A.gt>T3*fast){A.gs=0;A.gt=0;if(A.bn>0)A.bn--}}
+   if(gait==='crawl'){if(A.gs===1){gsx=1.1;gsy=.86}else if(A.gs===2){gsx=.93;gsy=1.1}else if(A.gs===3){gsx=1.05;gsy=.95}}
+   else if(gait==='hop'){if(A.gs===1)legK=.5;else if(A.gs===2){legAir=1;legK=.55;gdy=-(A.gu<.5?7:A.gu<1?11:6)}else if(A.gs===3)legK=.6}
+   else{if(A.gs===2)gw=1;else if(A.gs===3&&gait==='stomp')legK=.72}
    if(!A.gs&&!busy&&lag<1.5&&A.gt>.5&&!(a.nap>0)){gb=((t+ph)%1.7)<.45?1:0;if(gb){gsx=.985;gsy=1.035}} // стоит на месте: дышит всем телом, детали поднимаются вместе с ним
-   if(busy){gsx=1;gsy=1;gdy=0;gw=0}
+   if(busy){gsx=1;gsy=1;gdy=0;gw=0;legK=1;legAir=0}
    x=A.vx+lgk*(a.lgx||0);y=A.vy+lgk*(a.lgy||0)}
   const {SP,sc,spc}=kitSpr(a,t,r,gw,A.par,gb),f=a._f;
   // характерная анимация поверх спрайта: шаг вприпрыжку, укус-выпад, жевание, дрожь от страха, качание от оглушения, сердцебиение перед делением
@@ -1281,13 +1289,13 @@ function drawAm(a,t,fr,lw,ox,oy){
   if(shk){dx+=Math.sin(t*70)*shk*3.5*sc;dy+=Math.cos(t*53)*shk*1.5*sc;sx*=1+.13*shk+.05*shk*Math.sin(t*41);sy*=1+.1*shk-.05*shk*Math.sin(t*41);rot+=Math.sin(t*37)*.06*shk}
   sx*=bo;sy*=bo;
   g.save();g.translate(x+spx,y+spy-(a.rideUp||0));
-  if(!((nfExt(nk0).d||0)>8)){const lf=cl(-dy/(11*sc),0,1.4);g.fillStyle='rgba(124,174,227,.5)';g.beginPath();g.ellipse(dx,31*sc,19*sc*(1-.12*hop)*sx*(1-.26*lf),3.6*sc*(1-.26*lf),0,0,TAU);g.fill()}
+  if(!((nfExt(nk0).d||0)>8)){const lf=cl(-(dy+gdy*sc)/(11*sc),0,1.4);g.fillStyle='rgba(124,174,227,.5)';g.beginPath();g.ellipse(dx,31*sc,19*sc*(1-.12*hop)*sx*(1-.26*lf),3.6*sc*(1-.26*lf),0,0,TAU);g.fill()}
   if(!A.gs&&!gw){const I=idleT(A,f,sc);if(I){dy+=I[1];sx*=I[2];sy*=I[3];if(leg)sway+=I[4]+I[0]/(40*sc);else sy*=1+Math.abs(I[4])*.25}}
   sx*=gsx;sy*=gsy;dy+=gdy*sc;
   g.translate(dx,dy+28*sc);g.scale(sx,sy);g.translate(0,-28*sc);
-  if(leg&&sway){const yc=30*sc-(NF.LEGH[nk0]||10)*.72*(NZ[+nk0[1]]||1)*sc,X0=-SPX*sc,Y0=-SPY*sc,Wd=SPW*sc,Hd=SPH*sc; // режем спрайт по линии ног: низ стоит, верх наклоняется от этой линии
-   g.save();g.beginPath();g.rect(X0,yc,Wd,Y0+Hd-yc);g.clip();g.drawImage(SP.cv,X0,Y0,Wd,Hd);g.restore();
-   g.save();g.beginPath();g.rect(X0-Wd,Y0,Wd*3,yc-Y0);g.clip();g.transform(1,0,-sway,1,sway*yc,0);g.drawImage(SP.cv,X0,Y0,Wd,Hd);g.restore()}
+  if(leg&&(sway||legK!==1)){const g0=30*sc,yc=g0-(NF.LEGH[nk0]||10)*.72*(NZ[+nk0[1]]||1)*sc,X0=-SPX*sc,Y0=-SPY*sc,Wd=SPW*sc,Hd=SPH*sc,pv=legAir?yc:g0; // спрайт режется по линии ног: ноги сжимаются отдельно (присед — от земли, в воздухе — к телу), тело опускается на них и может наклоняться
+   g.save();g.translate(0,pv);g.scale(1,legK);g.translate(0,-pv);g.beginPath();g.rect(X0,yc,Wd,Y0+Hd-yc);g.clip();g.drawImage(SP.cv,X0,Y0,Wd,Hd);g.restore();
+   g.save();g.translate(0,legAir?0:(g0-yc)*(1-legK));g.beginPath();g.rect(X0-Wd,Y0,Wd*3,yc-Y0+.5);g.clip();if(sway)g.transform(1,0,-sway,1,sway*yc,0);g.drawImage(SP.cv,X0,Y0,Wd,Hd);g.restore()}
   else g.drawImage(SP.cv,-SPX*sc,-SPY*sc,SPW*sc,SPH*sc);
   g.restore();
   emoDraw(a,x,y,r,t,lw);
