@@ -99,6 +99,7 @@ button .ic{margin-right:.15em}
 <p><b>Шесть ступеней.</b> Род начинается каплей своего вида и потомков даёт только своего рода. Через несколько поколений капля созревает, потом подрастает, проходит развилку и доходит до вершины. На каждой ступени у существа новая форма со своим ударом, защитой и особенностью. Всего форм 189.</p>
 <p><b>Рост.</b> Чем выше ступень, тем существо крупнее: каплю и вершину видно сразу.</p>
 <p><b>Редкие мутации</b> (жёлтая звезда над существом) изредка выпадают при рождении у любого рода и переходят к потомкам: вампир, телепорт, алхимик, магнит, молния, феникс, геода, пузырь, порыв. Тело они не меняют.</p>
+<p><b>Истории.</b> У каждой чаши свой нрав, он написан рядом с её номером. Раз в пару минут в чаше что-то случается: цветение, засуха, споровый дождь, гон или известковый прилив. Губки ставят столбики и прячутся за ними, пасти их грызут. Удар грибницы заражает, и из погибшего заражённого вырастает новый гриб. Пасти одного рода нападают стаей. Существа на вершине держат вокруг себя своё поле.</p>
 <p><b>Равновесие.</b> Род, которого осталось двое, не трогают. Пасть берёт ту жертву, которой больше, и не плодится сверх того, что прокормят жертвы. Если какого-то рода в чаше нет, его спору занесёт извне.</p>
 <p><b>Тап по чашке</b> — приблизить. В приближенной чашке тап по пустому месту кидает корм (−1 корм).</p>
 <p><b>Тап по существу</b> — карточка: его форма, удар, защита, особенность и весь путь по ступеням. Оттуда же можно сдать его в компост (даёт корм).</p>
@@ -301,8 +302,19 @@ function ambStart(){if(amb||!ac)return;try{const g0=ac.createGain();g0.gain.valu
    else if(k===1){const f=R(1400,2600);for(let i=0;i<Math.floor(R(2,6));i++)osc('sine',f,f*R(1.1,1.3),.05,.012,i*R(.07,.11))} // стрёкот
    else if(k===2){osc('sine',R(150,220),R(90,130),2.4,.03,0,.7)} // низкий вздох
    else{for(let i=0;i<3;i++)wet(R(500,900),.014,i*R(.18,.4))}}; // капли
-  setTimeout(call,3000)}catch(_){}}
+  setTimeout(call,3000);musStart()}catch(_){}}
+// музыка: медленные аккорды-пады и редкие ноты калимбы в длинном эхе. Лад зависит от того, кто главный в открытой чаше:
+// губка — светлый лидийский, пасть — тёмный, грибница — сонный целотонный
+const MUS={g:[[38,45,54,61,64],[35,42,50,57,61],[43,50,59,66,69],[40,47,55,62,66]],p:[[38,45,53,60,63],[36,43,51,58,62],[41,48,56,63,65],[39,46,53,58,63]],f:[[38,44,54,60,66],[40,46,56,62,68],[36,42,52,58,64],[38,44,50,60,66]]},mf=m=>440*Math.pow(2,(m-69)/12);
+function musMood(){const d=S&&S.dishes&&S.dishes[S.focus>=0?S.focus:0];if(!d||!d.ams||d.farm)return'g';const c={g:0,p:0,f:0};for(const a of d.ams)c[nfSp(a)]++;return c.p>0&&c.p>=c.g&&c.p>=c.f?'p':c.f>c.g?'f':'g'}
+function pad(f,dur,vol){if(!ac||muted)return;const t=ac.currentTime,e=ac.createGain();e.gain.setValueAtTime(.0001,t);e.gain.linearRampToValueAtTime(vol,t+dur*.35);e.gain.linearRampToValueAtTime(vol*.8,t+dur*.6);e.gain.exponentialRampToValueAtTime(.0001,t+dur);e.connect(out);for(const dc of[-5,6]){const o=ac.createOscillator();o.type='triangle';o.frequency.value=f;o.detune.value=dc;o.connect(e);o.start(t);o.stop(t+dur+.1)}}
+function kal(f,vol,at=0){osc('sine',f,f*.998,1.7,vol,at);osc('sine',f*2,f*2,.35,vol*.35,at);osc('sine',f*5.4,f*5.4,.06,vol*.18,at)} // калимба: тон, октава и короткий звон
+function musStart(){let step=0;const bar=()=>{setTimeout(bar,11000);if(muted||document.hidden||!ac||ac.state!=='running')return;const C=MUS[musMood()][step++%4];C.forEach((m,i)=>pad(mf(m),13,i<2?.034:.02));
+  const n=Math.floor(R(2,6));let at=R(.5,2);for(let i=0;i<n;i++){kal(mf(C[2+Math.floor(R(0,3))]+12+(Math.random()<.25?12:0)),.04,at);at+=R(.35,1.6)}};setTimeout(bar,1500)}
 const snd={
+ omen(){osc('sine',110,82,2.4,.08,0,.5);glass(note(4,220),2.2,.03,.35);nz(1.6,500,.02,0,.5)}, // событие в чаше: низкий вздох и далёкая нота
+ build(){wet(420,.05);osc('sine',240,300,.12,.05,.06)}, // губка поставила столбик
+ crack(){nz(.12,1800,.08,0,3);osc('sine',180,70,.25,.09)}, // столбик сломан
  eat(){const n=performance.now();if(n-lastEat<90)return;lastEat=n;wet(R(520,760),.05)},
  plop(){osc('sine',300,110,.22,.13);osc('sine',900,1500,.06,.035,.05);nz(.06,700,.03,0,2)},
  pop(){osc('triangle',260,170,.1,.1);glass(note(Math.floor(R(0,6)),440),.5,.03,.03)},
@@ -392,7 +404,7 @@ function fights(d,di,dt){const A=d.ams;if(d.farm)return;for(const a of A)if(a.ft
    
    if(isMaw(w))w.bite=.45;vfx(di,'hit',l.x-Math.cos(an)*rb*.5,l.y-Math.sin(an)*rb*.5+rb*.2,{r:0});if(audible(di))snd.ouch();d.fights=(d.fights||0)+1;break}}}
 function upDish(d,di,dt){if(d.nests&&d.nests.length)d.nests.length=0;if(d.myc&&d.myc.length)d.myc.length=0;if(d.webs&&d.webs.length)d.webs.length=0;nfSeed(d,di,dt);{const c={},n=d.ams.length;for(const a of d.ams){const k=a.G.bent||'-';c[k]=(c[k]||0)+1}for(const a of d.ams)a.cw=n>=6?.72+.95*c[a.G.bent||'-']/n:1}
- upRemains(d,di,dt);if(!d.farm)growFood(d,di,dt);d.cens=(d.cens||0)-dt;if(d.cens<=0){d.cens=2;census(d,di)}
+ upRemains(d,di,dt);storyTick(d,di,dt);if(!d.farm)growFood(d,di,dt);d.cens=(d.cens||0)-dt;if(d.cens<=0){d.cens=2;census(d,di)}
  d.cells=d.cells||[];const farm=!!d.farm,foods=d.food.concat(d.cells);
  if(farm||d.cells.length)upFarm(d,di,dt); // сама еда в чашках не появляется: только из мёртвых амёб и от игрока
  for(const f of d.food){f.ph+=dt;f.t+=dt;
@@ -520,6 +532,7 @@ function upDish(d,di,dt){if(d.nests&&d.nests.length)d.nests.length=0;if(d.myc&&d
  if(eaten.size)d.ams=ams.filter(a=>!eaten.has(a));
  for(const a of dead){const i=d.ams.indexOf(a);if(i<0)continue;
   if(a.rare==='phoenix'&&!a.phx){a.phx=1;a.e=.6;a.hitT=0;a.pop=1.6;vfx(di,'ring',a.x,a.y,{r:rad(a)*1.8,h:25});ev(di,'феникс '+linDesc(a)+' возродился');continue}
+  if(a.inT>0&&a.inL!==undefined&&nfSp(a)!=='f'&&d.ams.length<MAXA&&d.ams.filter(v=>nfSp(v)==='f').length<8){const G=GEN.fresh();G.nf='fungus';d.ams.push(newAm({x:a.x,y:a.y,e:.6,G,hue:a.inH,lin:a.inL,g:.5,pop:1.4,gn:{fear:R(.3,.7),soc:R(.3,.7),rep:R(.3,.7)}}));vfx(di,'ring',a.x,a.y,{r:rad(a)*1.4,h:340});ev(di,'из заражённого '+linDesc(a)+' проросла грибница')}
   if(a.rare==='geode'){S.feed+=3;txt(di,a.x,a.y-rad(a)-10,'+ 3 корма','#8a6a00')}
   learn(d,a,'hunger',.25);d.ams.splice(i,1);vfx(di,'puff',a.x,a.y,{r:rad(a)});d.corpses.push({x:a.x,y:a.y,r:rad(a),hue:a.hue,a:a.a,t:0,id:a.id,f:'drop',fl:a._f||1,G:GEN.copy(a.G)})
   txt(di,a.x,a.y-10,a.hitT>0?'✝ добит':'✝ с голоду');if(audible(di))snd.die();if(sel===a)closeCard()}
@@ -550,7 +563,7 @@ function divide(d,di,a){
 
   const b0=k.G.bent;
   const msg=GEN.mutate(k.G);
-  if(!msg)continue;k.gm=1;k.pop=1.6;news.push('род созрел: '+msg.replace(/<[^>]+>/g,'').split('Род выбрал путь: ')[1]);
+  if(!msg)continue;k.gm=1;k.pop=1.6;
   if(k.G.bent&&!b0)k.newBent=1}
  // близнец отваливается отдельной амёбой; созревшая опухоль — третий потомок с новой мутацией
  const extra=[];
@@ -562,7 +575,7 @@ function divide(d,di,a){
  for(const k of kids);
  if(sel===a)closeCard();
  vfx(di,'ring',a.x,a.y,{r:r0,h:a.hue});vfx(di,'goo',a.x,a.y,{r:r0,h:a.hue});if(audible(di))snd.pop();
- for(const k of kids)if(k.newBent){k.newBent=0;const Bn=GEN.BENT[k.G.bent];ev(di,linDesc(a)+': потомок выбрал путь — '+Bn.n);vfx(di,'ring',k.x,k.y,{r:rad(k)*1.8,h:k.hue})}
+ for(const k of kids)if(k.newBent){k.newBent=0;const Bn=GEN.BENT[k.G.bent];ev(di,'капля созрела: теперь это '+Bn.n);vfx(di,'ring',k.x,k.y,{r:rad(k)*1.8,h:k.hue})}
  for(const k of kids);
  if(twoH)ev(di,'у '+linDesc(a)+' близнец не отвалился, а прирос второй головой: родился двухголовый спорщик');
  if(news.length){for(const k of kids)if(k.newMut){txt(di,k.x,k.y-24,'+ '+k.newMut,'#e9c8ff');vfx(di,'ring',k.x,k.y,{r:rad(k)*1.5,h:k.hue});k.newMut=null}
@@ -577,11 +590,10 @@ function divide(d,di,a){
  через 1–2 мин туда заносит спору простой амёбы.
  Пока игра закрыта, чашки досчитываются ускоренно (до 4 часов жизни), а важные события пишутся в летопись */
 const FOODK=18,FOODIN=8;
-function growFood(d,di,dt){if(d.bloom>0)d.bloom-=dt;const K=d.bloom>0?FOODK*2:FOODK,n=d.food.length;
+function growFood(d,di,dt){if(d.bloom>0)d.bloom-=dt;if(d.dryT>0)return;const K=(d.bloom>0?FOODK*2:FOODK)*temper(d).food,n=d.food.length;
  for(let i=0;i<n;i++){const f=d.food[i];if(f.k===2||f.dis)continue; // диатомеи не делятся
   if(Math.random()<dt*(f.k?.05:.08)*(1-d.food.length/K)){const an=R(0,TAU),x=f.x+Math.cos(an)*7,y=f.y+Math.sin(an)*7;if(sdBox(x,y,DR*.9)<0)d.food.push({x,y,k:f.k,ph:R(0,9),t:0,h:an})}}
  if(d.ams.length&&n<K){d.seed=(d.seed||0)+dt;if(d.seed>FOODIN){d.seed=0;addFood(d);d.food[d.food.length-1].k=Math.random()<.7?0:1}} // из среды понемногу заносит новых
- if(d.ams.length&&!(d.bloom>0)&&Math.random()<dt/2400){d.bloom=45;ev(di,'цветение: бактерии плодятся как бешеные')}
  // чашка, где была жизнь и всё вымерло, через 1–2 мин снова заселяется: из воздуха заносит спору простой амёбы
  if(d.lived&&!d.ams.length&&!(d.corpses||[]).length){d.spT=(d.spT??R(60,120))-dt;if(d.spT<=0){d.spT=undefined;const a=newAm({e:.8,x:R(-60,60),y:R(-60,60),gn:{fear:R(.3,.7),soc:R(.3,.7),rep:R(.3,.7)},pop:1.6});Object.assign(a,newLin());d.ams.push(a);
   for(let i=0;i<4;i++)addFood(d);ev(di,'в пустую чашку занесло спору: жизнь начинается заново')}}else d.spT=undefined}
@@ -731,7 +743,7 @@ function drawDish(i,t,fr,dropHi){const l=L[i],s=l.R/DR,d=S.dishes[i];curD=d;
  for(const o of d.spits||[]){g.fillStyle='#b8d23a';g.strokeStyle='#7a9a10';g.lineWidth=1.2*lw;g.beginPath();g.arc(o.x,o.y,4.5,0,TAU);g.fill();g.stroke();g.globalAlpha=.4;g.beginPath();g.arc(o.x-Math.cos(o.a)*7,o.y-Math.sin(o.a)*7,3,0,TAU);g.fill();g.globalAlpha=1}
  // еда
  for(const f of d.food)drawFood(f,t,lw);
- for(const a of d.ams.filter(a=>!a.held).sort((p,q)=>p.y+rad(p)*.35-q.y-rad(q)*.35))drawAm(a,t,fr,lw); // существа по глубине: кто ниже — тот ближе
+ {const Q=d.ams.filter(a=>!a.held).map(a=>[a.y+rad(a)*.35,a,0]);for(const w of d.walls||[])Q.push([w.y+9,null,w]);Q.sort((p,q)=>p[0]-q[0]);for(const q of Q)q[1]?drawAm(q[1],t,fr,lw):drawWall(q[2],t,lw)} // существа по глубине: кто ниже — тот ближе
  // родня делится едой: крошки корма летят от сытой к голодной поверх тел
  for(const a of d.ams){if(!(a.giftT>0)||a.held)continue;const b=d.ams.find(q=>q.id===a.gift);if(!b||b.held)continue;
   const dx=b.x-a.x,dy=b.y-a.y,dl=Math.hypot(dx,dy)||1,up=Math.min(16,dl*.3);for(let k=0;k<3;k++){const u=(t*1.4+k/3)%1,x=a.x+dx*u,y=a.y+dy*u-Math.sin(u*Math.PI)*up,z=(3.05-1.1*u)*Math.min(1,u*6);if(u>.92)continue;g.fillStyle=FOODC[0];g.strokeStyle=INK;g.lineWidth=1.4*lw;g.beginPath();g.arc(x,y,z,0,TAU);g.fill();g.stroke()}}
@@ -743,7 +755,7 @@ function drawDish(i,t,fr,dropHi){const l=L[i],s=l.R/DR,d=S.dishes[i];curD=d;
  g.restore();
  // подпись
  g.fillStyle='#14112B';g.font=`600 ${l.R>60?16:13}px Onest,sans-serif`;g.textAlign='left';
- const lab=d.farm?('ферма'+(l.R>60?'  ·  спелых: '+d.cells.filter(c=>c.s>=1).length+(d.ams.length?'  ·  существ: '+d.ams.length:'')+(d.boost>0?'  ·  компост':''):'')):dnum(i)+(l.R>60?'  ·  существ: '+d.ams.length+(d.cells&&d.cells.length?'  ·  сад: '+d.cells.length:''):'');g.fillText(lab,l.x-l.R*.95,l.y-l.R*1.02-8);let labEnd=l.x-l.R*.95+g.measureText(lab).width+10;if(S.focus<0){const zx=labEnd+5,zy=l.y-l.R*1.02-14;g.strokeStyle='#14112B';g.lineWidth=2;g.lineCap='round';g.beginPath();g.arc(zx,zy,5,0,TAU);g.moveTo(zx+3.8,zy+3.8);g.lineTo(zx+8,zy+8);g.moveTo(zx-2.2,zy);g.lineTo(zx+2.2,zy);g.moveTo(zx,zy-2.2);g.lineTo(zx,zy+2.2);g.stroke();labEnd+=22}
+ const lab=d.farm?('ферма'+(l.R>60?'  ·  спелых: '+d.cells.filter(c=>c.s>=1).length+(d.ams.length?'  ·  существ: '+d.ams.length:'')+(d.boost>0?'  ·  компост':''):'')):dnum(i)+(l.R>60?'  ·  существ: '+d.ams.length+'  ·  '+temper(d).n+(d.cells&&d.cells.length?'  ·  сад: '+d.cells.length:''):'');g.fillText(lab,l.x-l.R*.95,l.y-l.R*1.02-8);let labEnd=l.x-l.R*.95+g.measureText(lab).width+10;if(S.focus<0){const zx=labEnd+5,zy=l.y-l.R*1.02-14;g.strokeStyle='#14112B';g.lineWidth=2;g.lineCap='round';g.beginPath();g.arc(zx,zy,5,0,TAU);g.moveTo(zx+3.8,zy+3.8);g.lineTo(zx+8,zy+8);g.moveTo(zx-2.2,zy);g.lineTo(zx+2.2,zy);g.moveTo(zx,zy-2.2);g.lineTo(zx,zy+2.2);g.stroke();labEnd+=22}
  if(l.R>60&&d.ams.length){const c={};for(const a of d.ams){const k=a.lin||0;(c[k]=c[k]||{n:0,h:a.hue}).n++}
   const arr=Object.values(c).sort((a,b)=>b.n-a.n).slice(0,5);let x=l.x+l.R*.95;g.font='600 13px Onest,sans-serif';g.textAlign='right';
   for(const e of arr){const tw=g.measureText(e.n).width;if(x-tw-22<labEnd)break;g.fillStyle='#14112B';g.fillText(e.n,x,l.y-l.R*1.02-8);x-=tw+12;g.beginPath();g.arc(x+5,l.y-l.R*1.02-13,6,0,TAU);g.fillStyle=KIT.colOf(e.h).body;g.fill();g.lineWidth=1.5;g.strokeStyle='#0e0a14';g.stroke();x-=10}}}
@@ -775,7 +787,7 @@ const bounce=u=>u>=1?1:u<.22?.15+(u/.22)*1.1:1+.25*Math.exp(-(u-.22)*7)*Math.cos
 const VFX=new WeakMap(),AN=new WeakMap(),CCV=new WeakMap();
 const vl=d=>VFX.get(d)||(VFX.set(d,[]),VFX.get(d));
 function vfx(di,k,x,y,o={}){const d=S.dishes[di];if(FF||!d)return;const L=vl(d);if(L.length>140)L.shift();const e=Object.assign({k,x,y,t:0,sd:Math.random()*99},o);
- e.life={splat:7,ghost:1.7,crumb:.5,goo:.55,ring:.45,bite:.35,hit:.25,zap:.28,worm:.85,hit:.34,slash:.3,beam:1,puff:.6,sparkle:.5}[k]||.5;
+ e.life={splat:7,ghost:1.7,crumb:.5,goo:.55,ring:.45,bite:.35,hit:.25,zap:.28,worm:.85,hit:.34,slash:.3,beam:1,puff:.6,sparkle:.5,shot:.24}[k]||.5;
  if(k==='crumb'||k==='goo'){const n=k==='goo'?7:5;e.p=[];for(let i=0;i<n;i++){const an=R(0,TAU),v=R(.5,1)*(k==='goo'?(o.r||14)*2.6:38);e.p.push([Math.cos(an)*v,Math.sin(an)*v-(k==='goo'?10:14),R(.6,1)])}}
  L.push(e)}
 function upVfx(dt){if(!S)return;for(const d of S.dishes){const L=VFX.get(d);if(L&&L.length)VFX.set(d,L.filter(e=>(e.t+=dt)<e.life))}}
@@ -789,6 +801,7 @@ function drawVfx(d,t,lw,air){const L=VFX.get(d);if(!L)return;g.save();g.lineCap=
  for(const e of L){if(!isFinite(e.x+e.y+(e.r||0)))continue;const k=Math.min(1,Math.floor(e.t/e.life*6)/6+1/12),q=1-k;g.globalAlpha=1;
   if(!air)continue;
   if(e.k==='crumb'||e.k==='goo'){const col=e.c||(e.h!==undefined?KIT.colOf(e.h).body:'#fff');for(const p of e.p){const u=1-q*q;drop(e.x+p[0]*u,e.y+p[1]*u+k*k*16,(e.k==='goo'?3.4:2.4)*p[2]*q,col,lw,Math.atan2(p[1],p[0])+Math.PI/2)}}
+  else if(e.k==='shot'){const u=Math.min(1,Math.floor(e.t/e.life*4)/3),px=e.x0+(e.x-e.x0)*u,py=e.y0+(e.y-e.y0)*u-Math.sin(u*Math.PI)*8;g.beginPath();g.arc(px,py,4.2*lw+2,0,TAU);g.fillStyle=e.c||'#fff';g.fill();g.strokeStyle=INKC;g.lineWidth=OW;g.stroke()}
   else if(e.k==='ring'){const C=KIT.colOf(e.h),rx=e.r*(1+1.6*k),ry=e.r*(.8+1.2*k);g.strokeStyle=INKC;g.lineWidth=3*lw*q+OW;g.beginPath();g.ellipse(e.x,e.y,rx,ry,0,0,TAU);g.stroke();g.strokeStyle=C.body;g.lineWidth=3*lw*q;g.stroke();
    for(let i=0;i<8;i++){const an=i*TAU/8;star(e.x+Math.cos(an)*rx*1.2,e.y+Math.sin(an)*ry*1.2,(1.6+2.4*q)*lw,i%2?C.light:'#fff',lw,0)}}
   else if(e.k==='bite'){// челюсти смыкаются на жертве: две дуги контуром и ровный ряд белых зубов
@@ -1051,7 +1064,7 @@ function nfKey(a){const G=a.G;if(!G)return null;const sp=nfSp(a);if(!G.bent)retu
 // скорость по типу формы: турель стоит, ковёр ползёт, парящий быстрее ходока; пасть не бывает совсем неподвижной, иначе не доберётся до еды
 const NFFAM={feed:'роняет корм для всей чаши',spawn:'время от времени рождает малька',mark:'метит цель: свои бьют её в полтора раза сильнее',haste:'ускоряет своих рядом',zone:'оставляет вокруг вязкое пятно: чужие в нём вязнут и слабеют',ward:'прикрывает своих рядом: им достаётся вдвое меньше',stun:'удар оглушает',lure:'приманивает ближайшего чужака к себе',infect:'удар заражает: жертва долго слабеет',multi:'бьёт дважды',pierce:'пробивает защиту и бьёт сильнее',hold:'удерживает жертву и кормится ею',armor:'прочная: получает меньше урона',move:'быстрее других форм своего типа'};
 function NFT(a){const M=NFM[nfKey(a)];if(!M)return 1;const f=(NFSPD[M[1]]||1)*(M[6]==='move'?1.25:1);return nfSp(a)==='p'?Math.max(f,.8):f}
-function nfGuard(a){const M=NFM[nfKey(a)];return (M&&(a.fr>.2||a.stun>0)?.5:1)*(a.wdT>0?.5:1)*(M&&M[6]==='armor'?.7:1)}
+function nfGuard(a){const M=NFM[nfKey(a)];return (M&&(a.fr>.2||a.stun>0)?.5:1)*(a.wdT>0?.5:1)*(a.cvT>0?.7:1)*(M&&M[6]==='armor'?.7:1)}
 // собственный удар формы раз в несколько секунд и её особенность
 // существо из старого сохранения приводится к новым законам: путь только из трёх родов, органы только своего рода, без щупалец
 function nfClean(a){const O=a.G,sp={g:'sponge',p:'hunter',f:'fungus'}[nfSp(a)],G={hue:O.hue,nf:sp,seed:O.seed??Math.random()*99,step:O.step||0,ver:(O.ver||0)+1,bent:O.bent?sp:null};if(O.bent===sp&&O.br){G.br=1;G.bl=Math.min(3,O.bl||1)}if(O.fk!==undefined)G.fk=O.fk;a.G=G;for(const f of['muts','fin','oops','z','nest','tn','tn2'])delete a[f];if(a.rare&&!RARE[a.rare])delete a.rare}
@@ -1093,17 +1106,55 @@ function nfMarks(a,x,y,r,t,lw){g.save();g.lineWidth=1.5*lw;g.strokeStyle=INK;g.l
  if(a.pcT>0){g.fillStyle='#fff';g.beginPath();g.moveTo(x-r*.42,top-r*.28);g.lineTo(x+r*.42,top-r*.28);g.lineTo(x+r*.42,top);g.quadraticCurveTo(x+r*.38,top+r*.34,x,top+r*.48);g.quadraticCurveTo(x-r*.38,top+r*.34,x-r*.42,top);g.closePath();g.fill();g.stroke();g.strokeStyle='#C2253F';g.lineWidth=2*lw;g.beginPath();g.moveTo(x+r*.12,top-r*.28);g.lineTo(x-r*.1,top);g.lineTo(x+r*.1,top+r*.12);g.lineTo(x-r*.05,top+r*.44);g.stroke();g.strokeStyle=INK;g.lineWidth=1.5*lw} // броню пробили: щит с трещиной
  if(a.inT>0){g.fillStyle='#FF5C8A';g.strokeStyle=INK;g.lineWidth=1.2*lw;for(let k=0;k<3;k++){const an=Math.floor(t*4)*.6+k*TAU/3;g.beginPath();g.arc(x+Math.cos(an)*r*.95,y-r*.4+Math.sin(an)*r*.6,2.6*lw+1.6,0,TAU);g.fill();g.stroke()}}
  g.restore()}
+/* ---------- истории чаши ----------
+ У каждой чаши свой нрав, раз в пару минут в ней случается событие, а роды ведут себя по-своему:
+ губка строит известковые столбики, грибница прорастает из заражённых, пасти одного рода гонят жертву стаей,
+ вершины рода держат вокруг себя своё поле. Из этого в каждой чаше складывается своя история. */
+const TEMPER={quiet:{n:'тихая',food:1,ev:[2,1,1,1,1]},rich:{n:'щедрая',food:1.4,ev:[3,.3,1,1,1]},harsh:{n:'суровая',food:.7,ev:[.5,3,1,1,1]},spore:{n:'споровая',food:1,ev:[1,1,3,.6,1]},wild:{n:'хищная',food:1,ev:[1,1,.6,3,1]},lime:{n:'известковая',food:1,ev:[1,1,1,.6,3]}},TEMK=Object.keys(TEMPER);
+const temper=d=>TEMPER[d.tm]||TEMPER[d.tm=TEMK[Math.floor(Math.random()*TEMK.length)]];
+function storyTick(d,di,dt){if(d.farm)return;for(const f of['dryT','sporeT','rutT','limeT'])if(d[f]>0)d[f]-=dt;
+ if(d.walls){for(const w of d.walls){w.t+=dt;if(w.crk>0)w.crk-=dt}if(d.walls.some(w=>w.hp<=0))d.walls=d.walls.filter(w=>w.hp>0)}
+ if(d.ams.length<4)return;d.evT=(d.evT??R(60,110))-dt;if(d.evT>0)return;d.evT=R(100,160);
+ const W=temper(d).ev;let r=Math.random()*W.reduce((p,q)=>p+q,0),k=0;while(k<4&&r>W[k])r-=W[k++];
+ if(k===0){d.bloom=45;ev(di,'цветение: корм плодится вдвое быстрее')}
+ else if(k===1){d.dryT=35;d.food.splice(0,Math.floor(d.food.length/2));ev(di,'засуха: половина корма пропала и новый не растёт')}
+ else if(k===2){d.sporeT=30;for(const a of d.ams)if(nfSp(a)==='f'){a.e+=.25;vfx(di,'puff',a.x,a.y,{r:rad(a)})}ev(di,'споровый дождь: грибница сыта, зараза держится вдвое дольше')}
+ else if(k===3){d.rutT=25;ev(di,'гон: пасти охотятся, даже сытые')}
+ else{d.limeT=30;ev(di,'известковый прилив: губки строят вдвое быстрее')}
+ if(audible(di))snd.omen()}
+// известковый столбик губки: своим укрытие, пастям преграда
+function wallBuild(a,d,di,ra){const Wl=d.walls||(d.walls=[]);if(Wl.length>=8||Wl.filter(w=>Math.hypot(w.x-a.x,w.y-a.y)<95).length>=2)return;
+ let m=null,md=220;for(const v of d.ams)if(nfSp(v)==='p'&&!v.held){const dd=Math.hypot(v.x-a.x,v.y-a.y);if(dd<md){md=dd;m=v}}
+ const an=m?Math.atan2(m.y-a.y,m.x-a.x)+R(-.5,.5):R(0,TAU),p=clampXY(a.x+Math.cos(an)*(ra+30),a.y+Math.sin(an)*(ra+30),DR*.82);if(Wl.some(w=>Math.hypot(w.x-p[0],w.y-p[1])<26))return;
+ Wl.push({x:p[0],y:p[1],hp:1,t:0,lin:a.lin});a.e-=.12;a.pop=.6;vfx(di,'ring',p[0],p[1],{r:14,h:210});if(audible(di))snd.build();if(!d.wl1){d.wl1=1;ev(di,linDesc(a)+' ставит известковые столбики: за ними губка под защитой')}}
+function drawWall(w,t,lw){g.save();g.lineWidth=2*lw;g.strokeStyle=INK;g.lineJoin='round';
+ {const q=w.t<.12?.5:w.t<.24?1.12:1,sh=w.crk>0?(Math.floor(t*14)%2?1.5:-1.5):0;g.save();g.translate(w.x+sh,w.y);g.scale(q,q);
+  g.fillStyle='rgba(124,174,227,.5)';g.beginPath();g.ellipse(0,9,15,4,0,0,TAU);g.fill();
+  const part=(x0,y0,ww,hh,rr,c)=>{g.beginPath();g.roundRect(x0,y0,ww,hh,rr);g.fillStyle=c;g.fill();g.stroke()};
+  part(-11,1,22,9,3,'#fff');part(-7.5,-20,15,22,2,'#2F8BFF');g.fillStyle='rgba(255,255,255,.45)';g.fillRect(-4.5,-19,3,20);part(-10.5,-26,21,8,3,'#fff');
+  if(w.hp<.67){g.beginPath();g.moveTo(-2,-19);g.lineTo(2,-12);g.lineTo(-3,-6);if(w.hp<.34){g.lineTo(3,0);g.moveTo(2,-12);g.lineTo(7,-9)}g.stroke()}
+  g.restore()}g.restore()}
 let SWR=24,SWK=.5; // поглощение: дальность и порог слабости жертвы
 function nfTick(a,d,di){if(!a._cl&&a.G){a._cl=1;nfClean(a)}if(d.farm||a.held||!a.G)return;const k=nfKey(a),M=NFM[k];if(!M)return;
- if(a.sboost>0)a.sboost-=.5;if(a.lrT>0)a.lrT-=.5;if(a.pcT>0)a.pcT-=.5;if(a.hitT>0)a.hitT-=.5;if(a.mkT>0)a.mkT-=.5;if(a.wdT>0)a.wdT-=.5;if(a.inT>0){a.inT-=.5;a.e-=.008}
+ if(a.sboost>0)a.sboost-=.5;if(a.cvT>0)a.cvT-=.5;if(a.pkT>0)a.pkT-=.5;if(a.lrT>0)a.lrT-=.5;if(a.pcT>0)a.pcT-=.5;if(a.hitT>0)a.hitT-=.5;if(a.mkT>0)a.mkT-=.5;if(a.wdT>0)a.wdT-=.5;if(a.inT>0){a.inT-=.5;a.e-=.008}
  const st=+k[1],ra=rad(a),kind=M[2],fam=M[6],me=nfSp(a),col=me==='g'?'#2F8BFF':me==='p'?'#FF8A1F':'#FF5C8A';
  // свой прокорм: губка цедит воду, грибница тянет из дна и доедает трупы; сидячим формам достаётся больше
  if(me!=='p'&&a.e<thr(a)){const sit=M[1]==='Т'||M[1]==='К';a.e+=me==='g'?(sit?.008:.005):(sit?.0085:.0055);if(me==='f')for(const c of d.corpses||[])if(!c.held&&Math.hypot(c.x-a.x,c.y-a.y)<60+ra){a.e+=.015;c.t+=.6;break}}
  const cnt={g:0,p:0,f:0};for(const v of d.ams)if(v.G)cnt[nfSp(v)]++;
  if(me==='p'&&cnt.p>1&&cnt.p>(cnt.g+cnt.f)*.4){if(a.e>thr(a)*.9)a.e=thr(a)*.9;if(cnt.p>cnt.g+cnt.f)a.e-=.006} // пастей не бывает больше, чем прокормят жертвы: лишняя не делится
  if(st<2){a.fmT=3;return}
+ // столбики: губке рядом с ними легче, пасть упирается и грызёт; ломатели сносят втрое быстрее
+ if(d.walls&&d.walls.length)for(const w of d.walls){const dd=Math.hypot(w.x-a.x,w.y-a.y);if(me==='g'){if(dd<60)a.cvT=1.5}else if(me==='p'&&dd<ra+15){const an=Math.atan2(a.y-w.y,a.x-w.x);a.x+=Math.cos(an)*5;a.y+=Math.sin(an)*5;w.hp-=/лома|проби|режет|разъед|таран|пил/.test(M[5]+M[3])||fam==='pierce'?.34:.09;w.crk=.4;if(w.hp<=0){vfx(di,'puff',w.x,w.y,{r:16});if(audible(di))snd.crack();ev(di,'пасть проломила столбик губки')}}}
+ if(me==='g'&&st>=3){a.bdT=(a.bdT??R(8,22))-.5;if(a.bdT<=0){a.bdT=d.limeT>0?10:22;if(a.e>thr(a)*.5&&(M[1]==='Т'||M[1]==='К'||st>=4))wallBuild(a,d,di,ra)}}
+ // стая: пасти одного рода сходятся к той жертве, которую ударил родич
+ if(me==='p'&&a.pkT>0){const t=d.ams.find(v=>v.id===a.pkId&&!v.gone&&!v.held);if(t){a.a=a.cd=Math.atan2(t.y-a.y,t.x-a.x);a.vc=Math.max(a.vc||0,34)}else a.pkT=0}
  const own=v=>v!==a&&v.G&&(v.lin===a.lin||nfSp(v)===me),foe=v=>v!==a&&v.G&&!v.held&&!v.gone&&v.lin!==a.lin&&nfSp(v)!==me,dist=v=>Math.hypot(v.x-a.x,v.y-a.y);
  // особенность формы
+ // вершина рода держит вокруг себя своё поле
+ if(st===6){a.apT=(a.apT??R(2,6))-.5;if(a.apT<=0){a.apT=6;let n=0;
+  if(me==='g'){for(const v of d.ams)if(v!==a&&nfSp(v)==='g'&&dist(v)<110&&v.e<thr(v)*.8){v.e+=.05;v.pop=.3;n++}if(n)vfx(di,'ring',a.x,a.y,{r:ra*1.2,h:210})}
+  else if(me==='p'){for(const v of d.ams)if(foe(v)&&dist(v)<95&&+(nfKey(v)||'x1')[1]<=4){v.nfT=2.5;v.nfx=a.x;v.nfy=a.y;emote(v,'panic');n++}if(n&&!d.al1){d.al1=1;ev(di,'альфа '+M[0]+': мелкие чужаки разбегаются от одного вида')}}
+  else{let t=null,td=105;for(const v of d.ams)if(foe(v)&&!(v.inT>0)){const dd=dist(v);if(dd<td){td=dd;t=v}}if(t){t.inT=6*(d.sporeT>0?2:1);t.inL=a.lin;t.inH=a.hue;vfx(di,'puff',t.x,t.y,{r:rad(t),c:'#FF5C8A'})}}}}
  a.sgT=(a.sgT??R(3,9))-.5;if(a.sgT<=0){a.sgT=8;
   if(fam==='feed'){a.sgT=R(9,14);if(d.food.length<14){const an=R(0,TAU),p2=clampXY(a.x+Math.cos(an)*(ra+16),a.y+Math.sin(an)*(ra+16),8);addFood(d,p2[0],p2[1]);vfx(di,'crumb',p2[0],p2[1],{h:a.hue})}}
   else if(fam==='spawn'){a.sgT=R(35,50);if(a.e>thr(a)*.7&&a.age>30&&d.ams.length<MAXA-3&&cnt[me]<6){d.ams.push(newAm({x:a.x+R(-14,14),y:a.y+R(-10,10),e:.5,G:GEN.copy(a.G),hue:a.hue,lin:a.lin,gn:a.gn,g:.35,gen:(a.gen||1)+1,pop:1.2}));a.e-=.3;a.pop=.6;vfx(di,'ring',a.x,a.y,{r:ra*1.2,h:a.hue});ev(di,M[0]+': '+M[5])}}
@@ -1113,18 +1164,19 @@ function nfTick(a,d,di){if(!a._cl&&a.G){a._cl=1;nfClean(a)}if(d.farm||a.held||!a
   else if(fam==='lure'){a.sgT=R(5,8);let t=null,td=220;for(const v of d.ams)if(foe(v)&&cnt[nfSp(v)]>2){const dd=dist(v);if(dd<td){td=dd;t=v}}if(t){t.a=t.cd=Math.atan2(a.y-t.y,a.x-t.x);t.vc=Math.max(t.vc||0,30);t.lrT=2;t.lrD=a.x>t.x?1:-1}}}
  // удар
  a.fmT=(a.fmT??R(2,5))-.5;if(a.fmT>0)return;
- if(me==='p'&&a.e>thr(a)*.8){a.fmT=2;return} // сытая пасть не охотится
+ if(me==='p'&&a.e>thr(a)*.8&&!(d.rutT>0)){a.fmT=2;return} // сытая пасть не охотится, если в чаше не гон
  const p=.02+.009*st,rng=kind==='ranged'?90+st*14:kind==='area'?46+st*8:kind==='pull'?70+st*10:ra+14;
  let t=null,td=1e9;const foes=[];for(const v of d.ams){if(!foe(v)||(me!=='p'&&nfSp(v)!=='p')||cnt[nfSp(v)]<=2||(me==='p'&&d.rareSp&&d.rareSp[nfSp(v)]))continue;const dd=dist(v)-rad(v);if(dd<rng){foes.push(v);if(dd<td){td=dd;t=v}}} // род, которого осталось двое, не трогают
  if(!t||d.ams.length<4||(me!=='p'&&!(a.hitT>0))){a.fmT=1;return} // губка и грибница первыми не нападают: отвечают, только если их недавно ударили
  if(a.e<.12){a.fmT=2;return}
- const pc=fam==='pierce',hit=(v,q)=>{if(v.rare==='bubble'&&!(v.bubT>0)){v.bubT=20;v.pop=.6;vfx(di,'ring',v.x,v.y,{r:rad(v)*1.5,h:200});return}v.hitT=6;for(const u of d.ams)if(u!==v&&u.lin===v.lin&&Math.hypot(u.x-v.x,u.y-v.y)<120)u.hitT=Math.max(u.hitT||0,4);if(pc)v.pcT=1.5;v.e-=q*(pc?1.3:nfGuard(v))*(nfSp(v)==='p'?.7:1)*(v.mkT>0&&v.mkS===me?1.5:1);v.pop=.5;emote(v,'fear');
+ const pc=fam==='pierce',hit=(v,q)=>{if(v.rare==='bubble'&&!(v.bubT>0)){v.bubT=20;v.pop=.6;vfx(di,'ring',v.x,v.y,{r:rad(v)*1.5,h:200});return}v.hitT=6;for(const u of d.ams)if(u!==v&&u.lin===v.lin&&Math.hypot(u.x-v.x,u.y-v.y)<120)u.hitT=Math.max(u.hitT||0,4);if(me==='f'){v.inT=Math.max(v.inT||0,(fam==='infect'?10:4)*(d.sporeT>0?2:1));v.inL=a.lin;v.inH=a.hue}else if(me==='p')for(const u of d.ams)if(u!==a&&u.lin===a.lin&&nfSp(u)==='p'&&Math.hypot(u.x-a.x,u.y-a.y)<150){u.pkT=5;u.pkId=v.id}
+  if(pc)v.pcT=1.5;v.e-=q*(pc?1.3:nfGuard(v))*(nfSp(v)==='p'?.7:1)*(v.mkT>0&&v.mkS===me?1.5:1);v.pop=.5;emote(v,'fear');
   if(fam==='stun')v.stun=Math.max(v.stun||0,1.2);else if(fam==='mark'){v.mkT=8;v.mkS=me}else if(fam==='infect'){if(me==='f')v.inT=10;else a.e+=q*.8}else if(fam==='hold'){v.stun=Math.max(v.stun||0,.8);a.e+=q*.5}
   // поглощение: пасть вплотную глотает жертву целиком; чем слабее жертва, тем вернее. Губку проглотить труднее
   if(v.rare==='tele'&&!(v.tpT>0)){rareJump(v,d,di);return}
-  if(me==='p'&&!v.gone&&cnt[nfSp(v)]>2&&dist(v)<ra+rad(v)+SWR&&Math.random()<cl(SWK-v.e,.12,1)*(nfSp(v)==='g'?.6:1)*(v.stun>0?1.5:1)){v.gone=1;cnt[nfSp(v)]--;a.e+=.18+Math.max(0,v.e)*.4;a.bite=.45;a.chomp=.3;a.pop=.5;kills(d,di,a,v);learn(d,v,'prey',1);vfx(di,'bite',v.x,v.y,{r:rad(v)});vfx(di,'goo',v.x,v.y,{r:rad(v)*.8,c:'#8a1f33'});if(audible(di))snd.crunch();if(sel===v)closeCard()}};
+  if(me==='p'&&!v.gone&&cnt[nfSp(v)]>2&&dist(v)<ra+rad(v)+SWR&&Math.random()<cl(SWK-v.e,.12,1)*(nfSp(v)==='g'?.6:1)*(v.stun>0?1.5:1)*(1+.35*d.ams.filter(u=>u!==a&&nfSp(u)==='p'&&Math.hypot(u.x-v.x,u.y-v.y)<70).length)){if(v.inT>0&&v.inL!==undefined){a.inT=8;a.inL=v.inL;a.inH=v.inH}v.gone=1;cnt[nfSp(v)]--;a.e+=.18+Math.max(0,v.e)*.4;a.bite=.45;a.chomp=.3;a.pop=.5;kills(d,di,a,v);learn(d,v,'prey',1);vfx(di,'bite',v.x,v.y,{r:rad(v)});vfx(di,'goo',v.x,v.y,{r:rad(v)*.8,c:'#8a1f33'});if(audible(di))snd.crunch();if(sel===v)closeCard()}};
  a.fmA=.45;a.e-=.012;a.a=a.cd=Math.atan2(t.y-a.y,t.x-a.x);
- if(kind==='ranged'){hit(t,p);vfx(di,'goo',t.x,t.y,{r:rad(t)*.7,c:col})}
+ if(kind==='ranged'){hit(t,p);vfx(di,'shot',t.x,t.y-rad(t)*.4,{x0:a.x+(a._f||1)*ra*.6,y0:a.y-ra*.8,c:col,life:.22});vfx(di,me==='f'?'puff':'goo',t.x,t.y,{r:rad(t)*.7,c:col})}
  else if(kind==='area'){for(const v of foes)hit(v,p*.6);vfx(di,'ring',a.x,a.y,{r:rng*.45,h:a.hue})}
  else if(kind==='pull'){const an=Math.atan2(a.y-t.y,a.x-t.x),m=Math.max(0,td-4)*.7;t.x+=Math.cos(an)*m;t.y+=Math.sin(an)*m;t.stun=Math.max(t.stun||0,.6);hit(t,p);vfx(di,'hit',t.x,t.y,{r:0})}
  else if(kind==='trap'){hit(t,p*1.5);t.stun=Math.max(t.stun||0,1);vfx(di,'hit',t.x,t.y,{r:0})}
