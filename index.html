@@ -466,7 +466,9 @@ function upDish(d,di,dt){if(d.nests&&d.nests.length)d.nests.length=0;if(d.myc&&d
   const v0=Math.hypot(vx,vy),vl=24,vk=v0>vl?(vl+(v0-vl)*.4)/v0:1; // рыбке вода мешает меньше
   a.v=v0*vk;a.x+=vx*vk*dt;a.y+=vy*vk*dt;
   // стенка
-  const n=inDish(a,DR-r*.9);
+  // стенка: существо целиком остаётся на дне. Поля считаются по его рисунку: полширины по бокам, ступни снизу, макушка сверху
+  const E=nfExt(nfKey(a)||'g1'),zs=.72*(NZ[+(nfKey(a)||'g1')[1]]||1)*r/34,HI0=DR*.958,mx=E.w*.54*zs+4,mb=r*.95+3,mt=Math.max(r*.5,E.h*1.08*zs-r*.91)+4;
+  let n=inDish(a,HI0-Math.max(mx,mb)*.85);{let hit=null;if(a.x>HI0-mx){a.x=HI0-mx;hit=0}else if(a.x<-HI0+mx){a.x=-HI0+mx;hit=Math.PI}if(a.y>HI0-mb){a.y=HI0-mb;hit=Math.PI/2}else if(a.y<-HI0+mt){a.y=-HI0+mt;hit=-Math.PI/2}if(n===null&&hit!==null)n=hit}
   if(n!==null){if(Math.cos(a.a-n)>0&&!(a.wall>0)){a.ha=n+Math.PI+R(-.9,.9);a.wall=1.2;a.mvT=R(1.5,3)}} // у стенки плавно разворачивается к центру
   // еда: обволакивает всем телом
   for(let i=foods.length-1;i>=0;i--){const f=foods[i],dd=Math.hypot(f.x-a.x,f.y-a.y);
@@ -1106,6 +1108,11 @@ function nfTick(a,d,di){if(!a._cl&&a.G){a._cl=1;nfClean(a)}if(d.farm||a.held||!a
  if(fam==='multi'){const t2=foes.find(v=>v!==t)||t;hit(t2,p*.6);vfx(di,'hit',t2.x,t2.y,{r:0})}
  if(me==='p')a.e+=p*1.1;d.nfHits=(d.nfHits||0)+1;if(Math.random()<.25)txt(di,a.x,a.y-ra-14,M[0],col);
  a.fmT=(kind==='ranged'?R(3,4.5):kind==='area'?R(4,6):R(2.5,4))*(me==='p'?1.6:1)}
+// размеры рисунка формы в её единицах (ширина и высота от земли), меряются один раз на форму
+const NFEXT={};function nfExt(k){let e=NFEXT[k];if(e)return e;const W0=440,H0=340,c=document.createElement('canvas');c.width=W0;c.height=H0;const x=c.getContext('2d',{willReadFrequently:true});x.setTransform(1,0,0,1,W0/2,H0-40);
+ try{NF.draw(x,k,{act:'idle',bob:0,leg:0,atk:0,def:0,shot:0,emit:false,stp:0,fr:false},[],false,1.8)}catch(_){return NFEXT[k]={w:70,h:60}}
+ const d=x.getImageData(0,0,W0,H0).data;let x0=W0,x1=0,y0=H0;for(let j=0;j<H0;j+=2)for(let i=0;i<W0;i+=2)if(d[(j*W0+i)*4+3]>40){if(i<x0)x0=i;if(i>x1)x1=i;if(j<y0)y0=j}
+ return NFEXT[k]=x1>x0?{w:2*Math.max(W0/2-x0,x1-W0/2),h:H0-40-y0}:{w:70,h:60}}
 const SPW=280,SPH=210,SPX=140,SPY=125,SBOX=new WeakMap(); // холст спрайта и точка тела на нём
 // как вписать существо в спрайт: ноги на земле, длинные тела уменьшаются, чтобы поместиться
 function kitSpr(a,t,r,gw,gl,gb){if(!isFinite(r)||r<=0)r=14;const sc=r/34,G=a.G;
