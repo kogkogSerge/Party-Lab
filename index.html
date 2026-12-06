@@ -58,6 +58,29 @@ button{border-radius:22px!important;font-weight:600}.bar button{height:42px}#car
 .ic{width:1.3em;height:1.3em;vertical-align:-.3em;stroke:#14112B;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round;fill:none;flex:none}
 button .ic{margin-right:.15em}
 #bAdd .ic,#bGear .ic{width:1.6em;height:1.6em;margin:0}
+#card{height:auto;max-height:min(50vh,400px)}
+#card h2{margin:0 44px 2px 0}
+#card .ch{display:flex;align-items:center;gap:8px;margin:0 44px 8px 0;font-size:13px;color:var(--dim)}
+#card .ch>span:first-child{flex:1;min-width:0}
+#card .dots{display:inline-flex;align-items:center;gap:3px;white-space:nowrap}
+#card .dots i{width:9px;height:9px;border-radius:50%;border:1px solid var(--ink);background:#fff}
+#card .dots i.on{background:#FFD92E}
+#card .dots b{font-size:12px;color:var(--ink);margin-left:3px}
+#card .kv{display:grid;grid-template-columns:auto 1fr;gap:3px 9px;margin:0 0 9px;font-size:13.5px;line-height:1.25;align-items:baseline}
+#card .kv i{font-style:normal;font-size:11.5px;color:var(--dim)}
+#card .st{display:grid;grid-template-columns:1fr 1fr;gap:4px 14px;margin:0 0 9px;font-size:12px;color:var(--dim)}
+#card .st>div{display:flex;align-items:center;justify-content:space-between;gap:6px}
+#card .pips{display:inline-flex;gap:3px}
+#card .pips i{width:9px;height:9px;border-radius:50%;border:1px solid var(--ink);background:#fff}
+#card .chips{display:flex;flex-wrap:wrap;align-items:center;gap:3px 4px;margin:0 0 9px;font-size:12.5px}
+#card .chips span{padding:1px 8px;border:1px solid var(--ink);border-radius:10px;background:#fff}
+#card .chips span.on{background:#FFF3B8}
+#card .chips span.cur{background:#FFD92E;font-weight:700}
+#card .chips span.off{opacity:.45}
+#card .chips u{text-decoration:none;color:var(--dim)}
+#card .cf2{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--dim)}
+#card .cf2 span{flex:1}
+#card .cf2 button{padding:3px 11px;font-size:13px;height:auto}
 </style>
 </head>
 <body>
@@ -1257,27 +1280,27 @@ function moveAm(a,from,to,x,y){const D=S.dishes[to];if(D.ams.length>=MAXA){toast
 
 /* ---------- карточка ---------- */
 const card=document.getElementById('card');let selDi=-1;
-function name(a){const N=GEN.nameOf(a.G);return (N[0].toUpperCase()+N.slice(1))+' №'+a.id+' · род '+(a.lin||0)+(a.gen>1?' · поколение '+a.gen:'')}
+function name(a){const M0=NFM[nfKey(a)],N=M0?M0[0]:GEN.nameOf(a.G);return (N[0].toUpperCase()+N.slice(1))+' №'+a.id+' · род '+(a.lin||0)+(a.gen>1?' · поколение '+a.gen:'')}
 function openCard(a,di){sel=a;selDi=di;renderCard()}
 // характер и отношения: три гена полосками, сколько своих и чужих в чашке, что сейчас чувствует
-function genes(a,di){const G=gn(a),bar=(n,v)=>`<div style="flex:1;font-size:12px">${n}<div class="en" style="margin:2px 0 0;height:8px"><i style="width:${Math.round(v*100)}%;background:#c9a7e8"></i></div></div>`;
- const o=S.dishes[di].ams.filter(b=>b!==a),k=o.filter(b=>kin(a,b)).length,st=a.fr>.5?'боится':a.nap>0?'спит':a.giftT>0?'делится едой':a.e<.4?'голодна':'спокойна';
- return `<div style="display:grid;grid-template-columns:1fr 1fr;gap:5px 14px"><div style="font-size:12px">сытость<div class="en" style="margin:2px 0 0;height:8px;position:relative;overflow:visible"><i style="width:${cl(a.e/Math.max(1.5,thr(a)*1.1),0,1)*100}%;border-radius:5px"></i><span title="делится здесь" style="position:absolute;top:-3px;bottom:-3px;width:3px;border-radius:2px;background:#fff3c4;box-shadow:0 0 5px #ffd95a;left:calc(${cl(thr(a)/Math.max(1.5,thr(a)*1.1),0,1)*100}% - 1.5px)"></span></div></div>${bar('трусость',G.fear)+bar('общительность',G.soc)+bar('сила',cl(rad(a)*(1+.22*((isMaw(a)?1:0)+(isSponge(a)?1:0)+(0)))*(a.e<.3?.7:1)/45,0,1))}</div><div style="display:flex;align-items:center;gap:8px;margin:5px 0 7px"><span style="font-size:12px;color:var(--dim);flex:1">своих ${k} · чужих ${o.length-k} · ${st}</span><button data-act="comp" style="padding:3px 11px;font-size:13px">в компост</button></div>`}
+function genes(a,di){const G=gn(a),pip=(n,v,c)=>`<div><span>${n}</span><span class="pips">${[0,1,2,3,4].map(i=>`<i${v*5>i+.5?` class="on" style="background:${c}"`:''}></i>`).join('')}</span></div>`;
+ return`<div class="st">${pip('сытость',cl(a.e/thr(a),0,1),'#3FD45A')+pip('сила',cl(rad(a)*(isFungus(a)?1:1.22)*(a.e<.3?.7:1)/32,0,1),'#FF8A1F')+pip('трусость',G.fear,'#A97BFF')+pip('общительность',G.soc,'#2F8BFF')}</div>`}
 function closeCard(){sel=null;card.style.display='none'}
 // карточка: дерево развития существа — какая ветвь выбрана, какие ступени пройдены и что впереди
 const STAGES=['капля','детёныш','взрослый','развилка пройдена','зрелая форма','вершина'],STAGEHINT=['ест корм, копит силы и ждёт созревания','род созрел: растёт до взрослого','первая боевая форма: свой удар и своя защита','выбрана ветвь: форма крупнее, удар сильнее','предпоследняя форма рода','последняя форма: самая крупная и сильная'];
 function stageOf(a){const G=a.G;return!G.bent?1:a.g<.97?2:!G.br?3:3+Math.min(3,G.bl||1)}
-function stageCard(a){const n=stageOf(a),M=NFM[nfKey(a)],fm=M?`<div class="br"><b>${M[0]} · ${NFTYPE[M[1]]||''}</b><span>бьёт: ${M[3]}. Защита: ${M[4]}. Особенность: ${M[5]} (${NFFAM[M[6]]||''}).</span></div>`:'';return fm+`<div class="br"><b>ступень ${n} из 6: ${STAGES[n-1]}</b><span>${STAGEHINT[n-1]}</span><div style="display:flex;gap:4px;margin-top:5px">${STAGES.map((t,i)=>`<i style="flex:1;height:6px;border-radius:3px;border:1px solid #141414;background:${i<n?'#FFD92E':'transparent'}"></i>`).join('')}</div></div>`}
-function branchCard(a){if(!a.G.bent)return'';const cur=stageOf(a),rows=[]; // весь путь этого существа по ступеням: формы заданы его линией
- for(let st=2;st<=6;st++){const G=Object.assign({},a.G);if(st<=3){delete G.br;delete G.bl}else{G.br=1;G.bl=st-3}const M=NFM[nfKey({G,g:st===2?.5:1})];if(M)rows.push(`<li class="${st<=cur?'on':'off'}"><b>${M[0]}</b> — ${M[5]}</li>`)}
- return`<div class="br"><b>путь по ступеням</b><span>формы со 2-й по 6-ю ступень</span><ol start="2">${rows.join('')}</ol></div>`}
+function stageCard(a){const n=stageOf(a);return`<span class="dots" title="ступень ${n} из 6: ${STAGES[n-1]}">${STAGES.map((t,i)=>`<i class="${i<n?'on':''}"></i>`).join('')}<b>${n}/6</b></span>`} // ступень точками
+function branchCard(a){if(!a.G.bent)return'';const cur=stageOf(a),rows=[]; // путь этого существа: формы со 2-й по 6-ю ступень одной строкой
+ for(let st=2;st<=6;st++){const G=Object.assign({},a.G);if(st<=3){delete G.br;delete G.bl}else{G.br=1;G.bl=st-3}const M=NFM[nfKey({G,g:st===2?.5:1})];if(M)rows.push(`<span class="${st===cur?'cur':st<cur?'on':'off'}" title="${M[5]}">${M[0]}</span>`)}
+ return`<div class="chips">${rows.join('<u>›</u>')}</div>`}
 function renderCard(){if(!sel)return;const a=sel,di=S.dishes.findIndex(d=>d.ams.includes(a));if(di<0){closeCard();return}selDi=di;
  const LS=S.dishes[di].ams,pn=LS.length,pi=LS.indexOf(a),_cs=card.querySelector('.cs'),_st=_cs&&card._a===a?_cs.scrollTop:0,val=a.G.bent?4:2,moves=S.dishes.map((_,i)=>i).filter(i=>i!==di).map(i=>`<button data-act="mv" data-to="${i}">${S.dishes[i].farm?'→ ферма':'→ чашка '+dnum(i)}</button>`).join('');
- card.innerHTML=`<button class="x" data-act="close">×</button><h2>${name(a)}</h2>
- ${stageCard(a)}${genes(a,di)}<div class="cs">
- ${a.rare&&RARE[a.rare]?`<p class="path"><b>${IC.star} редкая мутация: ${RARE[a.rare].n}</b> · ${RARE[a.rare].d}</p>`:''}${a.G.bent?`<p class="path"><b>путь: ${GEN.BENT[a.G.bent].n}</b> · ${GEN.BENT[a.G.bent].habit}</p>`:''}${branchCard(a)}${(a.cw||1)>1.25?'<p class="path"><b>тесно среди своих</b> · расход выше в '+a.cw.toFixed(1).replace('.',',')+' раза</p>':(a.cw||1)<.9?'<p class="path"><b>редкий вид</b> · расход ниже</p>':''}${a.inf>0?'<p class="path"><b>заражена фагом</b> · скоро из неё вылупится новый фаг</p>':''}${''}${''}
- 
- </div>`;card._a=a;card.style.display='flex';{const c2=card.querySelector('.cs');if(c2)c2.scrollTop=_st}}
+ {const M=NFM[nfKey(a)],o=LS.filter(b=>b!==a),kn=o.filter(b=>kin(a,b)).length,mood=a.fr>.5?'боится':a.nap>0?'спит':a.giftT>0?'делится едой':a.e<.4?'голоден':'спокоен',nm=M?M[0]:GEN.nameOf(a.G);
+ card.innerHTML=`<button class="x" data-act="close">×</button><h2>${nm[0].toUpperCase()+nm.slice(1)} №${a.id}</h2>
+ <div class="ch"><span>${a.G.bent?GEN.BENT[a.G.bent].n:'капля'}${M?' · '+(NFTYPE[M[1]]||''):''} · род ${a.lin||0}${a.gen>1?' · пок. '+a.gen:''}</span>${stageCard(a)}</div>
+ <div class="cs">${M?`<div class="kv"><i>удар</i><span>${M[3]}</span><i>защита</i><span>${M[4]}</span><i>особенность</i><span>${M[5]}${NFFAM[M[6]]?' — '+NFFAM[M[6]]:''}</span>${a.rare&&RARE[a.rare]?`<i>${IC.star}</i><span><b>${RARE[a.rare].n}</b> — ${RARE[a.rare].d}</span>`:''}</div>`:''}
+ ${genes(a,di)}${branchCard(a)}
+ <div class="cf2"><span>своих ${kn} · чужих ${o.length-kn} · ${mood}${(a.cw||1)>1.25?' · тесно':(a.cw||1)<.9?' · редкий род':''}</span><button data-act="comp">в компост</button></div></div>`}card._a=a;card.style.display='flex';{const c2=card.querySelector('.cs');if(c2)c2.scrollTop=_st}}
 function cardStep(dir){if(!sel)return;const LS=S.dishes[selDi]&&S.dishes[selDi].ams;if(!LS||LS.length<2)return;const i=LS.indexOf(sel);sel=LS[(i+dir+LS.length)%LS.length];renderCard();if(card.animate)card.animate([{transform:`translateX(${dir*46}px)`,opacity:.35},{transform:'none',opacity:1}],{duration:170,easing:'ease-out'})}
 card.addEventListener('touchstart',e=>{const t=e.touches[0];card._sx=t.clientX;card._sy=t.clientY},{passive:true});card.addEventListener('touchend',e=>{const t=e.changedTouches[0],dx=t.clientX-(card._sx??t.clientX),dy=t.clientY-(card._sy??t.clientY);if(Math.abs(dx)>45&&Math.abs(dx)>Math.abs(dy)*1.4)cardStep(dx<0?1:-1)},{passive:true});
 card.addEventListener('click',e=>{const b=e.target.closest('button');if(!b&&sel){const q=card.getBoundingClientRect();cardStep(e.clientX>q.left+q.width/2?1:-1);return}if(!b||!sel)return;const act=b.dataset.act;if(act==='prev'||act==='next'){cardStep(act==='next'?1:-1);return}
