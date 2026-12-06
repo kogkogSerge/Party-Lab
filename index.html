@@ -148,15 +148,15 @@ const LV=['зачаток','малый','крупный','огромный'];
 const CNT={eye:1,leg:1,tent:2,horn:1,stalk:1},CAPD={eye:2,leg:1,tent:4,horn:2,stalk:2},CAPX={eye:6,leg:4,tent:8,horn:3,stalk:4};
 /* путь рода: подходящие органы (вес), форма тела, лимиты, походка, повадка */
 const BENT={
- hunter:{bias:-.3,key:['mouth','leg','eye'],n:'пасть',t:{mouth:6,eye:2.5,leg:4,spike:1,horn:1},b:{len:0,head:1.2},plan:'maw',cap:{leg:3,eye:6},claw:1,maw:1,mk:[0,0,2],nk:[0],habit:'круглая пасть на ножках: гоняется за теми, кто мельче, и кусает'},
+ hunter:{bias:-2.4,key:['mouth','leg','eye'],n:'пасть',t:{mouth:6,eye:2.5,leg:4,spike:1,horn:1},b:{len:0,head:1.2},plan:'maw',cap:{leg:3,eye:6},claw:1,maw:1,mk:[0,0,2],nk:[0],habit:'круглая пасть на ножках: гоняется за теми, кто мельче, и кусает'},
  armor:{bias:1.8,key:['shell','leg','eye','mouth'],mk:[0,2],n:'броненосец',t:{shell:6,leg:4,spike:2,eye:2,tail:2,nose:1.5,ear:1.2,horn:1,mouth:1},b:{len:1.5,head:.8,body:1.3,taper:.2,neck:.1},cap:{leg:2},claw:1,stalkEye:.35,habit:'при угрозе прячется под панцирь и ждёт'},
  squid:{key:['tent','eye','mouth'],mk:[2,0],n:'спрут',t:{tent:7,eye:3,mouth:1,stalk:.8,fin:.6},b:{len:0,head:1.25},cap:{tent:6},float:1,habit:'дрейфует и хватает еду щупальцами'},
  crawler:{bias:2.2,key:['leg','eye','mouth'],n:'гусеница',t:{leg:5,stalk:2.5,mouth:2.2,eye:2,spike:1.5,tuft:1,horn:.6,tail:.6},b:{len:5,head:1,body:.86,taper:.15},seg:1,cap:{leg:5},mk:[1,0],stalkEye:.25,bead:1,legK:.34,stub:1,habit:'ползёт цепочкой и объедает всё на пути'},
  seer:{bias:1.8,key:['eye','leg','mouth'],mk:[0],n:'глазастик',t:{eye:6,leg:4,stalk:1.5,tuft:1.2,tail:1,mouth:.6,ear:.6},b:{len:0,head:1.15},cap:{eye:1,leg:1},gait:1,habit:'видит всю чашку и предупреждает родню'},
- biped:{bias:-1.2,key:['leg','arm','eye','mouth'],mk:[0,2,0],n:'полип',t:{arm:5,leg:5,eye:2.5,mouth:2.5,horn:.8},b:{len:1.2,head:1.22,body:.92,taper:.12,neck:.22,up:1},plan:'polyp',cap:{leg:1,eye:3},habit:'ходячий стебель с венцом: хватает еду руками и несёт к пасти наверху'},
+ biped:{bias:-2,key:['leg','arm','eye','mouth'],mk:[0,2,0],n:'полип',t:{arm:5,leg:5,eye:2.5,mouth:2.5,horn:.8},b:{len:1.2,head:1.22,body:.92,taper:.12,neck:.22,up:1},plan:'polyp',cap:{leg:1,eye:3},habit:'ходячий стебель с венцом: хватает еду руками и несёт к пасти наверху'},
  snake:{key:['mouth','eye'],n:'змей',t:{mouth:3.5,eye:2.5,tail:2,horn:1.2,spike:1.5,tuft:.8,nose:.8},b:{len:6,head:1,body:.74,taper:.55,neck:.05,wave:1},mk:[2,0],habit:'скользит по дну и душит добычу кольцами'},
  flyer:{bias:1.8,key:['wing','eye','mouth'],mk:[0],n:'муха',t:{wing:7,eye:3.5,leg:2.5,nose:2,stalk:2,mouth:.8,tuft:.8},b:{len:2,head:.95,body:.88,taper:.4},seg:1,cap:{leg:3},gait:1,legK:.42,float:1,nk:[2],wk:0,habit:'летает над чашкой и ворует чужую еду'},
- spider:{bias:-.4,key:['leg','eye','mouth'],n:'ткач',t:{leg:6,eye:4,mouth:2.5,spike:1},b:{len:0,head:.8},plan:'weaver',cap:{leg:3,eye:6},gait:2,mk:[2],habit:'гроздь глаз на длинных ногах: плетёт сеть и ждёт в засаде'},
+ spider:{bias:-2.4,key:['leg','eye','mouth'],n:'ткач',t:{leg:6,eye:4,mouth:2.5,spike:1},b:{len:0,head:.8},plan:'weaver',cap:{leg:3,eye:6},gait:2,mk:[2],habit:'гроздь глаз на длинных ногах: плетёт сеть и ждёт в засаде'},
  urchin:{key:['spike','eye','mouth'],n:'морской ёж',t:{spike:8,eye:2,leg:2.5,mouth:1,stalk:1.2},b:{len:0,head:1.25},cap:{leg:2},gait:1,legK:.35,radial:1,mk:[1],habit:'катится по дну и колет всех, кто подойдёт'},
  star:{bias:1.4,key:['tent','eye','mouth'],n:'звезда',t:{tent:8,eye:2,mouth:1.5,spike:1.2,stalk:.6},b:{len:0,head:.9},cap:{tent:5},star:1,mk:[1,0],habit:'ползёт на лучах и обнимает еду'},
  slug:{bias:2.2,key:['stalk','spike','eye','mouth'],n:'голожаберник',t:{stalk:5,spike:5,tuft:3,eye:2,mouth:2,tail:1.5,fin:.8},b:{len:3.5,head:.85,body:.8,taper:.5,neck:.05},cap:{stalk:2},mk:[1,0],stalkEye:.2,habit:'медленно ползёт и объедает сад'},
@@ -1728,7 +1728,7 @@ function upDish(d,di,dt){parasites(d,di,dt);fights(d,di,dt);{const c={},n=d.ams.
   if(!flee){
    // 2) охота: хищник видит жертву глазом, слепой — только наткнувшись. Своих не трогает, пока не оголодает
    const pk=fang?Math.min(2,ams.filter(q=>q!==a&&has(q,'fangs')&&kin(a,q)&&Math.hypot(q.x-a.x,q.y-a.y)<120).length):0; // стая: рядом родня с клыками — берут добычу крупнее себя
-     if(fang&&!(a.miss>0)&&a.oops!=='yawn')for(const b of ams){if(b===a||b.held||eaten.has(b)||b.z||b.stoneT>0||b.inv>0||has(b,'fangs')||kin(a,b)&&a.e>=.5||b.oops==='selfbite'&&a.e>.3)continue;if(rad(b)>=r*maw(a)*(1+.35*pk))continue;
+     if(fang&&!(a.miss>0)&&a.oops!=='yawn')for(const b of ams){if(b===a||b.held||eaten.has(b)||b.z||b.stoneT>0||b.inv>0||has(b,'fangs')||kin(a,b)&&a.e>=.5||b.oops==='selfbite'&&a.e>.3)continue;if(!(a.G.bent&&b.G.bent)&&rad(b)>=r*maw(a)*(1+.35*pk))continue; // существа с путём одного размера, поэтому между ними рост охоту не ограничивает: исход решает бросок при касании
     let dd=Math.hypot(b.x-a.x,b.y-a.y)*(spk(b)||has(b,'spikes')&&has(b,'sfold')?3:1);
     if(dd<(eye?(form(a)==='snout'?320:260):smell?170:r*(a.fin==='twohead'?3.2:2.2))&&dd<best){best=dd;tx=b.x;ty=b.y;tgt=b}}
    // 3) еда (хищник ест её только если нет жертвы)
@@ -1808,7 +1808,7 @@ function upDish(d,di,dt){parasites(d,di,dt);fights(d,di,dt);{const c={},n=d.ams.
   // еда: обволакивает всем телом
   for(let i=foods.length-1;i>=0;i--){const f=foods[i],dd=Math.hypot(f.x-a.x,f.y-a.y);
    if(!edible(f))continue;
-   if(dd<r+(a.oops==='yawn'?16:4)){foods.splice(i,1);vfx(di,'crumb',f.x,f.y,{c:isCell(f)?'#4f9a3a':FOODC[f.k]});a.chomp=.22;a.ate=1;rmFood(d,f);if(f.egg&&!f.cook&&!(a.gl>0)&&!a.z&&a.G.bent!=='leuko'&&Math.random()<.5){a.gl=.15;a.pop=.7;ev(di,linDesc(a)+' наелись падали с яйцами глиста: внутри завёлся глист');emote(a,'fear')}a.e+=fval(f)*(fang?(a.oops==='yawn'?.7:.2):1)*(rr(a,'twin')?.8:1);if(audible(di))snd.eat();if(a.oops)oopsAte(a,d,di,r)}}
+   if(dd<r+(a.oops==='yawn'?16:4)){foods.splice(i,1);vfx(di,'crumb',f.x,f.y,{c:isCell(f)?'#4f9a3a':FOODC[f.k]});a.chomp=.22;a.ate=1;rmFood(d,f);if(f.egg&&!f.cook&&!(a.gl>0)&&!a.z&&a.G.bent!=='leuko'&&Math.random()<.5){a.gl=.15;a.pop=.7;ev(di,linDesc(a)+' наелись падали с яйцами глиста: внутри завёлся глист');emote(a,'fear')}a.e+=fval(f)*(fang?(a.oops==='yawn'?.7:a.G.bent?(a.g<.97?1:.5):.2):1)*(rr(a,'twin')?.8:1); /* хищник с путём: детёныш всеяден, взрослый берёт с корма половину — иначе он умирает раньше, чем научится охотиться */if(audible(di))snd.eat();if(a.oops)oopsAte(a,d,di,r)}}
   if(F0==='jelly')jellySting(a,ams,r,di);
   if(F0==='shrimp')shrimpEat(a,d,r,di,dt);
   if(a.lhost&&!a.lch){const h=ams.find(b=>b.id===a.lhost);if(!h||h.held||Math.hypot(h.x-a.x,h.y-a.y)>r+rad(h)+3)a.lhost=h&&!h.held&&Math.hypot(h.x-a.x,h.y-a.y)<260?a.lhost:null;else{a.lch=h.id;a.lT=0;a.lhost=null;a.pop=.5;if(audible(di))snd.plop()}}
