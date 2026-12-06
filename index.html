@@ -240,7 +240,7 @@ function webTick(a,d,di,dt){if(a.held)return;a.wbT=(a.wbT??Math.random()*.5)-dt;
  // раз в полсекунды: законы трёх родов
  brTick(a,d,di,b,ra,near);
 }
-const RSZ=[19,21,23.5,26],rad=a=>{const G=a.G;return(!G||!G.bent?16:RSZ[G.br?Math.min(3,G.bl||1):0])*(.72+.28*a.g)}, // размер растёт со ступенью: капля меньше всех, вершина крупнее всех; детёныш меньше взрослого
+const RSZ=[18,20.5,22.5,25],NZ=[1,1.94,1.73,1.71,1.24,1.26,1],rad=a=>{const G=a.G;return(!G||!G.bent?15:RSZ[G.br?Math.min(3,G.bl||1):0])*(.72+.28*a.g)}, /* NZ — во сколько раз крупнее рисуется форма ступени: ранние формы нарисованы мелко, без поправки капля терялась в чаше. На экране капля около 0,6 от вершины */ // размер растёт со ступенью: капля меньше всех, вершина крупнее всех; детёныш меньше взрослого
  pw=a=>rad(a)*(.55+.45*Math.min(1.3,Math.max(0,a.e))); // «сила» для правил кто кого: у существ с путём решает сытость, а не размер // big — после слияния
 
 const MUT_CHANCE=.5; // доля делений, на которых род созревает дальше
@@ -1116,7 +1116,7 @@ function kitSpr(a,t,r){if(!isFinite(r)||r<=0)r=14;const sc=r/34,G=a.G;
   /* смаз: в момент смены позы существо на пару кадров сплющивается или вытягивается, плавных переходов нет */if(G.bent==='stentor'){const cn=G.mv>.3?1:0;if(SP.cn!==undefined&&SP.cn!==cn)SP.smT=tt;SP.cn=cn;{const q=SP.smT!==undefined&&tt>=SP.smT?tt-SP.smT:9;G.smear=q<.17?(cn?1:-1):q<.34?(cn?0:-.5):0}}
   
   x2.setTransform(psq,0,0,psq,SPX*psq,SPY*psq);
-  const nk=nfKey(a)||'g1';SP.nf=nk;{const NK=.72,stp=a.fmA>0?Math.min(7,Math.max(0,Math.floor((1-a.fmA/.45)*8))):a.bite>0?Math.min(7,Math.floor((1-a.bite/.45)*8)):SP.spit>0?Math.min(7,Math.floor((1-SP.spit/.4)*8)):-1,df=a.fr>.2||a.stun>0||still,fresh=stp!==SP.stp;SP.stp=stp;const ps=SP.ps||(SP.ps=[]);for(const p of ps){p.x+=p.vx;p.y+=p.vy;p.vy+=1.6;p.l--}for(let j=ps.length-1;j>=0;j--)if(ps[j].l<=0||ps[j].y>0)ps.splice(j,1);
+  const nk=nfKey(a)||'g1';SP.nf=nk;{const NK=.72*(NZ[+nk[1]]||1),stp=a.fmA>0?Math.min(7,Math.max(0,Math.floor((1-a.fmA/.45)*8))):a.bite>0?Math.min(7,Math.floor((1-a.bite/.45)*8)):SP.spit>0?Math.min(7,Math.floor((1-SP.spit/.4)*8)):-1,df=a.fr>.2||a.stun>0||still,fresh=stp!==SP.stp;SP.stp=stp;const ps=SP.ps||(SP.ps=[]);for(const p of ps){p.x+=p.vx;p.y+=p.vy;p.vy+=1.6;p.l--}for(let j=ps.length-1;j>=0;j--)if(ps[j].l<=0||ps[j].y>0)ps.splice(j,1);
    x2.translate(0,30);x2.scale(a._f*NK,NK);if(spc)x2.filter=spc==='inv'?'opacity(.45)':'grayscale(.85)';NF.draw(x2,nk,{act:stp>=0?'attack':df?'defend':G.mv>.12?'walk':'idle',bob:Math.floor((tt+a.ph)*2)%2,leg:Math.floor(G.wp/.785)%2,atk:stp>=0?NF.ATK[stp]:0,def:stp<0&&df?1:0,shot:Math.floor(tt/1.2+a.id),emit:fresh&&stp===3,stp:Math.max(0,stp),fr:fresh},ps,psq*NK<.9,1.3/NK);x2.filter='none';SP.key=key;SP.t=tt}} // поза держится шестую долю секунды, шаг ног — восемь поз на цикл
  return{SP,sc,spc}}
 // состояние анимации: жуёт после еды, вспышка от удара
