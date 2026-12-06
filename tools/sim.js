@@ -5,7 +5,7 @@ const b=await chromium.launch();
 const one=async(i)=>{const pg=await b.newPage({viewport:{width:393,height:852}});const errs=[];pg.on('pageerror',e=>errs.push(e.message));
  await pg.goto('file://'+path.resolve(file));await pg.waitForTimeout(500);
  const r=await pg.evaluate(async(mins)=>{
-  fresh();S.focus=-1;const made={lime:0,spore:0,bone:0};const _l=loot;loot=function(d,k,x,y,n){made[k]+=(n||1);return _l(d,k,x,y,n)};
+  fresh();while(S.dishes.length<3)S.dishes.push({food:[],ams:[],spawn:0});S.focus=-1;const made={lime:0,spore:0,bone:0};const _l=loot;loot=function(d,k,x,y,n){made[k]+=(n||1);return _l(d,k,x,y,n)};
   S.dishes.forEach(d=>{d.ams.length=0;for(const nf of['sponge','hunter','fungus']){const G=GEN.fresh();G.nf=nf;const L2=newLin(),[x,y]=rndIn(.5);d.ams.push(newAm({x,y,e:.8,G,hue:L2.hue,lin:L2.lin,gn:{fear:.5,soc:.5,rep:.5}}))}});
   const out=[];const snap=()=>S.dishes.map(d=>{const c={g:0,p:0,f:0},st={g:0,p:0,f:0};for(const a of d.ams)if(a.G){const s=nfSp(a);c[s]++;st[s]=Math.max(st[s],stageOf(a))}return c.g+'/'+c.p+'/'+c.f+' st'+st.g+st.p+st.f});
   const sum={g:0,p:0,f:0,n:0,pa:0,noAd:0},zero={g:0,p:0,f:0};
