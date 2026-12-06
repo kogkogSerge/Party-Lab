@@ -1123,8 +1123,8 @@ function brTick(a,d,di,b,ra,near){
  const T=BRANCH[b];if(!T)return;const G=a.G;
  if(!G.br||!T[G.br]){if(a.age>35&&a.e>.75&&Math.random()<.08&&GEN.evo(G,a.fin)>=5){const ids=Object.keys(T);let reef=0;near(90,v=>{if(REEF[v.G.bent])reef++});
    const w=ids.map(id=>T[id].w*(id==='reef'?1+reef:1));let r=Math.random()*w.reduce((x,y)=>x+y,0),k=0;while(k<ids.length-1&&r>w[k])r-=w[k++];
-   G.br=ids[k];G.bl=1;if(T[G.br].adv)G.adv=1;G.ver=(G.ver||0)+1;a.pop=1;a.brT=0;vfx(di,'ring',a.x,a.y,{r:ra*1.5,h:a.hue});ev(di,'развилка: '+GEN.BENT[b].n+' → «'+T[G.br].n+'»: '+T[G.br].lv[0])}return}
- const B=T[G.br];if(G.bl<B.lv.length&&a.e>.7){a.brT=(a.brT||0)+.5;if(a.brT>45){a.brT=0;G.bl++;G.ver=(G.ver||0)+1;a.pop=1;vfx(di,'ring',a.x,a.y,{r:ra*1.3,h:a.hue});ev(di,B.n+': '+B.lv[G.bl-1])}}
+   G.br=ids[k];G.bl=1;if(T[G.br].adv)G.adv=1;G.ver=(G.ver||0)+1;a.pop=1;a.brT=0;vfx(di,'ring',a.x,a.y,{r:ra*1.5,h:a.hue});ev(di,'развилка: '+GEN.BENT[b].n+' → «'+T[G.br].n+'»: '+T[G.br].lv[0]);if(audible(di))snd.evo()}return}
+ const B=T[G.br];if(G.bl<B.lv.length&&a.e>.7){a.brT=(a.brT||0)+.5;if(a.brT>45){a.brT=0;G.bl++;G.ver=(G.ver||0)+1;a.pop=1;vfx(di,'ring',a.x,a.y,{r:ra*1.3,h:a.hue});ev(di,B.n+': '+B.lv[G.bl-1]);if(audible(di))snd.evo()}}
  const lv=G.bl;
  if(G.br==='reef'){if(lv>=2&&d.food.length<10&&Math.random()<.03*lv){const an=R(0,TAU),p=clampXY(a.x+Math.cos(an)*(ra+16),a.y-ra*.4+Math.sin(an)*16,8);addFood(d,p[0],p[1]);vfx(di,'crumb',p[0],p[1],{h:a.hue})}
   if(lv>=3)near(40,v=>{if(REEF[v.G.bent]&&v.e<1.2)v.e+=.02})}
@@ -1238,27 +1238,52 @@ const thr=a=>(has(a,'fangs')?2.2:1.5)*(1.2-.4*gn(a).rep); // сытость, п�
 const evz=a=>{const G=a.G,k=(G.ver||0)+'|'+(a.fin||'');if(G._ev!==k){G._ev=k;G._ez=.58+.07*GEN.evo(G,a.fin)}return G._ez},rad=a=>a.G&&a.G.bent?21*(.72+.28*a.g)*(a.big||1):(14+8*Math.min(a.e,1.6))*a.g*(a.big||1)*(a.G?GEN.look(a.G).sz*evz(a):1), // существа с путём все одного размера: сытость, ступень и случай на рост не влияют; меньше только детёныш
  pw=a=>rad(a)*(a.G&&a.G.bent?.55+.45*Math.min(1.3,Math.max(0,a.e)):1); // «сила» для правил кто кого: у существ с путём решает сытость, а не размер // big — после слияния
 
-/* ---------- звук ---------- */
-let ac=null,out=null,muted=false,noise=null,lastEat=0;
+/* ---------- звук ----------
+ Ориентир — Scavengers Reign: тихая чужая планета. Мягкие синусы и «стеклянные» ноты вместо пищалок, влажные щелчки,
+ всё тонет в длинном эхе. Под игрой постоянно дышит фон: низкий гул, ветер и редкие голоса невидимой живности. */
+let ac=null,out=null,muted=false,noise=null,lastEat=0,amb=null;
+const MODE_N=[0,2,4,6,7,9,11,12,14,16]; // лидийский лад: светлый и нездешний
+const note=(k,base=220)=>base*Math.pow(2,MODE_N[((k%MODE_N.length)+MODE_N.length)%MODE_N.length]/12);
 function au(){if(ac){if(ac.state==='suspended')ac.resume();return}try{ac=new (window.AudioContext||window.webkitAudioContext)()}catch(_){return}
- out=ac.createGain();out.gain.value=.45;out.connect(ac.destination);
- noise=ac.createBuffer(1,ac.sampleRate*.5,ac.sampleRate);const c=noise.getChannelData(0);for(let i=0;i<c.length;i++)c[i]=Math.random()*2-1}
-function osc(type,f0,f1,dur,vol,at=0,vib=0){if(!ac||muted)return;const t=ac.currentTime+at,o=ac.createOscillator(),e=ac.createGain();o.type=type;o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+dur);
- if(vib){const l=ac.createOscillator(),lg=ac.createGain();l.frequency.value=vib;lg.gain.value=f0*.12;l.connect(lg);lg.connect(o.frequency);l.start(t);l.stop(t+dur+.05)}
- e.gain.setValueAtTime(0,t);e.gain.linearRampToValueAtTime(vol,t+.012);e.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(e);e.connect(out);o.start(t);o.stop(t+dur+.05)}
-function nz(dur,f,vol,at=0){if(!ac||muted)return;const t=ac.currentTime+at,s=ac.createBufferSource(),fl=ac.createBiquadFilter(),e=ac.createGain();s.buffer=noise;fl.type='bandpass';fl.frequency.value=f;fl.Q.value=1.2;
- e.gain.setValueAtTime(vol,t);e.gain.exponentialRampToValueAtTime(.0001,t+dur);s.connect(fl);fl.connect(e);e.connect(out);s.start(t,R(0,.3));s.stop(t+dur+.02)}
-const PENT=[0,2,4,7,9,12,14];
+ out=ac.createGain();out.gain.value=.42;const lp=ac.createBiquadFilter();lp.type='lowpass';lp.frequency.value=5200;out.connect(lp);lp.connect(ac.destination);
+ noise=ac.createBuffer(1,ac.sampleRate*2,ac.sampleRate);const c=noise.getChannelData(0);for(let i=0;i<c.length;i++)c[i]=Math.random()*2-1;
+ // эхо: длинный мягкий хвост, свёртка с затухающим шумом
+ try{const len=Math.floor(ac.sampleRate*3.2),ir=ac.createBuffer(2,len,ac.sampleRate);for(let ch=0;ch<2;ch++){const d=ir.getChannelData(ch);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,2.6)}
+  const cv2=ac.createConvolver(),wet=ac.createGain();cv2.buffer=ir;wet.gain.value=.5;lp.connect(cv2);cv2.connect(wet);wet.connect(ac.destination)}catch(_){}
+ ambStart()}
+function osc(type,f0,f1,dur,vol,at=0,vib=0){if(!ac||muted)return;const t=ac.currentTime+at,o=ac.createOscillator(),e=ac.createGain();o.type=type==='square'||type==='sawtooth'?'triangle':type;o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+dur);
+ if(vib){const l=ac.createOscillator(),lg=ac.createGain();l.frequency.value=vib;lg.gain.value=f0*.03;l.connect(lg);lg.connect(o.frequency);l.start(t);l.stop(t+dur+.05)}
+ e.gain.setValueAtTime(0,t);e.gain.linearRampToValueAtTime(vol,t+.018);e.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(e);e.connect(out);o.start(t);o.stop(t+dur+.05)}
+function nz(dur,f,vol,at=0,q=1.2){if(!ac||muted)return;const t=ac.currentTime+at,s=ac.createBufferSource(),fl=ac.createBiquadFilter(),e=ac.createGain();s.buffer=noise;fl.type='bandpass';fl.frequency.value=f;fl.Q.value=q;
+ e.gain.setValueAtTime(.0001,t);e.gain.linearRampToValueAtTime(vol,t+Math.min(.03,dur*.3));e.gain.exponentialRampToValueAtTime(.0001,t+dur);s.connect(fl);fl.connect(e);e.connect(out);s.start(t,R(0,1.2));s.stop(t+dur+.02)}
+// стеклянная нота: основной тон и тихий обертон квинтой выше, долгий хвост
+function glass(f,dur,vol,at=0){osc('sine',f,f*.995,dur,vol,at,4);osc('sine',f*2.01,f*2,dur*.5,vol*.25,at);osc('sine',f*3.02,f*3,dur*.25,vol*.1,at)}
+// влажный щелчок: короткая капля и шорох
+function wet(f,vol,at=0){osc('sine',f,f*.45,.09,vol,at);nz(.035,f*3.2,vol*.5,at,3)}
+// фон: гул из двух расстроенных нот, ветер с плавающим фильтром, редкие голоса живности
+function ambStart(){if(amb||!ac)return;try{const g0=ac.createGain();g0.gain.value=0;g0.connect(out);amb={g:g0};
+  for(const[f,v]of[[55,.5],[82.6,.3],[110.4,.16]]){const o=ac.createOscillator(),e=ac.createGain(),l=ac.createOscillator(),lg=ac.createGain();o.type='sine';o.frequency.value=f;e.gain.value=v;l.frequency.value=.03+Math.random()*.05;lg.gain.value=v*.6;l.connect(lg);lg.connect(e.gain);o.connect(e);e.connect(g0);o.start();l.start()}
+  const s=ac.createBufferSource(),fl=ac.createBiquadFilter(),e=ac.createGain(),l=ac.createOscillator(),lg=ac.createGain();s.buffer=noise;s.loop=true;fl.type='bandpass';fl.frequency.value=420;fl.Q.value=.7;e.gain.value=.22;l.frequency.value=.045;lg.gain.value=260;l.connect(lg);lg.connect(fl.frequency);s.connect(fl);fl.connect(e);e.connect(g0);s.start();l.start();
+  setInterval(()=>{if(amb)amb.g.gain.setTargetAtTime(muted||document.hidden?0:.16,ac.currentTime,.8)},600);
+  const call=()=>{setTimeout(call,R(5000,14000));if(muted||document.hidden||!ac||ac.state!=='running')return;const k=Math.floor(R(0,4));
+   if(k===0){const n=Math.floor(R(2,5)),b=Math.floor(R(3,9));for(let i=0;i<n;i++)glass(note(b+i*2,440),1.6,.018,i*.21)} // далёкий перезвон
+   else if(k===1){const f=R(1400,2600);for(let i=0;i<Math.floor(R(2,6));i++)osc('sine',f,f*R(1.1,1.3),.05,.012,i*R(.07,.11))} // стрёкот
+   else if(k===2){osc('sine',R(150,220),R(90,130),2.4,.03,0,.7)} // низкий вздох
+   else{for(let i=0;i<3;i++)wet(R(500,900),.014,i*R(.18,.4))}}; // капли
+  setTimeout(call,3000)}catch(_){}}
 const snd={
- eat(){const n=performance.now();if(n-lastEat<70)return;lastEat=n;osc('sine',R(420,560),R(850,1000),.07,.07)},
- plop(){osc('sine',240,85,.2,.16);nz(.05,900,.05)},
- pop(){osc('sine',320,110,.16,.16);osc('triangle',650,1500,.07,.05,.06)},
- boing(){osc('square',150,480,.55,.045,0,14);osc('sine',300,900,.4,.06,.05,9);nz(.12,2500,.04,.02)},
- crunch(){for(let i=0;i<4;i++)nz(.04,R(800,2500),.1,i*.05);osc('sawtooth',160,60,.15,.05)},
- die(){osc('triangle',420,70,.9,.08,0,5)},
- bump(){osc('sine',130,55,.14,.22);nz(.05,400,.07)},
- ouch(){osc('square',700,300,.12,.04);nz(.05,3000,.04)},
- trash(){nz(.25,500,.1);osc('sine',200,60,.3,.1)}
+ eat(){const n=performance.now();if(n-lastEat<90)return;lastEat=n;wet(R(520,760),.05)},
+ plop(){osc('sine',300,110,.22,.13);osc('sine',900,1500,.06,.035,.05);nz(.06,700,.03,0,2)},
+ pop(){osc('triangle',260,170,.1,.1);glass(note(Math.floor(R(0,6)),440),.5,.03,.03)},
+ boing(){const b=Math.floor(R(0,4));[0,2,4,7].forEach((k,i)=>glass(note(b+k,330),1.8,.045,i*.13));nz(.5,3200,.012,0,.6)}, // редкая мутация: восходящий стеклянный аккорд
+ evo(){const b=Math.floor(R(0,5));glass(note(b,330),1.2,.05);glass(note(b+4,330),1.6,.045,.16)}, // развилка и новая ступень ветви
+ crunch(){for(let i=0;i<3;i++)nz(.07,R(400,900),.09,i*.06,2.5);osc('sine',120,60,.18,.07)},
+ die(){osc('sine',520,150,1.5,.06,0,3);nz(.9,900,.02,0,.5)},
+ bump(){osc('sine',95,48,.16,.2);nz(.04,260,.05,0,1)},
+ ouch(){const f=R(1100,1500);osc('sine',f,f*.6,.07,.035);osc('sine',f*1.1,f*.7,.07,.03,.08)},
+ trash(){nz(.45,600,.07,0,.6);osc('sine',180,70,.4,.08)},
+ ui(){glass(note(Math.floor(R(2,7)),660),.35,.03)}, // касание кнопки
+ back(){glass(note(1,440),.4,.03);glass(note(0,330),.5,.025,.08)}
 };
 const audible=di=>!FF&&(S.focus<0||di===S.focus);
 
@@ -2990,9 +3015,9 @@ function ui(){feedEl.textContent='корм: '+S.feed;topInfo();
  else{bar.innerHTML=`<button id="bBack" class="hot">← стол</button>${S.dishes[S.focus].farm?'':'<button id="bAdd" title="новая амёба за 3 корма">＋🦠</button>'}<button id="bSpd" title="скорость времени"${SPD>1?' class="hot"':''}>${SPD>1&&SPD<=3?'▶×'+SPD:'▶×1'}</button>${S.focus>=4?'<button id="bDel" title="убрать эту чашу"'+(delArm===S.focus?' class="hot"':'')+'>🗑</button>':''}`;hint.style.bottom='calc(env(safe-area-inset-bottom) + 70px)';hint.textContent=S.dishes[S.focus].farm?'тап по спелой колонии — собрать корм · амёбы здесь пасутся':'тап по дну — корм · ＋🦠 новая амёба за 3 корма · тап по существу — карточка · мини-чашки внизу можно перетаскивать'}}
 const menu=document.getElementById('menu'),infEl=document.getElementById('inf');function topInfo(){let n=0;for(const d of S.dishes)n+=d.ams.length;infEl.textContent='день '+(Math.floor((S.time||0)/600)+1)+' · амёб: '+n;document.getElementById('mMute').textContent=(muted?'🔇':'🔊')+' звук'}
 document.getElementById('tb').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;au();menu.hidden=!menu.hidden;topInfo()});
-menu.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;au();const m=b.dataset.m;if(m==='log'){showLog();menu.hidden=true}else if(m==='help'){help.hidden=false;menu.hidden=true}else if(m==='mute'){muted=!muted;topInfo()}else if(m==='dbg'){dbg.hidden=!dbg.hidden;if(!dbg.hidden)dbgDraw();menu.hidden=true}else if(m==='new'){if(!confirmNew())menu.hidden=true;ui()}});
+menu.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;au();snd.ui();const m=b.dataset.m;if(m==='log'){showLog();menu.hidden=true}else if(m==='help'){help.hidden=false;menu.hidden=true}else if(m==='mute'){muted=!muted;topInfo()}else if(m==='dbg'){dbg.hidden=!dbg.hidden;if(!dbg.hidden)dbgDraw();menu.hidden=true}else if(m==='new'){if(!confirmNew())menu.hidden=true;ui()}});
 document.addEventListener('pointerdown',e=>{if(!menu.hidden&&!e.target.closest('#menu')&&!e.target.closest('#tb'))menu.hidden=true},true);
-bar.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;au();
+bar.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;au();b.id==='bBack'?snd.back():snd.ui();
  if(b.id==='bBack'){S.focus=-1;closeCard()}
  else if(b.id==='bNew'){confirmNew();setTimeout(ui,3100)}
  else if(b.id==='bHelp')help.hidden=false;
