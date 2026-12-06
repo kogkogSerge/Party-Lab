@@ -1095,40 +1095,40 @@ function brTick(a,d,di,b,ra,near){
  if(G.br==='reef'){if(lv>=2&&d.food.length<10&&Math.random()<.03*lv){const an=R(0,TAU),p=clampXY(a.x+Math.cos(an)*(ra+16),a.y-ra*.4+Math.sin(an)*16,8);addFood(d,p[0],p[1]);vfx(di,'crumb',p[0],p[1],{h:a.hue})}
   if(lv>=3)near(40,v=>{if(REEF[v.G.bent]&&v.e<1.2)v.e+=.02})}
  // вольвокс-планета: мелочь и корм садятся на орбиту; спутники платят дань, корм по спирали падает на планету
- else if(G.br==='planet'){let n=0;const cap=2+2*lv,Ro=ra+26;near(50+30*lv,(v,dd)=>{if(n>=cap||kin(a,v)||REEF[v.G.bent]||rad(v)>ra*.6)return;n++;const an=Math.atan2(v.y-a.y,v.x-a.x)+.3,p=clampXY(a.x+Math.cos(an)*Ro,a.y+Math.sin(an)*Ro,8);v.x+=(p[0]-v.x)*.5;v.y+=(p[1]-v.y)*.5;v.e-=.004*lv;a.e+=.004*lv});
+ else if(G.br==='planet'){let n=0;const cap=2+2*lv,Ro=ra+26;near(50+30*lv,(v,dd)=>{if(n>=cap||kin(a,v)||REEF[v.G.bent]||pw(v)>pw(a)*.6)return;n++;const an=Math.atan2(v.y-a.y,v.x-a.x)+.3,p=clampXY(a.x+Math.cos(an)*Ro,a.y+Math.sin(an)*Ro,8);v.x+=(p[0]-v.x)*.5;v.y+=(p[1]-v.y)*.5;v.e-=.004*lv;a.e+=.004*lv});
   for(let i=d.food.length-1;i>=0;i--){const f=d.food[i];if(f.held)continue;const dd=Math.hypot(f.x-a.x,f.y-a.y);if(dd>ra+45+25*lv)continue;if(dd<ra+8){a.e+=fval(f)*.5;d.food.splice(i,1);a.chomp=.3;continue}const an=Math.atan2(f.y-a.y,f.x-a.x)+.35,r2=dd-5;f.x=a.x+Math.cos(an)*r2;f.y=a.y+Math.sin(an)*r2}
   if(n&&Math.random()<.02)ev(di,'вокруг вольвокса-планеты кружат спутники: '+n)}
  else if(G.br==='myc'){const own=(d.myc||[]).filter(m=>m.lin===a.lin);a.e+=Math.min(.02,own.length*.00025*lv);
   if(lv>=2&&own.length>8&&a.e>.9&&d.ams.length<MAXA&&Math.random()<.04){const nk=d.ams.reduce((n,v)=>n+(v.lin===a.lin&&v.G.bent==='fungus'?1:0),0);if(nk<2+lv){const m=own[Math.floor(Math.random()*own.length)];a.e-=.4;d.ams.push(newAm({x:m.x,y:m.y,e:.4,hue:a.hue,lin:a.lin,G:GEN.copy(G),g:.5,pop:1,gen:(a.gen||1)+1}));vfx(di,'ring',m.x,m.y,{r:18,h:a.hue});ev(di,'бродячая грибница взошла новым грибом на другом краю')}}}
- else if(G.br==='zombie'){a.zbT=(a.zbT??3)-.5;if(a.zbT<=0)near(30+10*lv,v=>{if(a.zbT>0||kin(a,v)||REEF[v.G.bent]||v.zspT>0||v.swal||rad(v)>ra*1.1)return;v.zspT=7-lv;v.zspG=GEN.copy(G);v.zspL=a.lin;v.zspH=a.hue;v.pop=.6;a.zbT=16-3*lv;vfx(di,'puff',v.x,v.y,{r:8});ev(di,'гриб-зомби заразил соседа спорой: тот бредёт наверх')})}
+ else if(G.br==='zombie'){a.zbT=(a.zbT??3)-.5;if(a.zbT<=0)near(30+10*lv,v=>{if(a.zbT>0||kin(a,v)||REEF[v.G.bent]||v.zspT>0||v.swal||pw(v)>pw(a)*1.1)return;v.zspT=7-lv;v.zspG=GEN.copy(G);v.zspL=a.lin;v.zspH=a.hue;v.pop=.6;a.zbT=16-3*lv;vfx(di,'puff',v.x,v.y,{r:8});ev(di,'гриб-зомби заразил соседа спорой: тот бредёт наверх')})}
  else if(G.br==='maze'){for(const f of d.food){if(f.held)continue;const dd=Math.hypot(f.x-a.x,f.y-a.y);if(dd<110+45*lv&&dd>ra){const an=Math.atan2(a.y-f.y,a.x-f.x);f.x+=Math.cos(an)*(2+lv);f.y+=Math.sin(an)*(2+lv)}}}
  else if(G.br==='mimic'){a.mmT=(a.mmT??2)-.5;if(a.mmT<=0||!a.mim||!d.ams.some(v=>v.lin===a.mim)){let t=null,td=220;for(const v of d.ams){if(v===a||v.lin===a.lin||v.G.bent==='slime'||v.held||v.z||v.swal)continue;const dd=Math.hypot(v.x-a.x,v.y-a.y);if(dd<td){td=dd;t=v}}
    if(t&&t.lin!==a.mim){a.mim=t.lin;a.hue=t.hue;a.pop=1;a.mmT=lv>=3?15:30;ev(di,'слизевик-двойник перекрасился под соседей: теперь его принимают за своего')}else a.mmT=5}
   if(lv>=2&&a.mim)near(12,v=>{if(v.lin===a.mim&&v.e>.3){v.e-=.012;a.e+=.012}})}
- else if(G.br==='ambush'){if(a.amX===undefined){a.amX=a.x;a.amY=a.y}a.e+=.004;near(22+10*lv,v=>{if(kin(a,v)||REEF[v.G.bent]||v.swal||rad(v)>ra*.85||Math.random()>.5)return;a.e+=.2+Math.max(0,v.e)*.5;v.swal=1;v.e=0;a.chomp=.5;a.pop=.6;vfx(di,'bite',v.x,v.y,{r:rad(v)});ev(di,'пасть-засадник ударила из засады')})}
- else if(G.br==='nest'){const cap=1+lv;a.belly=a.belly||0;if(a.belly<cap)near(4,v=>{if(a.belly>=cap||kin(a,v)||REEF[v.G.bent]||v.swal||rad(v)>ra*.7||Math.random()>.35)return;a.belly++;v.swal=1;v.e=0;a.chomp=.5;a.pop=.5;vfx(di,'bite',v.x,v.y,{r:rad(v)});ev(di,'пасть-матрёшка проглотила соседа живьём: жильцов внутри '+a.belly)});
+ else if(G.br==='ambush'){if(a.amX===undefined){a.amX=a.x;a.amY=a.y}a.e+=.004;near(22+10*lv,v=>{if(kin(a,v)||REEF[v.G.bent]||v.swal||pw(v)>pw(a)*.85||Math.random()>.5)return;a.e+=.2+Math.max(0,v.e)*.5;v.swal=1;v.e=0;a.chomp=.5;a.pop=.6;vfx(di,'bite',v.x,v.y,{r:rad(v)});ev(di,'пасть-засадник ударила из засады')})}
+ else if(G.br==='nest'){const cap=1+lv;a.belly=a.belly||0;if(a.belly<cap)near(4,v=>{if(a.belly>=cap||kin(a,v)||REEF[v.G.bent]||v.swal||pw(v)>pw(a)*.7||Math.random()>.35)return;a.belly++;v.swal=1;v.e=0;a.chomp=.5;a.pop=.5;vfx(di,'bite',v.x,v.y,{r:rad(v)});ev(di,'пасть-матрёшка проглотила соседа живьём: жильцов внутри '+a.belly)});
   if(a.belly){a.e+=.004*a.belly;if(a.belly>1&&Math.random()<.04){a.belly--;a.e+=.15;a.pop=.4;ev(di,'внутри пасти-матрёшки жильцы подрались: одного съели')}}}
  else if(G.br==='city'){const cap=3*lv;a.store=a.store||0;if(a.store<cap)for(let i=d.food.length-1;i>=0;i--){const f=d.food[i];if(f.held)continue;if(Math.hypot(f.x-a.x,f.y-a.y)<ra+50){d.food.splice(i,1);a.store++;a.pop=.3;break}}
   if(a.store>0){if(a.e<.45){a.store--;a.e+=.3}else if(lv>=2)near(60,v=>{if(a.store>0&&kin(a,v)&&v.e<.35){a.store--;v.e+=.3;v.pop=.4;if(Math.random()<.3)ev(di,'ткач-кладовщик накормил родню из коконов')}})}}
- else if(G.br==='tailor'){a.twT=(a.twT??6)-.5;if(a.twT<=0){const C=[];near(70,v=>{if(!kin(a,v)&&!REEF[v.G.bent]&&!v.swal&&v.G.bent!=='spider'&&rad(v)<ra*1.3)C.push(v)});
+ else if(G.br==='tailor'){a.twT=(a.twT??6)-.5;if(a.twT<=0){const C=[];near(70,v=>{if(!kin(a,v)&&!REEF[v.G.bent]&&!v.swal&&v.G.bent!=='spider'&&pw(v)<pw(a)*1.3)C.push(v)});
    for(let i=0;i<C.length&&a.twT<=0;i++)for(let j=i+1;j<C.length;j++){const p=C[i],q=C[j];if(Math.hypot(p.x-q.x,p.y-q.y)<rad(p)+rad(q)+40){const ks=Object.keys(q.G.s);if(ks.length){const k=ks[Math.floor(Math.random()*ks.length)],cur=p.G.s[k]?p.G.s[k].lvl:0;GEN.addSys(p.G,k,Math.min(4,Math.max(cur+1,q.G.s[k].lvl)))}
      p.e+=Math.max(0,q.e)*.7;p.big=Math.min(1.6,(p.big||1)*1.2);p.pop=1;syncM(p);q.swal=1;q.e=0;a.e+=.1;a.twT=30-7*lv;vfx(di,'ring',p.x,p.y,{r:rad(p)*1.5,h:a.hue});ev(di,'ткач-портной сшил двоих соседей в одного: '+GEN.nameOf(p.G));break}}
    if(a.twT<=0)a.twT=2}}
  else if(G.br==='colony'){const K=d.ams.filter(v=>v.G.bent==='biped'&&v.lin===a.lin&&!v.swal);a.cbT=(a.cbT??10)-.5;if(a.cbT<=0){a.cbT=22;if(a.e>.8&&K.length<2+2*lv&&d.ams.length<MAXA){a.e-=.35;const p=clampXY(a.x+ra*1.8,a.y,8);d.ams.push(newAm({x:p[0],y:p[1],e:.4,hue:a.hue,lin:a.lin,G:GEN.copy(G),g:.5,pop:1,gen:(a.gen||1)+1}));ev(di,'полип-колония отпочковал ещё одного в строй')}}
   K.sort((x,y)=>x.id-y.id);const i=K.indexOf(a);if(i>0){const Ld=K[i-1],dd=Math.hypot(Ld.x-a.x,Ld.y-a.y);if(dd>ra*2.4){const an=Math.atan2(Ld.y-a.y,Ld.x-a.x);a.x+=Math.cos(an)*6;a.y+=Math.sin(an)*6}}}
- else if(G.br==='cult'){a.ctT=(a.ctT??5)-.5;if(a.ctT<=0)near(26+8*lv,v=>{if(a.ctT>0||kin(a,v)||REEF[v.G.bent]||v.swal||rad(v)>ra*.8)return;v.swal=1;v.e=0;a.ctT=32-4*lv;a.sac=(a.sac||0)+1;a.chomp=.5;let n=0;for(const k of d.ams)if(k.lin===a.lin&&!k.swal&&Math.hypot(k.x-a.x,k.y-a.y)<220){k.e+=.07;k.pop=.5;n++}
+ else if(G.br==='cult'){a.ctT=(a.ctT??5)-.5;if(a.ctT<=0)near(26+8*lv,v=>{if(a.ctT>0||kin(a,v)||REEF[v.G.bent]||v.swal||pw(v)>pw(a)*.8)return;v.swal=1;v.e=0;a.ctT=32-4*lv;a.sac=(a.sac||0)+1;a.chomp=.5;let n=0;for(const k of d.ams)if(k.lin===a.lin&&!k.swal&&Math.hypot(k.x-a.x,k.y-a.y)<220){k.e+=.07;k.pop=.5;n++}
    if(lv>=3&&a.sac%3===0){const ks=Object.keys(G.s).filter(k=>G.s[k].lvl<4);if(ks.length){G.s[ks[Math.floor(Math.random()*ks.length)]].lvl++;G.ver=(G.ver||0)+1;syncM(a)}}
    vfx(di,'ring',a.x,a.y,{r:ra*2,h:350});ev(di,'полип-культист принёс соседа в жертву на алтаре: благодать получили '+n)})}
  // фаг-угонщик: садится на чужака крупнее себя, пьёт его и водит на таран в ближайшего чужого
  else if(G.br==='hijack'){let h=a.rideId?d.ams.find(v=>v.id===a.rideId&&!v.swal&&!v.held&&!v.z&&v.e>.15):null;
-  if(!h){if(a.rideId){a.rideId=0;a.hjT=lv>=3?.5:6}a.hjT=(a.hjT??2)-.5;if(a.hjT<=0)near(8,v=>{if(a.rideId||kin(a,v)||REEF[v.G.bent]||v.G.bent==='phage'||v.swal||rad(v)<ra*.8||d.ams.some(q=>q.rideId===v.id))return;a.rideId=v.id;a.pop=1;v.pop=.6;vfx(di,'hit',v.x,v.y,{r:rad(v)});ev(di,'фаг-угонщик сел на голову соседу ('+GEN.nameOf(v.G)+') и взял управление')})}
+  if(!h){if(a.rideId){a.rideId=0;a.hjT=lv>=3?.5:6}a.hjT=(a.hjT??2)-.5;if(a.hjT<=0)near(8,v=>{if(a.rideId||kin(a,v)||REEF[v.G.bent]||v.G.bent==='phage'||v.swal||pw(v)<pw(a)*.8||d.ams.some(q=>q.rideId===v.id))return;a.rideId=v.id;a.pop=1;v.pop=.6;vfx(di,'hit',v.x,v.y,{r:rad(v)});ev(di,'фаг-угонщик сел на голову соседу ('+GEN.nameOf(v.G)+') и взял управление')})}
   else{h.e-=.005*lv;a.e+=.005*lv+.006;let t=null,td=260;for(const v of d.ams){if(v===a||v===h||v.held||v.z||v.swal||kin(a,v)||v.lin===h.lin)continue;const dd=Math.hypot(v.x-h.x,v.y-h.y);if(dd<td){td=dd;t=v}}
    if(t){const an=Math.atan2(t.y-h.y,t.x-h.x);h.x+=Math.cos(an)*8;h.y+=Math.sin(an)*8;h.a=h.cd=an;if(td<rad(h)+rad(t)+6){t.e-=.05+.03*lv;t.pop=.5;t.stun=Math.max(t.stun||0,.5);a.e+=.03;vfx(di,'hit',t.x,t.y,{r:rad(t)});if(Math.random()<.2)ev(di,'фаг-угонщик таранит чужим телом')}}}}
  // нейрон-сеть: до нескольких ближних родичей на нитях — сытость выравнивается, страх общий
  else if(G.br==='net'){const K=[];near(100+45*lv,(v,dd)=>{if(kin(a,v))K.push([dd,v])});K.sort((x,y)=>x[0]-y[0]);let scare=a.stun>0;const L2=K.slice(0,2+2*lv).map(q=>q[1]);for(const v of L2){const k=(a.e-v.e)*.15;a.e-=k;v.e+=k;if(v.stun>0||v.inf>0)scare=true;if(Math.random()<.25)(d.zaps=d.zaps||[]).push({p:[[a.x,a.y],[v.x,v.y]],t:0})}
   if(lv>=2&&scare){for(const v of L2)v.sboost=Math.max(v.sboost||0,1.5);if(Math.random()<.1)ev(di,'по нейронной сети прошла тревога: родня разбегается')}}
  // нейрон-кукловод: берёт чужаков на нити и водит их в драку друг с другом, сам кормится с каждого удара
- else if(G.br==='puppet'){const C=[];near(110+20*lv,(v,dd)=>{if(!kin(a,v)&&!REEF[v.G.bent]&&!v.swal&&rad(v)<ra*1.6)C.push([dd,v])});C.sort((x,y)=>x[0]-y[0]);
+ else if(G.br==='puppet'){const C=[];near(110+20*lv,(v,dd)=>{if(!kin(a,v)&&!REEF[v.G.bent]&&!v.swal&&pw(v)<pw(a)*1.6)C.push([dd,v])});C.sort((x,y)=>x[0]-y[0]);
   for(const[,p]of C.slice(0,lv)){let t=null,td=240;for(const v of d.ams){if(v===p||v===a||v.held||v.z||v.swal||kin(a,v))continue;const dd=Math.hypot(v.x-p.x,v.y-p.y);if(dd<td){td=dd;t=v}}
    (d.zaps=d.zaps||[]).push({p:[[a.x,a.y],[p.x,p.y]],t:0});if(!t)continue;const an=Math.atan2(t.y-p.y,t.x-p.x);p.x+=Math.cos(an)*8;p.y+=Math.sin(an)*8;p.a=p.cd=an;
    if(td<rad(p)+rad(t)+6){t.e-=.06;p.e-=.02;t.pop=p.pop=.5;a.e+=.04;vfx(di,'hit',t.x,t.y,{r:rad(t)});if(Math.random()<.15)ev(di,'нейрон-кукловод стравил двух чужаков')}}}
@@ -1159,7 +1159,7 @@ function webTick(a,d,di,dt){if(a.held||a.z||a.stoneT>0||a.swal)return;a.wbT=(a.w
   // насос тянет к себе корм; портал ворует корм из соседней чаши
   if(pm)for(const f of d.food){if(f.held)continue;const dd=Math.hypot(f.x-a.x,f.y-a.y);if(dd<ra+50+45*pm&&dd>ra*.6){const an=Math.atan2(a.y-f.y,a.x-f.x);f.x+=Math.cos(an)*5;f.y+=Math.sin(an)*5}}
   if(pt>=2&&Math.random()<.04*pt&&d.food.length<12){const O=S.dishes.filter((o,j)=>j!==di&&!o.farm&&o.food.length);if(O.length){const o=O[Math.floor(Math.random()*O.length)],f=o.food.pop();f.x=a.x+R(-18,18);f.y=a.y-ra-R(4,16);d.food.push(f);vfx(di,'ring',a.x,a.y-ra,{r:ra*.6,h:265});if(Math.random()<.25)ev(di,'трубач-портал вытянул корм из соседней чаши')}}
-  near(55+45*pm+20*pt,(v,dd)=>{if(v.swal||kin(a,v)||REEF[v.G.bent]||(v.G.bent&&pm<2&&!pt)||rad(v)>ra*(.62+.1*pm+.12*pt))return;const an=Math.atan2(a.y-v.y,a.x-v.x);v.x+=Math.cos(an)*7;v.y+=Math.sin(an)*7;
+  near(55+45*pm+20*pt,(v,dd)=>{if(v.swal||kin(a,v)||REEF[v.G.bent]||(v.G.bent&&pm<2&&!pt)||pw(v)>pw(a)*(.62+.1*pm+.12*pt))return;const an=Math.atan2(a.y-v.y,a.x-v.x);v.x+=Math.cos(an)*7;v.y+=Math.sin(an)*7;
    if(dd<ra+rad(v)*.7&&Math.random()<.4){const to=pt?S.dishes.map((o,j)=>j).filter(j=>j!==di&&!S.dishes[j].farm&&S.dishes[j].ams.length<MAXA):[];
     if(to.length){const ti=to[Math.floor(Math.random()*to.length)];v.swal=1;a.e+=.08;a.chomp=.4;a.pop=.5;vfx(di,'ring',a.x,a.y-ra,{r:ra*.9,h:265});ev(di,'трубач-портал проглотил соседа: тот вылетел в чашке '+dnum(ti));
      queueMicrotask(()=>{const i=d.ams.indexOf(v);if(i<0)return;d.ams.splice(i,1);delete v.swal;v.amX=undefined;[v.x,v.y]=rndIn(.6);v.v=0;v.pop=1;S.dishes[ti].ams.push(v);if(sel===v)closeCard();vfx(ti,'ring',v.x,v.y,{r:rad(v)*1.6,h:265})})}
@@ -1175,7 +1175,7 @@ function webTick(a,d,di,dt){if(a.held||a.z||a.stoneT>0||a.swal)return;a.wbT=(a.w
  else if(b==='sponge')near(18,v=>{if(!REEF[v.G.bent]||v.e>1.2)return;v.e+=.012;a.e-=.006});
  // химера: слизевик, который долго лежит на грибнице, срастается с ней в гриб-мозг
  // гриб-мозг: всё мелкое и чужое, что стоит на его гифах, медленно втягивается и переваривается
- if(b==='fungus'&&a.G.chim==='brain'&&d.myc){const own=d.myc.filter(m=>m.lin===a.lin);for(const v of d.ams){if(v===a||v.swal||v.held||v.z||kin(a,v)||rad(v)>ra*.9||NOPHAGE[v.G.bent]&&v.G.bent!=='volvox')continue;
+ if(b==='fungus'&&a.G.chim==='brain'&&d.myc){const own=d.myc.filter(m=>m.lin===a.lin);for(const v of d.ams){if(v===a||v.swal||v.held||v.z||kin(a,v)||pw(v)>pw(a)*.9||NOPHAGE[v.G.bent]&&v.G.bent!=='volvox')continue;
   if(own.some(m=>Math.hypot(m.x-v.x,m.y-v.y)<12)){v.e-=.05;v.pop=.3;v.stun=Math.max(v.stun||0,.6);a.e+=.04;if(v.e<=.02){v.swal=1;v.e=0;vfx(di,'goo',v.x,v.y,{r:rad(v)*.8,c:'#F59AB8'});ev(di,'гриб-мозг переварил того, кто зашёл на его гифы')}break}}}
  // слизевик: переваривает бактерий по всей своей слизистой сети, как настоящий
  if(b==='slime'&&d.slime&&d.food.length){const Sl=d.slime;for(let i=d.food.length-1;i>=0;i--){const f=d.food[i];if(f.held)continue;for(let j=Sl.length-1;j>=Math.max(0,Sl.length-60);j--){const m=Sl[j];if(m.lin!==a.lin)continue;if(Math.hypot(f.x-m.x,f.y-m.y)<m.r+6){if(Math.random()<.18){a.e+=fval(f)*.6;d.food.splice(i,1);vfx(di,'crumb',f.x,f.y,{h:a.hue})}break}}}}
@@ -1201,7 +1201,8 @@ function poke(v,s,di){if(v.prk>0)return;if(v.bub>0){v.prk=.7;popBub(v,di,s);cons
 function drain(a){const fold=has(a,'sfold')&&!(a.bris>0),n=Math.min(4,(a.muts.length-(fold?2:0))*.4),body=.008*(.6+.4*rad(a)/22),org=a.muts.reduce((s,m)=>s+(UPKEEP[m]||0),0)*.5-(fold?.13:0)+(a.rare?RARE[a.rare].up:0)+(a.tum||0)*.2,move=.0045*(a.v/20)**2;
  const F=form(a);if(a.stoneT>0)return 0;return (body*(1+org)+move*(F==='fish'?.6:1))*(1+.05*n*(n-1))*(F==='tardi'?.75:F==='jelly'?.85:1)*(a.cw||1)}
 const thr=a=>(has(a,'fangs')?2.2:1.5)*(1.2-.4*gn(a).rep); // сытость, при которой начинается деление (плодовитые — раньше)
-const evz=a=>{const G=a.G,k=(G.ver||0)+'|'+(a.fin||'');if(G._ev!==k){G._ev=k;G._ez=.58+.07*GEN.evo(G,a.fin)}return G._ez},rad=a=>(14+8*Math.min(a.e,1.6))*a.g*(a.big||1)*(a.G?GEN.look(a.G).sz*evz(a):1); // big — после слияния
+const evz=a=>{const G=a.G,k=(G.ver||0)+'|'+(a.fin||'');if(G._ev!==k){G._ev=k;G._ez=.58+.07*GEN.evo(G,a.fin)}return G._ez},rad=a=>a.G&&a.G.bent?21*(.72+.28*a.g)*(a.big||1):(14+8*Math.min(a.e,1.6))*a.g*(a.big||1)*(a.G?GEN.look(a.G).sz*evz(a):1), // существа с путём все одного размера: сытость, ступень и случай на рост не влияют; меньше только детёныш
+ pw=a=>rad(a)*(a.G&&a.G.bent?.55+.45*Math.min(1.3,Math.max(0,a.e)):1); // «сила» для правил кто кого: у существ с путём решает сытость, а не размер // big — после слияния
 
 /* ---------- звук ---------- */
 let ac=null,out=null,muted=false,noise=null,lastEat=0;
