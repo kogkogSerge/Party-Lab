@@ -261,11 +261,12 @@ function topSlots(S){const used=[],out={},free=(a,w)=>used.every(u=>Math.abs(u[0
 
 /* ====================== другие планы тела: не «голова с лицом», а свои силуэты ====================== */
 const PLAN={
- stentor({G,t,st,P,S,L,E,mv}){const Lm=L('mouth'),Lt=L('tail'),Le=L('eye'),Ls=L('spike'),tt=st?0:t,con=st?0:mv>.3?1:0,
-   bl=G.bl||0,pm=G.br==='pump'?bl:0,pt=G.br==='portal'?bl:0,H=R0*(1.5+.38*Lt)*(1-.5*con)*(1+.05*pm),W=R0*(.62+.14*Lm)*(1-.25*con)*(1+.27*pm),fw=R0*(.16+.03*Lt),sway=0,gulp=st?0:(G.chomp||0),
-   mx=-R0*.25+sway,my=-H*.55,fy=H*.45,ry=W*(.36+.3*gulp),cl2=R0*(.16+.04*Lm);
+ stentor({G,t,st,P,S,L,E,mv}){const Lm=L('mouth'),Lt=L('tail'),Le=L('eye'),Ls=L('spike'),tt=st?0:t,con=st?0:mv>.3?1:0,sm=st?0:(G.smear||0),
+   // движение по референсу: поза держится, меняется рывком через смаз; детали мигают ступенями
+   bl=G.bl||0,pm=G.br==='pump'?bl:0,pt=G.br==='portal'?bl:0,H=R0*(1.5+.38*Lt)*(1-.5*con)*(1+.05*pm)*(sm>0?.62:sm<0?1.22:1),W=R0*(.62+.14*Lm)*(1-.25*con)*(1+.27*pm)*(sm>0?1.5:sm<0?.8:1),fw=R0*(.16+.03*Lt),sway=0,gulp=st?0:(G.chomp||0),gq=gulp>.25?1:gulp>0?.45:0,blink=!st&&!gq&&((tt*.21+G.seed)%1)<.03,
+   mx=-R0*.25+sway,my=-H*.55,fy=H*.45,ry=W*(.36+.3*gq)*(blink?.4:1),cl2=R0*(.16+.04*Lm);
   E(mx,my,W+cl2+LW);E(0,fy,fw*(Lt>2?1.1:.5)+LW);if(G.chim==='radio')E(mx,my-R0*1.15,R0*.55);if(G.adv){E(mx-W*1.5,my+H*.3,W*.5);E(mx+W*1.5,my+H*.3,W*.5)}if(pt)E(mx,my-ry-R0*(.3+.26*pt),W*.7);
-  return c=>{c.lineCap=c.lineJoin='round';
+  return c=>{c.translate(0,R0*(1.5+.38*Lt)*(1+.05*pm)*.45-fy);/* ножка стоит на месте, как бы ни менялась высота */c.lineCap=c.lineJoin='round';
    const side=(u,s)=>{const v=1-u,x0=mx+s*W,x1=mx+s*W*.95,x2=s*fw*1.2,x3=s*fw,y0=my,y1=my+H*.5,y2=fy-H*.45,y3=fy;return[v*v*v*x0+3*v*v*u*x1+3*v*u*u*x2+u*u*u*x3,v*v*v*y0+3*v*v*u*y1+3*v*u*u*y2+u*u*u*y3]};
    if(Ls>.04){const n=Math.round(1+Ls),z=R0*(.13+.05*Ls),ps=[];for(let i=0;i<n;i++)for(const s of[-1,1]){const u=.2+.5*(n>1?i/(n-1):.5),q=side(u,s),p=new Path2D();p.moveTo(q[0],q[1]-z*.55);p.lineTo(q[0]+s*z*1.9,q[1]-z*.2);p.lineTo(q[0],q[1]+z*.55);p.closePath();ps.push(p)}piece(c,ps,BONE,LW)}
    if(Lt>2){const ps=[];for(const s of[-1.4,0,1.4])ps.push(circ(s*fw*1.3,fy+fw*.2,fw*(.55+.1*Lt)));piece(c,ps,P.acc);c.strokeStyle='#fff';c.lineWidth=1.6;for(const s of[-1.4,0,1.4]){const r=fw*(.55+.1*Lt);c.beginPath();c.arc(s*fw*1.3,fy+fw*.2,r*.55,PI*1.1,PI*1.5);c.stroke()}}
@@ -274,7 +275,7 @@ const PLAN={
    // риф: по бокам отпочковались два малых раструба
    if(G.adv)for(const s of[-1,1]){c.save();c.translate(s*W*.2,fy-H*.12);c.rotate(s*.62);c.scale(.52,.52);c.translate(-mx*.6,-fy);piece(c,[body],P.b);c.save();c.clip(body);c.fillStyle=P.d;c.fillRect(mx+W*.3,my-ry,W*2,H*2);c.restore();piece(c,[rim],P.acc);c.fillStyle='#2a0d1c';c.beginPath();c.ellipse(mx,my,W*.8,ry*.72,0,0,TAU);c.fill();c.restore()}
    // реснички: тонкие штрихи по краю раструба
-   {const n=Math.round(10+3*Lm);c.strokeStyle=INK;c.lineWidth=LW;c.beginPath();for(let i=0;i<n;i++){const a=i/n*TAU,bx=mx+Math.cos(a)*W,by=my+Math.sin(a)*ry,wv=st?0:Math.sin(tt*9+i*.9)*.45,ax=Math.cos(a+wv),ay=Math.sin(a+wv)*.6-.5;c.moveTo(bx,by);c.lineTo(bx+ax*cl2,by+ay*cl2)}c.stroke()}
+   {const n=Math.round(10+3*Lm);c.strokeStyle=INK;c.lineWidth=LW;c.beginPath();for(let i=0;i<n;i++){const a=i/n*TAU,bx=mx+Math.cos(a)*W,by=my+Math.sin(a)*ry,wv=st?0:[-.5,0,.5][Math.floor(tt*5+i*1.7)%3],ax=Math.cos(a+wv),ay=Math.sin(a+wv)*.6-.5;c.moveTo(bx,by);c.lineTo(bx+ax*cl2,by+ay*cl2)}c.stroke()}
    // конус: плоская заливка, тень вторым тоном справа, три пояска, блик дугой
    piece(c,[body],P.b);c.save();c.clip(body);
    c.fillStyle=P.d;c.beginPath();c.moveTo(mx+W*.38,my-ry*2);c.bezierCurveTo(mx+W*.34,my+H*.5,fw*.35,fy-H*.4,fw*.25,fy+fw);c.lineTo(mx+W*1.3,fy+fw);c.lineTo(mx+W*1.3,my-ry*2);c.closePath();c.fill();
@@ -292,6 +293,8 @@ const PLAN={
    else{c.fillStyle='#6a2238';c.beginPath();c.ellipse(mx+W*.1,my+ry*.25,W*.45,ry*.36,0,0,TAU);c.fill();
     if(pm){c.strokeStyle='#6a2238';c.lineWidth=2;for(let k=1;k<=Math.min(2,pm);k++){c.beginPath();c.ellipse(mx,my,W*.8*(1-k*.2),ry*.72*(1-k*.2),0,0,TAU);c.stroke()}}}
    c.strokeStyle='#fff';c.lineWidth=2;c.beginPath();c.ellipse(mx,my,W*.9,ry*.86,0,PI*1.08,PI*1.36);c.stroke();
+   // глоток: над раструбом ступенями вспыхивают и гаснут белые крошки, каждая в своей фазе
+   if(gq){c.fillStyle='#fff';for(let k=0;k<4;k++){const q=[0,1,.5][Math.floor(tt*8+k)%3],a=PI*(1.15+.7*k/3);if(q){c.beginPath();c.arc(mx+Math.cos(a)*W*1.15,my-ry+Math.sin(a)*R0*.55,R0*.1*q,0,TAU);c.fill()}}}
    if(G.chim==='radio'){const ax=mx,ay=my-ry*.2,ty=my-R0*1.05,br=R0*.17;c.strokeStyle=INK;c.lineWidth=LW;c.beginPath();c.moveTo(ax,ay);c.lineTo(ax,ty);for(const k of[.35,.62]){const y=ay+(ty-ay)*k,w=R0*.16*(1-k*.5);c.moveTo(ax-w,y);c.lineTo(ax+w,y)}c.stroke();
     flatBall(c,ax,ty,br,'#FFD92E','#E0B81A',{glint:false});c.strokeStyle=INK;c.lineWidth=LW;const ph=st?0:(tt*1.6)%1;for(let k=0;k<3;k++){const r=br*(1.7+k*.9+ph*.9);c.globalAlpha=k===2?1-ph:1;for(const s2 of[-1,1]){c.beginPath();c.arc(ax,ty,r,s2>0?-.6:PI-.6,s2>0?.6:PI+.6);c.stroke()}}c.globalAlpha=1}
    // глаза: чёрные круги с бликом, широко расставлены
@@ -2719,7 +2722,9 @@ function kitSpr(a,t,r){if(!isFinite(r)||r<=0)r=14;const sc=r/34,G=a.G;
  {const now=performance.now()/1000,dr=cl(now-(SP.rt||now),0,.1)*Math.max(SPD,.001);if(now!==SP.rt){SP.rt=now;if(a.bite>0&&!(SP.pb>0))SP.ch=.8;SP.pb=a.bite;if(a.chomp>0||a.e>(SP.pe??a.e)+.04)SP.ch=Math.max(SP.ch||0,.55);SP.pe=a.e;if(a.rtch>0)SP.ch=Math.max(SP.ch||0,.25);if(SP.ch>0)SP.ch-=dr;if((a.spcd||0)>(SP.ps||0)+1)SP.spit=.4;SP.ps=a.spcd||0;if(SP.spit>0)SP.spit-=dr;if(a.butt>0)a.butt-=dr}}
  G.reach=Math.max(a.tn&&a.tn.k>0?a.tn.k:0,a.tn2&&a.tn2.k>0?a.tn2.k:0);G.reachN=(a.tn&&a.tn.k>0?1:0)+(a.tn2&&a.tn2.k>0?1:0);
  if(SP.ch>0||G.reach>0||SP.key!==key||tt-SP.t>KRT*(.85+.3*((a.id*.618)%1))||tt<SP.t){const c=SP.cv,w=Math.ceil(SPW*psq),hh=Math.ceil(SPH*psq);if(c.width!==w||c.height!==hh){c.width=w;c.height=hh}const x2=c.getContext('2d');x2.setTransform(1,0,0,1,0,0);x2.clearRect(0,0,w,hh);
-  G.wp=((G.wp||0)+(a.held?0:(a.v||0))*cl(tt-SP.t,.016,.3)*SPD*6.283/(.5*rad(a)))%6283;GEN.tick(G,cl(tt-SP.t,.016,.3)*SPD);G.hue=a.hue;G.spc=spc||(G.bent==='leuko'?'leuko':null);G.gl=a.gl>0?Math.ceil(a.gl*4)/4:0;G.fin=a.fin||null;G.rk=a.rare||null;G.dh=0;G.buzz=a.bz?1:0;G.nap=a.nap>0?1:0;G.red=a.rage>0||a.rare==='pent'||a.rare==='vamp'&&a.vt?1:0;G.tw=a.twT>0&&a.rare==='twin'?1:0;if(G.bent==='tick')G.sat=Math.round(cl(a.e/thr(a),0,1.2)*8)/8;G.mv=still?0:Math.min(1,(a.v||0)/18);G.chomp=SP.ch>0?SP.ch:0;const B=sprBox(G);
+  G.wp=((G.wp||0)+(a.held?0:(a.v||0))*cl(tt-SP.t,.016,.3)*SPD*6.283/(.5*rad(a)))%6283;GEN.tick(G,cl(tt-SP.t,.016,.3)*SPD);G.hue=a.hue;G.spc=spc||(G.bent==='leuko'?'leuko':null);G.gl=a.gl>0?Math.ceil(a.gl*4)/4:0;G.fin=a.fin||null;G.rk=a.rare||null;G.dh=0;G.buzz=a.bz?1:0;G.nap=a.nap>0?1:0;G.red=a.rage>0||a.rare==='pent'||a.rare==='vamp'&&a.vt?1:0;G.tw=a.twT>0&&a.rare==='twin'?1:0;if(G.bent==='tick')G.sat=Math.round(cl(a.e/thr(a),0,1.2)*8)/8;G.mv=still?0:Math.min(1,(a.v||0)/18);G.chomp=SP.ch>0?SP.ch:0;
+  /* смаз: в момент смены позы существо на пару кадров сплющивается или вытягивается, плавных переходов нет */if(G.bent==='stentor'){const cn=G.mv>.3?1:0;if(SP.cn!==undefined&&SP.cn!==cn)SP.smT=tt;SP.cn=cn;G.smear=SP.smT!==undefined&&tt-SP.smT>=0&&tt-SP.smT<.17?(cn?1:-1):0}
+  const B=sprBox(G);
   x2.setTransform(psq,0,0,psq,SPX*psq,SPY*psq);if(a.flatT>0)x2.scale(1.4,.5);if(a.ball>0)x2.scale(.85,.85);
   x2.translate(0,30);x2.scale(-a._f*B.k,B.k);x2.translate(-B.x,-B.bottom);GEN.render(x2,GEN.layout(G,tt+a.ph));SP.key=key;SP.t=tt}
  return{SP,sc,spc}}
