@@ -1236,12 +1236,12 @@ function flame(x,y,s,t,sd,gl=1){if(!isFinite(x+y+s))return;const f=1+.18*Math.si
 function drawRareGround(d,i,t,lw){
  drawSlime(d,t,lw);drawMyc(d,t,lw);drawNests(d,t,lw);
  for(const s of d.stones||[]){g.globalAlpha=Math.min(1,s.t*3)*Math.min(1,(s.life-s.t)/3);const z=11*Math.min(1,.5+s.t*2),m=(Math.round(s.x/22)+Math.round(s.y/22))%2?-1:1,P=(x,y)=>[s.x+m*x*z,s.y+y*z],A=P(-1,-.3),B=P(-.2,-1),C=P(.7,-.8),D=P(1,-.1),E2=P(.6,1),F=P(-.7,1),M=P(-.05,-.15),poly=(pts,col)=>{g.beginPath();pts.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.closePath();if(col){g.fillStyle=col;g.fill()}};
-  g.fillStyle='#2A2364';g.beginPath();g.ellipse(s.x,s.y+z,z*.95,z*.22,0,0,TAU);g.fill(); // камень гранями в три тона
+  g.fillStyle='#A9CBEE';g.beginPath();g.ellipse(s.x,s.y+z,z*.95,z*.22,0,0,TAU);g.fill(); // камень гранями в три тона
   poly([A,B,C,M],'#F3EEFA');poly([C,D,E2,M],'#8E86B8');poly([A,M,E2,F],'#C4BDE0');g.lineJoin='round';g.lineWidth=1.6*lw;g.strokeStyle='#14112B';poly([A,B,C,D,E2,F]);g.stroke();g.lineWidth=1.1*lw;g.beginPath();g.moveTo(A[0],A[1]);g.lineTo(M[0],M[1]);g.lineTo(C[0],C[1]);g.moveTo(M[0],M[1]);g.lineTo(E2[0],E2[1]);g.stroke();g.globalAlpha=1}
  for(const c of d.crystals||[]){c.t+=1/60;g.save();g.translate(c.x,c.y);g.lineWidth=1.6*lw;
   g.lineJoin='round';const ap=Math.min(1,c.t*3),pu=.5+.5*Math.sin(t*2.2+c.x);g.scale(ap,ap);
   {const q=g.createRadialGradient(0,-8,0,0,-8,34);q.addColorStop(0,`hsla(${c.h},85%,78%,${.3+.12*pu})`);q.addColorStop(1,`hsla(${c.h},85%,70%,0)`);g.fillStyle=q;g.beginPath();g.arc(0,-8,34,0,TAU);g.fill()}
-  g.fillStyle='#2A2364';g.beginPath();g.ellipse(1,7,13,3,0,0,TAU);g.fill();
+  g.fillStyle='#A9CBEE';g.beginPath();g.ellipse(1,7,13,3,0,0,TAU);g.fill();
   for(const[ox,hh,w,an]of[[-8,15,4.6,-.5],[8,13,4.4,.55],[1,27,6.4,.05],[-3,11,4,-.18],[5,8,3.2,.3]]){g.save();g.translate(ox,4);g.rotate(an);const sh=hh*.7,P=(pts,f)=>{g.beginPath();pts.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.closePath();g.fillStyle=f;g.fill()};
    P([[-w,0],[-w,-sh],[-w*.25,-sh*1.04],[-w*.25,0]],`hsl(${c.h},70%,84%)`);P([[-w*.25,0],[-w*.25,-sh*1.04],[w*.5,-sh*1.02],[w*.5,0]],`hsl(${c.h},62%,70%)`);P([[w*.5,0],[w*.5,-sh*1.02],[w,-sh],[w,0]],`hsl(${c.h},55%,52%)`);
    P([[-w,-sh],[0,-hh],[-w*.25,-sh*1.04]],`hsl(${c.h},80%,92%)`);P([[-w*.25,-sh*1.04],[0,-hh],[w*.5,-sh*1.02]],`hsl(${c.h},70%,80%)`);P([[w*.5,-sh*1.02],[0,-hh],[w,-sh]],`hsl(${c.h},58%,62%)`);
@@ -1673,7 +1673,7 @@ function upEggs(d,di,dt){if(!d.eggs||!d.eggs.length)return;
   return true})}
 const EGGC={roe:['#f0a274','#b8603a'],shrimp:['#86cdbd','#3f8a7a'],cocoon:['#e6dfec','#9a90a8'],slug:['#ece2c2','#a8986a'],ant:['#f1ead8','#a89c80']};
 function drawEggs(d,t,lw){for(const E of d.eggs||[]){const [c,cd]=EGGC[E.k],u=E.t/E.T,sh=u>.75?Math.sin(t*40+E.sd)*(u-.75)*6:0,ap=Math.min(1,E.t*3);g.save();g.translate(E.x+sh,E.y);g.scale(1.4,1.4);g.globalAlpha=ap;g.lineJoin='round';g.lineCap='round';
- g.fillStyle='#2A2364';g.beginPath();g.ellipse(0,6,11,2.4,0,0,TAU);g.fill();
+ g.fillStyle='#A9CBEE';g.beginPath();g.ellipse(0,6,11,2.4,0,0,TAU);g.fill();
  if(E.k==='cocoon'){// шёлковый кокон: мягкий овал, обмотанный нитями, к концу шевелится
   const w=Math.sin(t*9)*u*u*.15;g.rotate(w);blobPath(wobCircle(0,-4,11,E.sd|0,0,.06,14).map(p=>[p[0]*.8,-4+(p[1]+4)*1.15]));g.fillStyle=c;g.fill();g.lineWidth=1.6*lw;g.strokeStyle=KIT.INK;g.stroke();
   g.strokeStyle=cd;g.lineWidth=.9*lw;for(let j=0;j<4;j++){const yy=-13+j*6;g.beginPath();g.moveTo(-8,yy+2);g.quadraticCurveTo(0,yy-2+j,8,yy+3);g.stroke()}
@@ -2522,13 +2522,13 @@ function idleT(A,f,sc){if(!A.ik)return null;const u=A.ii/.7,e=Math.sin(u*Math.PI
  case 'flex':return[f*4*sc*e,0,1+.1*e,1-.06*e,-f*.1*e];}return null}
 // деление: тело тянется в две стороны, между половинками — тянущаяся перемычка
 function kitSplit(a,x,y,r,t,lw,sp){const k=(sp-.35)/.65,e=k*k*(3-2*k),{SP,sc}=kitSpr(a,t,r),jit=k>.6?(k-.6)/.4:0,sx=1+.42*e+.05*jit*Math.sin(t*47),sy=1-.16*e-.04*jit*Math.sin(t*47);
- g.save();g.translate(x+Math.sin(t*61)*jit*2.2*sc,y);g.fillStyle='#2A2364';g.beginPath();g.ellipse(0,31*sc,19*sc*sx,3.6*sc,0,0,TAU);g.fill();
+ g.save();g.translate(x+Math.sin(t*61)*jit*2.2*sc,y);g.fillStyle='#A9CBEE';g.beginPath();g.ellipse(0,31*sc,19*sc*sx,3.6*sc,0,0,TAU);g.fill();
  g.translate(0,28*sc);g.scale(sx,sy);g.translate(0,-28*sc);g.drawImage(SP.cv,-SPX*sc,-SPY*sc,SPW*sc,SPH*sc);g.restore();
  if(sel===a){g.setLineDash([5*lw,5*lw]);g.beginPath();g.arc(x,y,r*1.9,0,TAU);g.lineWidth=2*lw;g.strokeStyle='#ff6b6b';g.stroke();g.setLineDash([])}}
 // мёртвая: тусклая, лапками кверху, над ней кружат мухи; потом распадается
 function kitCorpse(c,x,y,lw){const k=c.t/CORPSE,sc=c.r/34,Tm=g.getTransform(),psq=Math.max(.3,Math.round(Math.hypot(Tm.a,Tm.b)*sc*4)/4),key=psq;
  let C=CCV.get(c);if(!C||C.key!==key){C={cv:document.createElement('canvas'),key};const w=Math.ceil(SPW*psq),h=Math.ceil(SPH*psq);C.cv.width=w;C.cv.height=h;const x2=C.cv.getContext('2d');x2.setTransform(psq,0,0,psq,SPX*psq,SPY*psq);if(!c.G)c.G=GEN.fromMuts(c.m);GEN.settle(c.G);c.G.hue=c.hue;c.G.spc='z';const B=sprBox(c.G);x2.translate(0,30);x2.scale(-(c.fl||1)*B.k,B.k);x2.translate(-B.x,-B.bottom);GEN.render(x2,GEN.layout(c.G,null));CCV.set(c,C)}
- const s=(1-.25*k)*(1-.85*(c.dis||0));g.save();g.globalAlpha=.62-k*.4;g.translate(x,y);g.fillStyle='#2A2364';g.beginPath();g.ellipse(0,24*sc*s,20*sc*s,3.4*sc*s,0,0,TAU);g.fill();
+ const s=(1-.25*k)*(1-.85*(c.dis||0));g.save();g.globalAlpha=.62-k*.4;g.translate(x,y);g.fillStyle='#A9CBEE';g.beginPath();g.ellipse(0,24*sc*s,20*sc*s,3.4*sc*s,0,0,TAU);g.fill();
  g.translate(0,-6*sc*s);g.rotate(.15*(c.fl||1));g.scale(s,-s*(.9-.15*k));g.drawImage(C.cv,-SPX*sc,-SPY*sc,SPW*sc,SPH*sc);g.restore();
  if(c.t>1.2&&!(c.dis>0)){const T=performance.now()/1000;g.save();for(let i=0;i<2;i++){const an=T*(3+i)+c.id+i*2.4,fx2=x+Math.cos(an)*c.r*(.9+.2*i),fy=y-c.r*.9+Math.sin(an*1.7)*c.r*.35;
   g.fillStyle='rgba(230,225,245,.55)';for(const sd of[-1,1]){g.beginPath();g.ellipse(fx2+sd*2.4*lw,fy-1.6*lw,2.2*lw,1.2*lw,sd*.5+Math.sin(T*60)*.4,0,TAU);g.fill()}g.fillStyle=KIT.INK;g.beginPath();g.ellipse(fx2,fy,1.8*lw,1.4*lw,0,0,TAU);g.fill()}g.restore()}}
@@ -2575,7 +2575,7 @@ function drawAm(a,t,fr,lw,ox,oy){
   if(shk){dx+=Math.sin(t*70)*shk*3.5*sc;dy+=Math.cos(t*53)*shk*1.5*sc;sx*=1+.13*shk+.05*shk*Math.sin(t*41);sy*=1+.1*shk-.05*shk*Math.sin(t*41);rot+=Math.sin(t*37)*.06*shk}
   sx*=bo;sy*=bo;
   g.save();g.translate(x+spx,y+spy);
-  {const lf=cl(-dy/(11*sc),0,1.4);g.fillStyle='#2A2364';g.beginPath();g.ellipse(dx,31*sc,19*sc*(1-.12*hop)*sx*(1-.26*lf),3.6*sc*(1-.26*lf),0,0,TAU);g.fill()}
+  {const lf=cl(-dy/(11*sc),0,1.4);g.fillStyle='#A9CBEE';g.beginPath();g.ellipse(dx,31*sc,19*sc*(1-.12*hop)*sx*(1-.26*lf),3.6*sc*(1-.26*lf),0,0,TAU);g.fill()}
   // следы рывка и удара хвостом — светлые штрихи на тёмном дне
   if(a.jump>0){g.strokeStyle='rgba(235,225,245,.45)';g.lineCap='round';g.lineWidth=2.2*lw;for(const o of[-.45,0,.45]){g.beginPath();g.moveTo(-f*r*1.3,o*r);g.lineTo(-f*r*2.1,o*r*1.25);g.stroke()}}
   {const I=idleT(A,f,sc);if(I){dx+=I[0];dy+=I[1];sx*=I[2];sy*=I[3];rot+=I[4]}}g.translate(dx,dy+28*sc);g.rotate(rot);g.scale(sx,sy);g.translate(0,-28*sc);
