@@ -1142,7 +1142,7 @@ const NOPHAGE={stentor:1,volvox:1,sponge:1,fungus:1,neuron:1,slime:1,biped:1};
 function nicheFull(a,ams){const b=a.G.bent;if(!b)return false;let n=0;for(const v of ams)if(v.G.bent===b)n++;return n>=(REEF[b]?6:8)}
 const OLDBR=false;
 // если один из трёх родов в чашке вымер, самый молодой детёныш самого многочисленного рода рождается заново корнем пропавшего
-function nfSeed(d,di,dt){if(d.farm||d.ams.length<3)return;d.sdT=(d.sdT??20)-dt;if(d.sdT>0)return;d.sdT=25;const cnt={g:0,p:0,f:0};for(const v of d.ams)if(v.G&&!v.swal&&!v.z)cnt[nfSp(v)]++;
+function nfSeed(d,di,dt){if(d.farm)return;const cnt={g:0,p:0,f:0};for(const v of d.ams)if(v.G&&!v.swal&&!v.z)cnt[nfSp(v)]++;d.rareSp={g:cnt.g<=2,p:cnt.p<=2,f:cnt.f<=2};if(d.ams.length<3)return;d.sdT=(d.sdT??20)-dt;if(d.sdT>0)return;d.sdT=25;
  const miss=['g','p','f'].find(k=>!cnt[k]);if(!miss)return;const top=['g','p','f'].sort((x,y)=>cnt[y]-cnt[x])[0];if(cnt[top]<2)return;
  let k=null;for(const v of d.ams)if(v.G&&!v.held&&!v.z&&!v.swal&&nfSp(v)===top&&(!k||v.age<k.age))k=v;if(!k)return;
  const G=GEN.fresh();G.nf={g:'sponge',p:'hunter',f:'fungus'}[miss];k.G=G;syncM(k);k.g=Math.min(k.g,.5);k.e=Math.max(k.e,.8);k.pop=1.4;{const L=newLin();k.lin=L.lin;k.hue=L.hue}vfx(di,'ring',k.x,k.y,{r:rad(k)*1.6,h:k.hue});ev(di,'в чашке снова появилась '+({g:'губка',p:'пасть',f:'грибница'})[miss]+': детёныш родился другим родом')}
@@ -1762,7 +1762,7 @@ function upDish(d,di,dt){parasites(d,di,dt);fights(d,di,dt);nfSeed(d,di,dt);{con
   if(!flee){
    // 2) охота: хищник видит жертву глазом, слепой — только наткнувшись. Своих не трогает, пока не оголодает
    const pk=fang?Math.min(2,ams.filter(q=>q!==a&&has(q,'fangs')&&kin(a,q)&&Math.hypot(q.x-a.x,q.y-a.y)<120).length):0; // стая: рядом родня с клыками — берут добычу крупнее себя
-     if(fang&&!(a.miss>0)&&a.oops!=='yawn')for(const b of ams){if(b===a||b.held||eaten.has(b)||b.z||b.stoneT>0||b.inv>0||has(b,'fangs')||kin(a,b)&&a.e>=.5||b.oops==='selfbite'&&a.e>.3)continue;if(!(a.G.bent&&b.G.bent)&&pw(b)>=pw(a)*maw(a)*(1+.35*pk))continue; // существа с путём одного размера, поэтому между ними рост охоту не ограничивает: исход решает бросок при касании
+     if(fang&&!(a.miss>0)&&a.oops!=='yawn')for(const b of ams){if(b===a||b.held||eaten.has(b)||b.z||b.stoneT>0||b.inv>0||has(b,'fangs')||kin(a,b)&&a.e>=.5||b.oops==='selfbite'&&a.e>.3||d.rareSp&&nfSp(b)!==nfSp(a)&&d.rareSp[nfSp(b)])continue; /* род, которого осталось двое, не едят */if(!(a.G.bent&&b.G.bent)&&pw(b)>=pw(a)*maw(a)*(1+.35*pk))continue; // существа с путём одного размера, поэтому между ними рост охоту не ограничивает: исход решает бросок при касании
     let dd=Math.hypot(b.x-a.x,b.y-a.y)*(spk(b)||has(b,'spikes')&&has(b,'sfold')?3:1);
     if(dd<(eye?(form(a)==='snout'?320:260):smell?170:r*(a.fin==='twohead'?3.2:2.2))&&dd<best){best=dd;tx=b.x;ty=b.y;tgt=b}}
    // 3) еда (хищник ест её только если нет жертвы)
