@@ -1204,8 +1204,12 @@ const NFEXT={};function nfExt(k){let e=NFEXT[k];if(e)return e;const W0=440,H0=34
  return NFEXT[k]=x1>x0?{w:2*Math.max(W0/2-x0,x1-W0/2),h:H0-40-y0,d:Math.max(0,y1-(H0-40))}:{w:70,h:60,d:0}} // d — насколько форма уходит ниже линии дна (ямы, ковры-ловушки)
 // походка формы: безногие ползут сжатием, ногастым она назначается по форме раз и навсегда
 const NFG={},GAITL={walk:.7,trot:.42,stomp:.95,hop:1.15,crawl:.55},GAITT={walk:.14,trot:.075,stomp:.21,hop:.2,crawl:.14},GAITD={walk:.05,trot:.03,stomp:.15,hop:.11,crawl:.09};
-function nfGait(k){let q=NFG[k];if(q)return q;if(!NF.LEGGED[k])return NFG[k]='crawl';const h=NFH(k.charCodeAt(0)*7+k.length*13+(k.charCodeAt(k.length-1)||0)*3+(k.charCodeAt(2)||0));return NFG[k]=h<.38?'walk':h<.62?'trot':h<.82?'stomp':'hop'}
-const nfTempo=k=>.85+.4*NFH((k.charCodeAt(1)||0)*5+(k.charCodeAt(k.length-1)||0)*11+k.length);
+const GAITOF={};for(const[g,l]of Object.entries({ // походка по смыслу формы: мелкие и юркие скачут и семенят, тяжёлые топают
+ hop:'p2a p3a f3d f2b f4b p6f p5d g5c3 f6d0',
+ trot:'g3a g4a p3c p5c p5a0 p6a0 p4a0 g6e g5c2 p6c4 p6d4 g6d5 f6f f3c f4a f6e p4a1 g5d3 f6b7 p6a5',
+ stomp:'g5c g5d g6a g6c g6g g6h p4a p4b p5b p6a p6c p6h f5d f6g f6h g4c0 g6c6 g4d0 g5d0 g5d1 g6d1 g6d3 g6d6 g6d7 p6d0 p6d2 f5a2 f6a6'}))for(const k of l.split(' '))GAITOF[k]=g;
+function nfGait(k){return NFG[k]||(NFG[k]=!NF.LEGGED[k]?'crawl':GAITOF[k]||'walk')}
+const NFTP={},nfTempo=k=>NFTP[k]||(NFTP[k]=cl(1.3-(nfExt(k).w-50)/214*.5,.8,1.3)+(NFH(k.charCodeAt(1)*5+k.length)-.5)*.12); // темп от размера: мелкие чаще перебирают ногами
 const SPW=280,SPH=210,SPX=140,SPY=125,SBOX=new WeakMap(); // холст спрайта и точка тела на нём
 // как вписать существо в спрайт: ноги на земле, длинные тела уменьшаются, чтобы поместиться
 function kitSpr(a,t,r,gw,gl,gb){if(!isFinite(r)||r<=0)r=14;const sc=r/34,G=a.G;
