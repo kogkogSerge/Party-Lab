@@ -110,7 +110,7 @@ const BRANCH={
   rewind:{n:'штопор времени',w:1,lv:['прошивает соседа и откатывает его на ступень назад','из откатанного сыплется корм','заводится вдвое быстрее']}},
  phage:{
   swarm:{n:'фаг-рой',w:1,lv:['из заражённого выходят сразу двое','заражённый лопается тройней','лопается четвернёй']},
-  hijack:{n:'фаг-угонщик',w:1,lv:['садится на голову и водит чужое тело на таран','пьёт хозяина быстрее и бьёт им сильнее','мгновенно пересаживается на нового хозяина']}},
+  hijack:{n:'фаг-угонщик',w:1,lv:['садится на голову и водит чужое тело на таран','пьёт хозяина быстрее; верхом на пасти заражает всех, кого она кусает','мгновенно пересаживается на нового хозяина']}},
  neuron:{
   net:{n:'нейрон-сеть',w:1,lv:['связал родню нитями: сытость общая','общий страх: тронули одного — бегут все','сеть накрыла полчаши']},
   puppet:{n:'нейрон-кукловод',w:1,lv:['взял чужака на нити и водит его в драку','две куклы сразу','три куклы сразу']}},
@@ -1153,6 +1153,11 @@ function brTick(a,d,di,b,ra,near){
    G.br=ids[k];G.bl=1;if(T[G.br].adv)G.adv=1;G.ver=(G.ver||0)+1;a.pop=1;a.brT=0;vfx(di,'ring',a.x,a.y,{r:ra*1.5,h:a.hue});ev(di,'развилка: '+GEN.BENT[b].n+' → «'+T[G.br].n+'»: '+T[G.br].lv[0]);if(audible(di))snd.evo()}return}
  const B=T[G.br];if(G.bl<B.lv.length&&a.e>.7){a.brT=(a.brT||0)+.5;if(a.brT>45){a.brT=0;G.bl++;G.ver=(G.ver||0)+1;a.pop=1;vfx(di,'ring',a.x,a.y,{r:ra*1.3,h:a.hue});ev(di,B.n+': '+B.lv[G.bl-1]);if(audible(di))snd.evo()}}
  const lv=G.bl;
+ if(lv>=2){ /* ступень 5: союзы и войны между четырьмя родами */
+  if(b==='fungus'){const M=d.myc||[];let sp=null;near(60,v=>{if(v.G.bent==='sponge'&&M.some(m=>m.lin===a.lin&&!(m.dead>0)&&Math.hypot(m.x-v.x,m.y-v.y)<rad(v)+26))sp=v});if(!sp)for(const v of d.ams)if(!sp&&v.G.bent==='sponge'&&!v.swal&&M.some(m=>m.lin===a.lin&&!(m.dead>0)&&Math.hypot(m.x-v.x,m.y-v.y)<rad(v)+26))sp=v;
+   if(sp){a.e+=.012;sp.e+=.012;sp.mycT=3;if(Math.random()<.002)ev(di,'грибница проросла в риф губки: они кормят друг друга')}}
+  else if(b==='sponge'){near(70,v=>{if(v.inf>0&&!kin(a,v)&&Math.random()<.25){v.inf=0;v.infG=null;v.infSw=0;v.pop=.5;vfx(di,'ring',v.x,v.y,{r:rad(v),h:a.hue});ev(di,'риф процедил воду и вымыл фагов из заражённого')}})}
+  else if(b==='hunter'){const M=d.myc||[];for(let i=M.length-1;i>=0;i--){const m=M[i];if(Math.hypot(m.x-a.x,m.y-a.y)<ra+22){M.splice(i,1);a.e+=.06;a.chomp=.25;if(Math.random()<.15)ev(di,'пасть выедает грибницу вокруг себя');break}}}}
  if(G.br==='reef'){if(lv>=2&&d.food.length<10&&Math.random()<.03*lv){const an=R(0,TAU),p=clampXY(a.x+Math.cos(an)*(ra+16),a.y-ra*.4+Math.sin(an)*16,8);addFood(d,p[0],p[1]);vfx(di,'crumb',p[0],p[1],{h:a.hue})}
   if(lv>=3)near(40,v=>{if(REEF[v.G.bent]&&v.e<1.2)v.e+=.02})}
  // вольвокс-планета: мелочь и корм садятся на орбиту; спутники платят дань, корм по спирали падает на планету
@@ -1184,7 +1189,7 @@ function brTick(a,d,di,b,ra,near){
  else if(G.br==='hijack'){let h=a.rideId?d.ams.find(v=>v.id===a.rideId&&!v.swal&&!v.held&&!v.z&&v.e>.15):null;
   if(!h){if(a.rideId){a.rideId=0;a.hjT=lv>=3?.5:6}a.hjT=(a.hjT??2)-.5;if(a.hjT<=0)near(8,v=>{if(a.rideId||kin(a,v)||REEF[v.G.bent]||v.G.bent==='phage'||v.swal||pw(v)<pw(a)*.8||d.ams.some(q=>q.rideId===v.id))return;a.rideId=v.id;a.pop=1;v.pop=.6;vfx(di,'hit',v.x,v.y,{r:rad(v)});ev(di,'фаг-угонщик сел на голову соседу ('+GEN.nameOf(v.G)+') и взял управление')})}
   else{h.e-=.005*lv;a.e+=.005*lv+.006;let t=null,td=260;for(const v of d.ams){if(v===a||v===h||v.held||v.z||v.swal||kin(a,v)||v.lin===h.lin)continue;const dd=Math.hypot(v.x-h.x,v.y-h.y);if(dd<td){td=dd;t=v}}
-   if(t){const an=Math.atan2(t.y-h.y,t.x-h.x);h.x+=Math.cos(an)*8;h.y+=Math.sin(an)*8;h.a=h.cd=an;if(td<rad(h)+rad(t)+6){t.e-=.05+.03*lv;t.pop=.5;t.stun=Math.max(t.stun||0,.5);a.e+=.03;vfx(di,'hit',t.x,t.y,{r:rad(t)});if(Math.random()<.2)ev(di,'фаг-угонщик таранит чужим телом')}}}}
+   if(t){const an=Math.atan2(t.y-h.y,t.x-h.x);h.x+=Math.cos(an)*8;h.y+=Math.sin(an)*8;h.a=h.cd=an;if(td<rad(h)+rad(t)+6){t.e-=.05+.03*lv;t.pop=.5;t.stun=Math.max(t.stun||0,.5);a.e+=.03;if(lv>=2&&h.G.bent==='hunter'&&!(t.inf>0)&&!NOPHAGE[t.G.bent]&&t.G.bent!=='phage'){t.inf=7;t.infSw=0;t.infG=GEN.copy(G);delete t.infG.br;delete t.infG.bl;t.infL=a.lin;t.infH=a.hue;t.infN=null;ev(di,'фаг верхом на пасти: её укус заразил жертву')}vfx(di,'hit',t.x,t.y,{r:rad(t)});if(Math.random()<.2)ev(di,'фаг-угонщик таранит чужим телом')}}}}
  // нейрон-сеть: до нескольких ближних родичей на нитях — сытость выравнивается, страх общий
  else if(G.br==='net'){const K=[];near(100+45*lv,(v,dd)=>{if(kin(a,v))K.push([dd,v])});K.sort((x,y)=>x[0]-y[0]);let scare=a.stun>0;const L2=K.slice(0,2+2*lv).map(q=>q[1]);for(const v of L2){const k=(a.e-v.e)*.15;a.e-=k;v.e+=k;if(v.stun>0||v.inf>0)scare=true;if(Math.random()<.25)(d.zaps=d.zaps||[]).push({p:[[a.x,a.y],[v.x,v.y]],t:0})}
   if(lv>=2&&scare){for(const v of L2)v.sboost=Math.max(v.sboost||0,1.5);if(Math.random()<.1)ev(di,'по нейронной сети прошла тревога: родня разбегается')}}
@@ -3024,10 +3029,13 @@ function genes(a,di){const G=gn(a),bar=(n,v)=>`<div style="flex:1;font-size:12px
  return `<div style="display:grid;grid-template-columns:1fr 1fr;gap:5px 14px"><div style="font-size:12px">сытость<div class="en" style="margin:2px 0 0;height:8px;position:relative;overflow:visible"><i style="width:${cl(a.e/Math.max(1.5,thr(a)*1.1),0,1)*100}%;border-radius:5px"></i><span title="делится здесь" style="position:absolute;top:-3px;bottom:-3px;width:3px;border-radius:2px;background:#fff3c4;box-shadow:0 0 5px #ffd95a;left:calc(${cl(thr(a)/Math.max(1.5,thr(a)*1.1),0,1)*100}% - 1.5px)"></span></div></div>${bar('трусость',G.fear)+bar('общительность',G.soc)+bar('сила',cl(rad(a)*(1+.22*((has(a,'fangs')?1:0)+(has(a,'spikes')?1:0)+(has(a,'tclaw')?1:0)))*(a.e<.3?.7:1)/45,0,1))}</div><div style="display:flex;align-items:center;gap:8px;margin:5px 0 7px"><span style="font-size:12px;color:var(--dim);flex:1">своих ${k} · чужих ${o.length-k} · ${st}</span><button data-act="comp" style="padding:3px 11px;font-size:13px">в компост</button></div>`}
 function closeCard(){sel=null;card.style.display='none'}
 // карточка: дерево развития существа — какая ветвь выбрана, какие ступени пройдены и что впереди
+const STAGES=['капля','детёныш','взрослый','ветвь I','ветвь II','вершина'],STAGEHINT=['ест корм и никого не трогает','вступил в пищевую цепь','держит территорию','пользуется чужими телами','союзы и войны с другими родами','перестраивает чашу под себя'];
+function stageOf(a){const G=a.G;return!G.bent?1:a.g<.97?2:!G.br?3:3+Math.min(3,G.bl||1)}
+function stageCard(a){const n=stageOf(a);return`<div class="br"><b>ступень ${n} из 6: ${STAGES[n-1]}</b><span>${STAGEHINT[n-1]}</span><div style="display:flex;gap:4px;margin-top:5px">${STAGES.map((t,i)=>`<i style="flex:1;height:6px;border-radius:3px;border:1px solid #141414;background:${i<n?'#FFD92E':'transparent'}"></i>`).join('')}</div></div>`}
 function branchCard(a){const T=BRANCH[a.G.bent];if(!T)return'';const ids=Object.keys(T),br=a.G.br&&T[a.G.br]?a.G.br:null;
  if(!br)return`<div class="br"><b>развилка впереди</b><span>сытый взрослый выберет одну из ветвей:</span><ul>${ids.map(k=>`<li><b>${T[k].n}</b> — ${T[k].lv[0]}</li>`).join('')}</ul></div>`;
  const B=T[br],bl=a.G.bl||1,other=ids.filter(k=>k!==br).map(k=>T[k].n).join(', ');
- return`<div class="br"><b>ветвь: ${B.n}</b><span>ступень ${bl} из ${B.lv.length}${other?' · другая ветвь рода: '+other:''}</span><ol>${B.lv.map((t,i)=>`<li class="${i<bl?'on':'off'}">${t}</li>`).join('')}</ol></div>`}
+ return`<div class="br"><b>ветвь: ${B.n}</b><span>ступени 4–6${other?' · другая ветвь рода: '+other:''}</span><ol>${B.lv.map((t,i)=>`<li class="${i<bl?'on':'off'}">${t}</li>`).join('')}</ol></div>`}
 function renderCard(){if(!sel)return;const a=sel,di=S.dishes.findIndex(d=>d.ams.includes(a));if(di<0){closeCard();return}selDi=di;
  const LS=S.dishes[di].ams,pn=LS.length,pi=LS.indexOf(a),_cs=card.querySelector('.cs'),_st=_cs&&card._a===a?_cs.scrollTop:0,val=2+a.muts.length,moves=S.dishes.map((_,i)=>i).filter(i=>i!==di).map(i=>`<button data-act="mv" data-to="${i}">${S.dishes[i].farm?'→ ферма':'→ чашка '+dnum(i)}</button>`).join('');
  card.innerHTML=`<button class="x" data-act="close">×</button><h2>${name(a)}</h2>
