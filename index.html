@@ -453,7 +453,7 @@ Object.assign(PLAN,{
    if(Ls>.04){const ps=[],m=Math.round(4+Ls*2),z=R0*(.1+.04*Ls);for(let i=0;i<m;i++){const a=PI*.1+i/(m-1)*PI*.8,p=new Path2D();p.moveTo(Math.cos(a-.16)*Rb*.95,bob+Math.sin(a-.16)*Rb*.95);p.lineTo(Math.cos(a)*(Rb+z*1.8),bob+Math.sin(a)*(Rb+z*1.8));p.lineTo(Math.cos(a+.16)*Rb*.95,bob+Math.sin(a+.16)*Rb*.95);p.closePath();ps.push(p)}piece(c,ps,BONE,LW)}
    if(Lm>.04){const fl=R0*(.12+.07*Lm),ps=[];for(const s of[-1,1]){const p=new Path2D();p.moveTo(-Rb*.5+s*R0*.02,bob+Rb*.55);p.quadraticCurveTo(-Rb*.5+s*R0*.2,bob+Rb*.7+fl*.6,-Rb*.5+s*R0*.05,bob+Rb*.7+fl);p.lineTo(-Rb*.5+s*R0*.13,bob+Rb*.55);p.closePath();ps.push(p)}piece(c,ps,BONE,LW)}
    const hx=-Rb*.15,hy2=bob-Rb*.62,hr=Rb*.62,eyes=[];if(ne)for(const sx of[-1,1])eyes.push([hx+sx*hr*.52,hy2-hr*.08,er]);
-   piece(c,[circ(0,bob,Rb)],P.b);c.save();c.beginPath();c.arc(0,bob,Rb,0,TAU);c.clip();c.fillStyle=P.d;c.beginPath();c.arc(-Rb*.28,bob-Rb*.3,Rb*1.08,0,TAU);c.rect(-Rb*3,-Rb*3,Rb*6,Rb*6);c.fill('evenodd');c.restore();piece(c,[circ(hx,hy2,hr)],P.b);c.strokeStyle='#fff';c.lineWidth=2.2;c.beginPath();c.arc(hx,hy2,hr*.72,PI*1.12,PI*1.4);c.stroke();tex(c,circ(0,bob,Rb),'stripe',G.seed,-Rb,bob-Rb,Rb*2,Rb*2,Rb*.3);
+   piece(c,[circ(0,bob,Rb),circ(hx,hy2,hr)],P.b);c.save();c.beginPath();c.arc(0,bob,Rb,0,TAU);c.clip();c.fillStyle=P.d;c.beginPath();c.arc(-Rb*.28,bob-Rb*.3,Rb*1.08,0,TAU);c.rect(-Rb*3,-Rb*3,Rb*6,Rb*6);c.fill('evenodd');c.restore();c.fillStyle=P.b;c.beginPath();c.arc(hx,hy2,hr,0,TAU);c.fill();c.strokeStyle='#fff';c.lineWidth=2.2;c.beginPath();c.arc(hx,hy2,hr*.72,PI*1.12,PI*1.4);c.stroke();tex(c,circ(0,bob,Rb),'stripe',G.seed,-Rb,bob-Rb,Rb*2,Rb*2,Rb*.3);
    for(const e of eyes)drawEye(c,e[0],e[1],e[2],{bead:true,ph:G.seed},t,'rgba(0,0,0,0)',P.d);if(ne){c.strokeStyle=INK;c.lineWidth=LW;c.beginPath();c.moveTo(hx-hr*.12,hy2+hr*.2);c.lineTo(hx+hr*.12,hy2+hr*.2);c.stroke()}
    {const bl=G.bl||1; // кладовщик: под брюшком ровный ряд коконов на нитях; портной: игла и шов поперёк брюшка
     if(G.br==='city'){const m=bl+1;for(let k=0;k<m;k++){const x=(k-(m-1)/2)*R0*.42,y=bob+Rb+R0*.3;c.strokeStyle=INK;c.lineWidth=LW;c.beginPath();c.moveTo(x,bob+Rb*.6);c.lineTo(x,y);c.stroke();const p=new Path2D();p.ellipse(x,y+R0*.22,R0*.16,R0*.24,0,0,TAU);piece(c,[p],'#fff');c.strokeStyle=BONED;c.lineWidth=2;c.beginPath();for(const u of[-.45,0,.45]){c.moveTo(x-R0*.11,y+R0*.22+u*R0*.24);c.lineTo(x+R0*.11,y+R0*.22+u*R0*.24)}c.stroke()}}
@@ -2670,42 +2670,41 @@ function upVfx(dt){if(!S)return;for(const d of S.dishes){const L=VFX.get(d);if(L
 function star(x,y,R0,col,lw,rot=0){g.beginPath();for(let i=0;i<8;i++){const an=rot+i/8*TAU,rr=i%2?R0*.38:R0;i?g.lineTo(x+Math.cos(an)*rr,y+Math.sin(an)*rr):g.moveTo(x+Math.cos(an)*rr,y+Math.sin(an)*rr)}g.closePath();g.fillStyle=col;g.fill()}
 function drop(x,y,rr,col,lw,an=0){g.save();g.translate(x,y);g.rotate(an);g.beginPath();g.moveTo(0,-rr*1.5);g.quadraticCurveTo(rr*1.05,-rr*.2,rr*.85,rr*.35);g.quadraticCurveTo(0,rr*1.35,-rr*.85,rr*.35);g.quadraticCurveTo(-rr*1.05,-rr*.2,0,-rr*1.5);g.fillStyle=col;g.fill();g.restore()}
 function drawVfx(d,t,lw,air){const L=VFX.get(d);if(!L)return;g.save();g.lineCap='round';g.lineJoin='round';
- for(const e of L){const k=e.t/e.life;if(!isFinite(e.x+e.y+(e.r||0)))continue;
-  if(!air){if(e.k!=='splat')continue; // лужица крови на дне: быстро растекается, медленно тускнеет
-   const gr=Math.min(1,e.t/.15),R0=(e.r||14)*.75*gr;g.globalAlpha=.85*Math.min(1,(1-k)*3);blobPath(wobCircle(e.x,e.y+R0*.35,R0,e.sd,0,.22,11).map(p=>[p[0],e.y+R0*.35+(p[1]-e.y-R0*.35)*.6]));g.fillStyle='#5e1424';g.fill();
-   g.fillStyle='#7e1d30';for(let i=0;i<5;i++){const an=e.sd+i*1.37,dd=R0*(1.15+.35*hsh(i,e.sd,1));g.beginPath();g.ellipse(e.x+Math.cos(an)*dd,e.y+R0*.35+Math.sin(an)*dd*.6,R0*.16*(1+hsh(i,2,e.sd)),R0*.11,an,0,TAU);g.fill()}g.globalAlpha=1;continue}
-  if(e.k==='splat')continue;g.globalAlpha=1;
-  if(e.k==='crumb'||e.k==='goo'){const col=e.c||(e.h!==undefined?KIT.colOf(e.h).body:'#ddd');g.globalAlpha=Math.min(1,(1-k)*2.5);for(const p of e.p){const u=1-(1-k)**2;drop(e.x+p[0]*u,e.y+p[1]*u+k*k*16,(e.k==='goo'?3.4:2.4)*p[2]*(1-.4*k),col,lw,Math.atan2(p[1],p[0])+Math.PI/2)}}
-  else if(e.k==='ring'){const C=KIT.colOf(e.h),q=1-k,rx=e.r*(1+1.6*k),ry=e.r*(.8+1.2*k);g.globalAlpha=q;g.strokeStyle=C.body;g.lineWidth=(2.4*q+.8)*lw;g.beginPath();g.ellipse(e.x,e.y,rx,ry,0,0,TAU);g.stroke();
-   for(let i=0;i<8;i++){const an=e.sd+i*TAU/8,dd=1.05+.35*hsh(i,e.sd|0,6);g.globalAlpha=q;star(e.x+Math.cos(an)*rx*dd,e.y+Math.sin(an)*ry*dd-k*6,(1.8+2.2*q)*lw,i%2?C.light:'#fff6c8',lw,e.sd+i+e.t*5)}}
-  else if(e.k==='bite'){{const R1=(e.r||14)*1.9,q=1-k;g.save();g.globalCompositeOperation='source-over';const G=g.createRadialGradient(e.x,e.y,0,e.x,e.y,R1);G.addColorStop(0,`rgba(255,90,80,${.55*q})`);G.addColorStop(1,'rgba(255,60,60,0)');g.fillStyle=G;g.beginPath();g.arc(e.x,e.y,R1,0,TAU);g.fill();g.restore()}// челюсти смыкаются на жертве
-   const R0=(e.r||14)*1.25,c=Math.min(1,k*2.2),op=R0*(1-c)*.55+R0*.08;g.globalAlpha=k>.7?(1-k)/.3:1;
-   for(const s of[-1,1]){g.beginPath();g.moveTo(e.x-R0,e.y+s*op);g.quadraticCurveTo(e.x,e.y+s*(op+R0*.45),e.x+R0,e.y+s*op);g.lineWidth=3.4*lw;g.strokeStyle='#d0566a';g.stroke();
-    for(let i=0;i<4;i++){const tx=e.x-R0*.75+i*R0*.5,ty=e.y+s*(op+R0*.18*(1-Math.abs(i-1.5)/2));g.beginPath();g.moveTo(tx-R0*.16,ty);g.quadraticCurveTo(tx,ty-s*R0*.55,tx+R0*.16,ty);g.fillStyle='#f3ead8';g.fill()}}}
-  else if(e.k==='worm'){const dx=e.x-e.x0,dy=e.y-e.y0,dl=Math.hypot(dx,dy)||1,nx=-dy/dl,ny=dx/dl,up=Math.min(26,10+dl*.35),m=9,len=.34,P=[];g.globalAlpha=k<.1?k/.1:k>.9?(1-k)/.1:1;
-   for(let i=0;i<=m;i++){const u=cl(k*(1+len)-len*(i/m),0,1),wg=Math.sin(e.t*26-i*1.1)*3.2*(1-Math.abs(u-.5)*1.2);P.push([e.x0+dx*u+nx*wg,e.y0+dy*u+ny*wg-Math.sin(u*Math.PI)*up])}
+ /* эффекты в одном стиле с существами: плоские заливки без градиентов и затуханий, контур той же толщины, движение шестью ступенями,
+    частицы стоят ровно по кругу и одного размера; исчезают не растворяясь, а сжимаясь */
+ const INKC='#14112B',YEL='#FFD92E',OW=2*lw;
+ for(const e of L){if(!isFinite(e.x+e.y+(e.r||0)))continue;const k=Math.min(1,Math.floor(e.t/e.life*6)/6+1/12),q=1-k;g.globalAlpha=1;
+  if(!air){if(e.k!=='splat')continue; // лужа крови на дне: плоское пятно и ровный венец капель
+   const gr=e.t<.08?.6:1,sh=Math.min(1,(1-e.t/e.life)*5),R0=(e.r||14)*.75*gr*(sh<1?Math.ceil(sh*3)/3:1),cy=e.y+R0*.35;g.fillStyle='#C2253F';g.beginPath();g.ellipse(e.x,cy,R0,R0*.6,0,0,TAU);g.fill();
+   for(let i=0;i<6;i++){const an=e.sd+i*TAU/6;g.beginPath();g.ellipse(e.x+Math.cos(an)*R0*1.3,cy+Math.sin(an)*R0*.78,R0*.17,R0*.11,0,0,TAU);g.fill()}
+   g.fillStyle='#E0506A';g.beginPath();g.ellipse(e.x-R0*.3,cy-R0*.18,R0*.3,R0*.12,0,0,TAU);g.fill();continue}
+  if(e.k==='splat')continue;
+  if(e.k==='crumb'||e.k==='goo'){const col=e.c||(e.h!==undefined?KIT.colOf(e.h).body:'#fff');for(const p of e.p){const u=1-q*q;drop(e.x+p[0]*u,e.y+p[1]*u+k*k*16,(e.k==='goo'?3.4:2.4)*p[2]*q,col,lw,Math.atan2(p[1],p[0])+Math.PI/2)}}
+  else if(e.k==='ring'){const C=KIT.colOf(e.h),rx=e.r*(1+1.6*k),ry=e.r*(.8+1.2*k);g.strokeStyle=INKC;g.lineWidth=3*lw*q+OW;g.beginPath();g.ellipse(e.x,e.y,rx,ry,0,0,TAU);g.stroke();g.strokeStyle=C.body;g.lineWidth=3*lw*q;g.stroke();
+   for(let i=0;i<8;i++){const an=i*TAU/8;star(e.x+Math.cos(an)*rx*1.2,e.y+Math.sin(an)*ry*1.2,(1.6+2.4*q)*lw,i%2?C.light:'#fff',lw,0)}}
+  else if(e.k==='bite'){// челюсти смыкаются на жертве: две дуги контуром и ровный ряд белых зубов
+   const R0=(e.r||14)*1.25,c=Math.min(1,k*2.2),op=R0*(1-c)*.55+R0*.08;if(k>.85)continue;
+   for(const s of[-1,1]){for(let i=0;i<4;i++){const tx=e.x-R0*.75+i*R0*.5,ty=e.y+s*op;g.beginPath();g.moveTo(tx-R0*.16,ty);g.lineTo(tx,ty-s*R0*.45);g.lineTo(tx+R0*.16,ty);g.closePath();g.fillStyle='#fff';g.fill();g.strokeStyle=INKC;g.lineWidth=OW;g.stroke()}
+    g.beginPath();g.moveTo(e.x-R0,e.y+s*op);g.quadraticCurveTo(e.x,e.y+s*(op+R0*.45),e.x+R0,e.y+s*op);g.lineWidth=OW;g.strokeStyle=INKC;g.stroke()}}
+  else if(e.k==='worm'){const kk=e.t/e.life,dx=e.x-e.x0,dy=e.y-e.y0,dl=Math.hypot(dx,dy)||1,nx=-dy/dl,ny=dx/dl,up=Math.min(26,10+dl*.35),m=9,len=.34,P=[];
+   for(let i=0;i<=m;i++){const u=cl(kk*(1+len)-len*(i/m),0,1),wg=Math.sin(e.t*26-i*1.1)*3.2*(1-Math.abs(u-.5)*1.2);P.push([e.x0+dx*u+nx*wg,e.y0+dy*u+ny*wg-Math.sin(u*Math.PI)*up])}
    g.lineCap='round';g.lineJoin='round';g.beginPath();P.forEach((q,i)=>i?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1]));g.strokeStyle='#c89a78';g.lineWidth=6.2*lw;g.stroke();g.strokeStyle='#f1c9a8';g.lineWidth=4.2*lw;g.stroke();
    g.fillStyle='#f1c9a8';g.beginPath();g.arc(P[0][0],P[0][1],3.3*lw,0,TAU);g.fill();g.fillStyle='#2a1420';g.beginPath();g.arc(P[0][0]+dx/dl*1.2*lw,P[0][1]+dy/dl*1.2*lw-1*lw,.9*lw,0,TAU);g.fill()}
-  else if(e.k==='hit'){const R0=(11+(e.r||0)*.35)*lw*.9+6,cy=e.y-(e.r||10)*.25,q=1-k;g.save();g.globalCompositeOperation='source-over';
-   {const R1=R0*(.7+k*1.1),G=g.createRadialGradient(e.x,cy,0,e.x,cy,R1);G.addColorStop(0,`rgba(255,255,240,${.95*q*q})`);G.addColorStop(.35,`rgba(255,225,120,${.6*q*q})`);G.addColorStop(1,'rgba(255,160,60,0)');g.fillStyle=G;g.beginPath();g.arc(e.x,cy,R1,0,TAU);g.fill()}
-   g.strokeStyle=`rgba(255,240,180,${q})`;g.lineWidth=Math.max(.6,3.2*lw*q);g.beginPath();g.arc(e.x,cy,R0*(.45+k*1.25),0,TAU);g.stroke();
-   g.lineCap='round';for(let i=0;i<7;i++){const an=e.sd+i*TAU/7+(i%2)*.25,r1=R0*(.45+k*1.1),r2=R0*(.8+k*1.9)*(i%2?.8:1);g.strokeStyle=`rgba(255,246,200,${q})`;g.lineWidth=Math.max(.6,2.6*lw*q);g.beginPath();g.moveTo(e.x+Math.cos(an)*r1,cy+Math.sin(an)*r1);g.lineTo(e.x+Math.cos(an)*r2,cy+Math.sin(an)*r2);g.stroke()}
-   g.restore();g.globalAlpha=Math.min(1,q*2.4);star(e.x,cy,(7+9*k)*lw*(1-k*.4),'#fffbe6',lw,e.sd)}
-  else if(e.k==='slash'){const R0=(e.r||22),an=e.an||0,q=1-k,a1=an-1.15+k*.9,a2=an-1.15+Math.min(1,k*2.6)*2.3,cx=e.x-Math.cos(an)*R0*.55,cy=e.y-Math.sin(an)*R0*.55;if(a2>a1+.05){g.save();g.globalCompositeOperation='source-over';g.beginPath();g.arc(cx,cy,R0,a1,a2);g.arc(cx+Math.cos(an)*R0*.34,cy+Math.sin(an)*R0*.34,R0*.74,a2,a1,true);g.closePath();
-    const G=g.createRadialGradient(cx,cy,R0*.6,cx,cy,R0*1.05);G.addColorStop(0,`rgba(255,170,40,${.15*q})`);G.addColorStop(.7,`rgba(255,214,90,${.85*q})`);G.addColorStop(1,`rgba(255,255,235,${q})`);g.fillStyle=G;g.fill();g.restore()}}
-  else if(e.k==='beam'){const r0=e.r||16,q=k<.15?k/.15:1-(k-.15)/.85,w=r0*(1.25-.5*k),H2=150,col=KIT.colOf(e.h||0).light;g.save();g.globalCompositeOperation='source-over';
-   {const G=g.createLinearGradient(0,e.y+r0*.5,0,e.y-H2);G.addColorStop(0,`rgba(255,246,190,${.13*q})`);G.addColorStop(.4,`rgba(255,240,170,${.07*q})`);G.addColorStop(1,'rgba(255,240,170,0)');g.fillStyle=G;for(let j=0;j<8;j++){const ww=w*(1.35-j*.15);g.fillRect(e.x-ww,e.y-H2,ww*2,H2+r0*.5)}}
-   {const G=g.createRadialGradient(e.x,e.y+r0*.5,0,e.x,e.y+r0*.5,r0*2.2);G.addColorStop(0,`rgba(255,246,190,${.55*q})`);G.addColorStop(1,'rgba(255,246,190,0)');g.save();g.translate(e.x,e.y+r0*.5);g.scale(1,.42);g.translate(-e.x,-(e.y+r0*.5));g.fillStyle=G;g.beginPath();g.arc(e.x,e.y+r0*.5,r0*2.2,0,TAU);g.fill();g.restore()}
-   g.restore();for(let i=0;i<9;i++){const u=(k*1.3+hsh(i,e.sd|0,1))%1,sx=e.x+(hsh(i,e.sd|0,2)-.5)*w*2.2,sy=e.y+r0*.3-u*H2*.8;g.globalAlpha=q*(1-u);star(sx,sy,(2.2+2.6*hsh(i,e.sd|0,3))*lw,i%3?'#fff6c8':col,lw,e.t*4+i)}}
-  else if(e.k==='puff'){const r0=(e.r||14);for(let i=0;i<7;i++){const an=e.sd+i*TAU/7,dd=r0*(.3+1.25*(1-(1-k)**2))*(i%2?.8:1),px=e.x+Math.cos(an)*dd,py=e.y+Math.sin(an)*dd*.7-k*10,pr=r0*(.55+.3*hsh(i,e.sd|0,4))*(1-k*.45),G=g.createRadialGradient(px,py,0,px,py,pr);G.addColorStop(0,`rgba(244,236,250,${.75*(1-k)})`);G.addColorStop(.6,`rgba(226,214,240,${.5*(1-k)})`);G.addColorStop(1,'rgba(226,214,240,0)');g.fillStyle=G;g.beginPath();g.arc(px,py,pr,0,TAU);g.fill()}}
-  else if(e.k==='sparkle'){for(let i=0;i<5;i++){const an=e.sd+i*TAU/5,dd=(6+16*k)*(i%2?1.3:1);g.globalAlpha=1-k;star(e.x+Math.cos(an)*dd,e.y+Math.sin(an)*dd-k*8,(2.2+2.4*(1-k))*lw,e.c||'#fff6c8',lw,e.sd+i)}}
-  else if(e.k==='zap'){const q=1-k,P=[[e.x0,e.y0]];for(let i=1;i<=6;i++){const u=i/6;P.push([e.x0+(e.x-e.x0)*u+(i<6?R(-6,6):0),e.y0+(e.y-e.y0)*u+(i<6?R(-6,6):0)])}const L=()=>{g.beginPath();P.forEach((o,i)=>i?g.lineTo(o[0],o[1]):g.moveTo(o[0],o[1]));g.stroke()};
-   g.save();g.globalCompositeOperation='source-over';g.strokeStyle=`rgba(110,180,255,${.4*q})`;g.lineWidth=9*lw;L();{const G=g.createRadialGradient(e.x,e.y,0,e.x,e.y,22*lw);G.addColorStop(0,`rgba(220,240,255,${.8*q})`);G.addColorStop(1,'rgba(120,190,255,0)');g.fillStyle=G;g.beginPath();g.arc(e.x,e.y,22*lw,0,TAU);g.fill()}g.restore();
-   g.globalAlpha=q;g.strokeStyle='#bfe8ff';g.lineWidth=3*lw;L();g.strokeStyle='#fff';g.lineWidth=1.2*lw;L()}
-  else if(e.k==='ghost'){// душа отлетает: бледное привидение с двумя чёрными точками-глазами
-   const R0=(e.r||14)*.55,yy=e.y-k*46,xx=e.x+Math.sin(e.t*5+e.sd)*5;g.globalAlpha=k<.15?k/.15:(1-k)/.85;g.beginPath();g.moveTo(xx-R0,yy+R0*.6);g.quadraticCurveTo(xx-R0*1.05,yy-R0*1.1,xx,yy-R0*1.15);g.quadraticCurveTo(xx+R0*1.05,yy-R0*1.1,xx+R0,yy+R0*.6);
-   for(let i=0;i<3;i++){const x1=xx+R0-(i+.5)*R0*2/3,w=Math.sin(e.t*9+i)*R0*.12;g.quadraticCurveTo(x1+R0*.25,yy+R0*1.05+w,x1,yy+R0*.7);g.quadraticCurveTo(x1-R0*.2,yy+R0*.95-w,x1-R0/3,yy+R0*.6)}
-   g.closePath();g.fillStyle='rgba(232,224,242,.85)';g.fill();g.fillStyle='rgba(40,28,60,.9)';for(const s of[-1,1]){g.beginPath();g.ellipse(xx+s*R0*.42,yy-R0*.15,R0*.15,R0*.2,0,0,TAU);g.fill()}}}
+  else if(e.k==='hit'){const R0=(11+(e.r||0)*.35)*lw*.9+6,cy=e.y-(e.r||10)*.25;g.lineCap='round'; // удар: ровный венец жёлтых лучей и звезда
+   for(let i=0;i<8;i++){const an=i*TAU/8+Math.PI/8,r1=R0*(.5+k*1.1),r2=r1+R0*.7*q;for(const[col,w]of[[INKC,3*lw*q+OW],[YEL,3*lw*q]]){g.strokeStyle=col;g.lineWidth=w;g.beginPath();g.moveTo(e.x+Math.cos(an)*r1,cy+Math.sin(an)*r1);g.lineTo(e.x+Math.cos(an)*r2,cy+Math.sin(an)*r2);g.stroke()}}
+   if(k<.5)star(e.x,cy,(8+8*k)*lw,'#fff',lw,0)}
+  else if(e.k==='slash'){const R0=(e.r||22),an=e.an||0,a1=an-1.15+k*.9,a2=an-1.15+Math.min(1,k*2.6)*2.3,cx=e.x-Math.cos(an)*R0*.55,cy=e.y-Math.sin(an)*R0*.55;if(a2>a1+.05){g.beginPath();g.arc(cx,cy,R0,a1,a2);g.arc(cx+Math.cos(an)*R0*.34,cy+Math.sin(an)*R0*.34,R0*.74,a2,a1,true);g.closePath();g.fillStyle=YEL;g.fill();g.strokeStyle=INKC;g.lineWidth=OW;g.stroke()}}
+  else if(e.k==='beam'){const r0=e.r||16,w=r0*(1.1-.4*k),H2=150,col=KIT.colOf(e.h||0).light; // столб света: одна плоская полоса и ровная лесенка звёзд
+   g.fillStyle='rgba(255,217,46,.28)';g.fillRect(e.x-w,e.y-H2,w*2,H2+r0*.5);g.beginPath();g.ellipse(e.x,e.y+r0*.5,w*1.5,w*.5,0,0,TAU);g.fill();
+   for(let i=0;i<6;i++){const u=(k+i/6)%1;star(e.x+(i%2?1:-1)*w*.55,e.y+r0*.3-u*H2*.8,3.2*lw*(1-u*.6),i%2?'#fff':col,lw,0)}}
+  else if(e.k==='puff'){const r0=(e.r||14);g.fillStyle='#fff';for(let i=0;i<6;i++){const an=i*TAU/6,dd=r0*(.3+1.25*(1-q*q)),px=e.x+Math.cos(an)*dd,py=e.y+Math.sin(an)*dd*.7-k*10;g.beginPath();g.arc(px,py,r0*.34*q,0,TAU);g.fill()}}
+  else if(e.k==='sparkle'){for(let i=0;i<5;i++){const an=i*TAU/5-Math.PI/2,dd=6+16*k;star(e.x+Math.cos(an)*dd,e.y+Math.sin(an)*dd-k*8,(1.4+3.2*q)*lw,e.c||'#fff',lw,0)}}
+  else if(e.k==='zap'){const st=Math.floor(e.t*12),P=[[e.x0,e.y0]];for(let i=1;i<=6;i++){const u=i/6,o=i<6?(i%2?1:-1)*(5+3*hsh(i,st,3)):0,dx=e.x-e.x0,dy=e.y-e.y0,dl=Math.hypot(dx,dy)||1;P.push([e.x0+dx*u-dy/dl*o,e.y0+dy*u+dx/dl*o])} // молния: ровный зигзаг, жёлтая с контуром
+   const Ln=()=>{g.beginPath();P.forEach((o,i)=>i?g.lineTo(o[0],o[1]):g.moveTo(o[0],o[1]));g.stroke()};g.lineJoin='miter';g.strokeStyle=INKC;g.lineWidth=2.6*lw*q+OW;Ln();g.strokeStyle=YEL;g.lineWidth=2.6*lw*q;Ln();g.lineJoin='round';if(k<.5)star(e.x,e.y,6*lw,'#fff',lw,0)}
+  else if(e.k==='ghost'){// душа отлетает: белый призрак с контуром и двумя чёрными глазами, поднимается ступенями
+   const R0=(e.r||14)*.55*(k>.8?.6:1),yy=e.y-k*46,xx=e.x;g.beginPath();g.moveTo(xx-R0,yy+R0*.6);g.quadraticCurveTo(xx-R0*1.05,yy-R0*1.1,xx,yy-R0*1.15);g.quadraticCurveTo(xx+R0*1.05,yy-R0*1.1,xx+R0,yy+R0*.6);
+   for(let i=0;i<3;i++){const x1=xx+R0-(i+.5)*R0*2/3;g.quadraticCurveTo(x1+R0*.25,yy+R0*1.05,x1,yy+R0*.7);g.quadraticCurveTo(x1-R0*.2,yy+R0*.95,x1-R0/3,yy+R0*.6)}
+   g.closePath();g.fillStyle='#fff';g.fill();g.strokeStyle=INKC;g.lineWidth=OW;g.stroke();g.fillStyle='#0d0712';for(const s2 of[-1,1]){g.beginPath();g.arc(xx+s2*R0*.42,yy-R0*.15,R0*.16,0,TAU);g.fill()}}}
  g.restore();g.globalAlpha=1}
 // спрайт существа: перерисовывается несколько раз в секунду в свой холстик, а в каждом кадре только переносится — так десятки сложных существ не тормозят
 // органы по мутациям: глаз и второй глаз — глаза; рот только у тех, у кого есть клыки, растяжимая пасть или кислотное сопло
