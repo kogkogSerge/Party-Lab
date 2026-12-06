@@ -389,7 +389,7 @@ function fights(d,di,dt){const A=d.ams;if(d.farm)return;for(const a of A)if(a.ft
   for(let j=i+1;j<A.length;j++){const b=A[j];if(b.ftT>0||b.held||a.lin===b.lin||kin(a,b))continue;const rb=rad(b);if(Math.hypot(b.x-a.x,b.y-a.y)>ra+rb+8)continue;
    const mx=(a.x+b.x)/2,my=(a.y+b.y)/2;if(!d.food.some(f=>Math.hypot(f.x-mx,f.y-my)<75))continue; // дерутся только там, где есть что делить
    // сила: размер, оружие (клыки, шипы, клешня), удача; голодный слабее
-   const pw=q=>rad(q)*(1+.22*((isMaw(q)?1:0)+(isSponge(q)?1:0)+(0)))*(.8+.4*Math.random())*(q.e<.3?.7:1),[w,l]=pw(a)>=pw(b)?[a,b]:[b,a],an=Math.atan2(l.y-w.y,l.x-w.x);
+   const pw=q=>rad(q)*(1+.22*((isMaw(q)?1:0)+(isSponge(q)?1:0)))*(.8+.4*Math.random())*(q.e<.3?.7:1),[w,l]=pw(a)>=pw(b)?[a,b]:[b,a],an=Math.atan2(l.y-w.y,l.x-w.x);
    a.ftT=R(1.6,2.6);b.ftT=R(1.6,2.6);lungeTo(w,l,di);emote(w,'angry');emote(l,'fear');l.e-=.07*nfGuard(l);l.x+=Math.cos(an)*9;l.y+=Math.sin(an)*9;l.a=l.cd=an+R(-.4,.4);l.vc=Math.max(l.vc||0,48);l.pop=.5; // проигрывая драку, выворачивается: победитель в ужасе отскакивает
    
    if(isMaw(w))w.bite=.45;vfx(di,'hit',l.x-Math.cos(an)*rb*.5,l.y-Math.sin(an)*rb*.5+rb*.2,{r:0});if(audible(di))snd.ouch();d.fights=(d.fights||0)+1;break}}}
@@ -416,7 +416,7 @@ function upDish(d,di,dt){if(d.nests&&d.nests.length)d.nests.length=0;if(d.myc&&d
   if(a.nslow>0)a.nslow-=dt;
   
   for(const k of['cocT','blush','fall','fallcd','snz','bkcd','cry','zz'])if(a[k]>0)a[k]-=dt;
-  a.e-=dt*drain(a)*(a.G.bent==='hunter'?.75:a.G.bent==='volvox'?.45:a.G.bent==='stentor'?.6:a.G.bent==='sponge'?.5:a.G.bent==='fungus'?.6:a.G.bent==='spiral'?.4:a.G.bent==='slime'?.65:1)*(1)*(1)*(1)*(1);
+  a.e-=dt*drain(a)*(a.G.bent==='hunter'?.75:a.G.bent==='volvox'?.45:a.G.bent==='stentor'?.6:a.G.bent==='sponge'?.5:a.G.bent==='fungus'?.6:a.G.bent==='spiral'?.4:a.G.bent==='slime'?.65:1);
   
   
   
@@ -473,14 +473,14 @@ function upDish(d,di,dt){if(d.nests&&d.nests.length)d.nests.length=0;if(d.myc&&d
   
   else{if(a.mvT<=0||a.ha===undefined){a.ha=herd(a,ams,r)??(a.a+R(-1.1,1.1));a.mvT=R(2,4.5)}want=a.ha}
   // Движение складывается из всех способов, что есть у амёбы:
-  const base=a.nap>0?0:flee?22:a.nfT>0?26:tgt?24:(tx!==null?18:13),slow=(isSponge(a)?.9:1)*(a.stun>0?0:1)*(1)*(a.g<1?.8:1)*(a.split?.25:1)*(a.nslow>0?.45:1)*(1)*(1)*(1)*(1)*(1); // в чужой сети вязнет (паутинник — нет)
+  const base=a.nap>0?0:flee?22:a.nfT>0?26:tgt?24:(tx!==null?18:13),slow=(isSponge(a)?.9:1)*(a.stun>0?0:1)*(a.g<1?.8:1)*(a.split?.25:1)*(a.nslow>0?.45:1); // в чужой сети вязнет (паутинник — нет)
    // «задом наперёд»: разворачивается хвостом к цели
-  const tr=tumble?9:(flee?2.5:1.6)+(0)-(0);a.a+=cl(angDiff(a.a,want),-tr*dt,tr*dt);
+  const tr=tumble?9:(flee?2.5:1.6)-(0);a.a+=cl(angDiff(a.a,want),-tr*dt,tr*dt);
   if(true||a.cd===undefined)a.cd=a.a;else a.cd+=cl(angDiff(a.cd,want),-3.5*dt,3.5*dt);
   
   const pulse=.55+1.4*Math.max(0,Math.sin(a.age*2.6+a.ph));
   let step=1;
-  const pk=(a.sboost>0?1.5:1)*(a.G.bent==='slime'?.8:1)*(a.G.bent==='stentor'?(flee?.55:.1):a.G.bent==='volvox'?.6:a.G.bent==='spiral'?1.5:a.G.bent==='neuron'?.55:NFT(a));const vCrawl=base*pulse*(1),vCil=0,vFlag=0;
+  const pk=(a.sboost>0?1.5:1)*(a.G.bent==='slime'?.8:1)*(a.G.bent==='stentor'?(flee?.55:.1):a.G.bent==='volvox'?.6:a.G.bent==='spiral'?1.5:a.G.bent==='neuron'?.55:NFT(a));const vCrawl=base*pulse,vCil=0,vFlag=0;
   a.vf=(a.vf||0)+(vFlag*slow*pk-(a.vf||0))*2*dt; // мягкий разгон и торможение
   a.vc=(a.vc||0)+((vCrawl+vCil)*slow*pk*step-(a.vc||0))*(2)*dt;
   const fl=1,vx=fl*Math.cos(a.a)*a.vf+Math.cos(a.cd)*a.vc,vy=fl*Math.sin(a.a)*a.vf+Math.sin(a.cd)*a.vc;
@@ -495,7 +495,7 @@ function upDish(d,di,dt){if(d.nests&&d.nests.length)d.nests.length=0;if(d.myc&&d
   // еда: обволакивает всем телом
   for(let i=foods.length-1;i>=0;i--){const f=foods[i],dd=Math.hypot(f.x-a.x,f.y-a.y);
    if(!edible(f))continue;
-   if(dd<r+(4)){foods.splice(i,1);vfx(di,'crumb',f.x,f.y,{c:isCell(f)?'#4f9a3a':FOODC[f.k]});a.chomp=.22;a.ate=1;rmFood(d,f);if(a.rare==='alch'&&Math.random()<.25){S.feed++;txt(di,a.x,a.y-rad(a)-10,'+ 1 корм','#8a6a00')}a.e+=fval(f)*(fang?(a.G.bent?(a.g<.97?1:.5):.2):1)*(1); /* хищник с путём: детёныш всеяден, взрослый берёт с корма половину — иначе он умирает раньше, чем научится охотиться */if(audible(di))snd.eat();}}
+   if(dd<r+(4)){foods.splice(i,1);vfx(di,'crumb',f.x,f.y,{c:isCell(f)?'#4f9a3a':FOODC[f.k]});a.chomp=.22;a.ate=1;rmFood(d,f);if(a.rare==='alch'&&Math.random()<.25){S.feed++;txt(di,a.x,a.y-rad(a)-10,'+ 1 корм','#8a6a00')}a.e+=fval(f)*(fang?(a.G.bent?(a.g<.97?1:.5):.2):1); /* хищник с путём: детёныш всеяден, взрослый берёт с корма половину — иначе он умирает раньше, чем научится охотиться */if(audible(di))snd.eat();}}
   
   
   
@@ -587,7 +587,7 @@ function growFood(d,di,dt){if(d.bloom>0)d.bloom-=dt;if(d.dryT>0)return;const K=(
   for(let i=0;i<4;i++)addFood(d);ev(di,'в пустую чашу занесло спору: жизнь начинается заново')}}else d.spT=undefined}
 // летопись: событие в чашке. Пока идёт прокрутка — без всплывашек
 function ev(di,s){const L=S.log=S.log||[],T=S.time||0,o=L.slice(-8).find(e=>e.di===di&&e.s===s&&T-e.t<120);if(o){o.n=(o.n||1)+1;o.t=T}else L.push({t:T,di,s});if(L.length>80)L.splice(0,L.length-80);if(!FF)toast(dname(di)+': '+s)}
-const dname=di=>S.dishes[di].farm?'Ферма':'Чаша '+(di+1);
+const dname=di=>S.dishes[di].farm?'Ферма':'Чаша '+dnum(di);
 // имя рода для летописи: цвет и чем он особенный
 const HUEW=[[15,'красных'],[40,'оранжевых'],[65,'жёлтых'],[95,'салатовых'],[150,'зелёных'],[185,'бирюзовых'],[215,'голубых'],[255,'синих'],[290,'фиолетовых'],[335,'розовых'],[361,'красных']];
 const hueW=h=>HUEW.find(x=>((h%360)+360)%360<x[0])[1];
@@ -1229,9 +1229,9 @@ const SPW=280,SPH=210,SPX=140,SPY=125,SBOX=new WeakMap(); // холст спра
 function kitSpr(a,t,r,gw,gl,gb){if(!isFinite(r)||r<=0)r=14;const sc=r/34,G=a.G;
  if(a._f===undefined)a._f=1;const cx=Math.cos(a.a);if(cx>.3)a._f=1;else if(cx<-.3)a._f=-1;
  const still=false,tt=still?0:t,spc=still?'stone':null,Tm=g.getTransform(),ps=Math.hypot(Tm.a,Tm.b)*sc,psq=isFinite(ps)?cl(Math.round(ps*8)/8,.3,4):1; // размер холста всегда конечный
- G.kid=a.g<.97?1:0;const key=(G.kid?'k':'')+('')+('')+('')+('')+(a.nap>0?'N':'')+(G.bent==='tick'?Math.round(cl(a.e/thr(a),0,1.2)*8):'')+(G.ver||0)+'|'+Math.round(a.hue)+'|'+a._f+'|'+spc+'|'+psq+'|'+(gw?'w':'')+(gl?1:0)+(gb?'b':'')+'|'+(nfKey(a)||'');
+ G.kid=a.g<.97?1:0;const key=(G.kid?'k':'')+(a.nap>0?'N':'')+(G.bent==='tick'?Math.round(cl(a.e/thr(a),0,1.2)*8):'')+(G.ver||0)+'|'+Math.round(a.hue)+'|'+a._f+'|'+spc+'|'+psq+'|'+(gw?'w':'')+(gl?1:0)+(gb?'b':'')+'|'+(nfKey(a)||'');
  let SP=SPR.get(a);if(!SP){SP={cv:document.createElement('canvas'),key:'',t:tt-.1};SPR.set(a,SP)}
- {const now=performance.now()/1000,dr=cl(now-(SP.rt||now),0,.1)*Math.max(SPD,.001);if(now!==SP.rt){SP.rt=now;if(a.bite>0&&!(SP.pb>0))SP.ch=.8;SP.pb=a.bite;if(a.chomp>0||a.e>(SP.pe??a.e)+.04)SP.ch=Math.max(SP.ch||0,.55);SP.pe=a.e;if(SP.ch>0)SP.ch-=dr;if((0)>(SP.ps||0)+1)SP.spit=.4;SP.ps=0;if(SP.spit>0)SP.spit-=dr;if(a.butt>0)a.butt-=dr;if(a.fmA>0)a.fmA-=dr}}
+ {const now=performance.now()/1000,dr=cl(now-(SP.rt||now),0,.1)*Math.max(SPD,.001);if(now!==SP.rt){SP.rt=now;if(a.bite>0&&!(SP.pb>0))SP.ch=.8;SP.pb=a.bite;if(a.chomp>0||a.e>(SP.pe??a.e)+.04)SP.ch=Math.max(SP.ch||0,.55);SP.pe=a.e;if(SP.ch>0)SP.ch-=dr;SP.ps=0;if(SP.spit>0)SP.spit-=dr;if(a.butt>0)a.butt-=dr;if(a.fmA>0)a.fmA-=dr}}
  G.reach=0;G.reachN=0;
  if(SP.ch>0||G.reach>0||a.bite>0||a.fmA>0||SP.spit>0||SP.key!==key||tt-SP.t>KRT*(.85+.3*((a.id*.618)%1))||tt<SP.t){const c=SP.cv,w=Math.ceil(SPW*psq),hh=Math.ceil(SPH*psq);if(c.width!==w||c.height!==hh){c.width=w;c.height=hh}const x2=c.getContext('2d');x2.setTransform(1,0,0,1,0,0);x2.clearRect(0,0,w,hh);
   G.hue=a.hue;
@@ -1302,7 +1302,7 @@ function drawAm(a,t,fr,lw,ox,oy){
   const shk=sp>0&&(null)?Math.min(1,sp/.9):0; // сложное существо перед делением трясётся, будто вот-вот лопнет
   const bo=a.bo>0?bounce(1-a.bo/.5):1;if(a.bo>0)a.bo-=cl(t-(A.lt0||t),0,.1)*SPD;A.lt0=t;
   let spx=0,spy=0;if(a.sepT>0){const u=1-a.sepT/.45,o=(1-u)*(1-u)*Math.cos(u*11);spx=(a.sepX||0)*o;spy=(a.sepY||0)*o;a.sepT-=cl(t-(A.lt1||t),0,.1)*SPD}A.lt1=t;
-  let sx=(1+.42*jab+.12*ch-.03*hop+.05*beat)*(1),sy=(1-.2*jab-.12*ch+.05*hop+.05*beat)*(1),dx=f*jab*22*sc+(a.fr>.2?Math.sin(t*55)*1.6*sc*a.fr:0),dy=-hop*4*sc,rot=a.stun>0?Math.sin(t*9)*.2:0;if(SP.nf){sx=1;sy=1;dx=0;dy=0}rot=0;
+  let sx=(1+.42*jab+.12*ch-.03*hop+.05*beat),sy=(1-.2*jab-.12*ch+.05*hop+.05*beat),dx=f*jab*22*sc+(a.fr>.2?Math.sin(t*55)*1.6*sc*a.fr:0),dy=-hop*4*sc,rot=a.stun>0?Math.sin(t*9)*.2:0;if(SP.nf){sx=1;sy=1;dx=0;dy=0}rot=0;
   /* качание: спрайт целиком не шатается и не ездит вбок — так у стоящих на плоскости рушится опора. У ногастых качается только тело выше ног, ноги стоят; у безногих вместо качания — короткий присед */
   let sway=0;{const q=Math.floor(t*10)%2?1:-1;if(a.stun>0){if(leg)sway=q*.12;else sy*=1+.03*q}else if(a.fr>.2){if(leg)sway=q*.05*a.fr;else sy*=1+.025*q*a.fr}}
    if(SP.spit>0){const e=Math.sin((1-SP.spit/.4)*Math.PI);dx-=f*e*12*sc;sx*=1+.22*e;sy*=1-.12*e} // плевок: отдача назад
