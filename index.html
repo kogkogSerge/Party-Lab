@@ -70,10 +70,10 @@ button{border-radius:22px!important;font-weight:600}.bar button{height:42px}#car
 <h2>Party Lab</h2>
 <p>В чашках живут существа трёх родов. Они едят, растут, делятся и воюют. Корм в чашке плодится сам, а ещё его можешь кинуть ты.</p>
 <p><b>Три рода.</b> <b>Губка</b> (синяя) производит и строит: кормит чашу, первой не нападает, отвечает ударом. <b>Пасть</b> (оранжевая) поглощает: охотится на губку и грибницу, а ослабленную жертву вплотную глотает целиком. <b>Грибница</b> (розовая шляпка) живёт на трупах и в чужих телах: заражает, первой не нападает.</p>
-<p><b>Шесть ступеней.</b> Род начинается каплей. Через несколько поколений он выбирает путь, потом подрастает, проходит развилку и доходит до вершины. На каждой ступени у существа новая форма со своим ударом, защитой и особенностью. Всего форм 189.</p>
+<p><b>Шесть ступеней.</b> Род начинается каплей своего вида и потомков даёт только своего рода. Через несколько поколений капля созревает, потом подрастает, проходит развилку и доходит до вершины. На каждой ступени у существа новая форма со своим ударом, защитой и особенностью. Всего форм 189.</p>
 <p><b>Рост.</b> Чем выше ступень, тем существо крупнее: каплю и вершину видно сразу.</p>
 <p><b>Редкие мутации</b> (жёлтая звезда над существом) изредка выпадают при рождении у любого рода и переходят к потомкам: вампир, телепорт, алхимик, магнит, молния, феникс, геода, пузырь, порыв. Тело они не меняют.</p>
-<p><b>Равновесие.</b> Род, которого осталось двое, не трогают. Пасть берёт ту жертву, которой больше, и не плодится сверх того, что прокормят жертвы. Если один род вымер, он появится снова.</p>
+<p><b>Равновесие.</b> Род, которого осталось двое, не трогают. Пасть берёт ту жертву, которой больше, и не плодится сверх того, что прокормят жертвы. Если какого-то рода в чаше нет, его спору занесёт извне.</p>
 <p><b>Тап по чашке</b> — приблизить. В приближенной чашке тап по пустому месту кидает корм (−1 корм).</p>
 <p><b>Тап по существу</b> — карточка: его форма, удар, защита, особенность и весь путь по ступеням. Оттуда же можно сдать его в компост (даёт корм).</p>
 <p><b>Тащи существо пальцем</b> в другую чашку, чтобы рассадить их.</p>
@@ -99,11 +99,9 @@ const BENT={
  hunter:{n:'пасть',habit:'поглощает: охотится на губку и грибницу и кормится ударом'},
  fungus:{n:'грибница',habit:'живёт на трупах и в чужих телах: заражает, первой не нападает'}};
 function fresh(){return{hue:300,nf:pick(KINDS),seed:Math.random()*99,step:0,ver:0,bent:null}}
-// поколение созревает: на четвёртом шаге род выбирает путь. Тянет к своей склонности, но переполненную нишу обходит
-function mutate(G,taken){G.step=(G.step||0)+1;G.ver=(G.ver||0)+1;if(G.bent||G.step<4)return null;
- let best=G.pre;if(!best){const T=taken||{},w=KINDS.map(k=>(k===G.nf?3:1)*Math.max(.1,1-(T[k]||0)));let r=Math.random()*(w[0]+w[1]+w[2]),i=0;while(i<2&&r>w[i])r-=w[i++];best=KINDS[i]}
- G.bent=G.nf=best;return'Род выбрал путь: <b>'+BENT[best].n+'</b>'}
-function copy(G){const o={hue:G.hue,nf:G.nf,seed:G.seed,step:G.step||0,ver:G.ver||0,bent:G.bent||null};if(G.br){o.br=G.br;o.bl=G.bl}if(!o.bent&&Math.random()<.5)o.nf=pick(KINDS);return o}
+// поколение созревает: на четвёртом шаге капля становится взрослой формой своего рода
+function mutate(G){G.step=(G.step||0)+1;G.ver=(G.ver||0)+1;if(G.bent||G.step<4)return null;G.bent=G.nf=G.pre||G.nf||pick(KINDS);return'Род выбрал путь: <b>'+BENT[G.bent].n+'</b>'}
+function copy(G){const o={hue:G.hue,nf:G.nf,seed:G.seed,step:G.step||0,ver:G.ver||0,bent:G.bent||null};if(G.br){o.br=G.br;o.bl=G.bl}return o} // род задан с рождения и передаётся потомкам без изменений
 function dist(A,B){return(A.bent||A.nf)===(B.bent||B.nf)?0:2}
 function evo(G){return!G.bent?2:!G.br?5:5+Math.min(3,G.bl||1)}
 function nameOf(G){const M=NFM[nfKey({G,g:1})];return M?M[0]:'капля'}
@@ -171,7 +169,7 @@ function mpos(a,m){a.mpos=a.mpos||{};if(a.mpos[m]===undefined)a.mpos[m]=R(0,TAU)
  и семья редкой мутации. Мелкие отличия (лишний орган второго поколения, сдвиг характера) вида не меняют.
  Новый род появляется, только если потомок стал другим видом. Два рода одного вида в чашке, которые считают друг друга
  своими, сливаются в один (меньший перекрашивается в цвет большего). Всего возможных видов около тысячи */
-function spKey(a){return a.G.bent||'капля'}
+function spKey(a){return a.G.bent||a.G.nf||'капля'}
 function mergeLins(d){const rep={},cnt={};for(const a of d.ams){cnt[a.lin]=(cnt[a.lin]||0)+1;rep[a.lin]=rep[a.lin]||a}
  const L2=Object.keys(rep);for(let i=0;i<L2.length;i++)for(let j=i+1;j<L2.length;j++){const p=rep[L2[i]],q=rep[L2[j]];if(!p||!q||spKey(p)!==spKey(q)||!kin(p,q))continue;
   const [big,sm]=cnt[L2[i]]>=cnt[L2[j]]?[p,q]:[q,p],from=sm.lin;for(const a of d.ams)if(a.lin===from){a.lin=big.lin;a.hue=(big.hue+R(-3,3)+360)%360}
@@ -221,12 +219,11 @@ const KUP={sponge:[.15,.992],hunter:[.14,.992],fungus:[0,.988]}; // содерж
 // фаг — вирус бактерий: заражает спирилл, простые капли и старые ветви, а клетки с ядром ему не по зубам
 // ветви развития: выбор ветви на развилке, рост по ступеням и механики ветвей (кроме тех, что встроены в охоту)
 // потолок ниши: один вид не занимает всю чашу. Сидячих одного вида — не больше шести, подвижных — восьми; дальше род не делится
-function nicheFull(a,ams){const b=a.G.bent;if(!b)return false;let n=0;for(const v of ams)if(v.G.bent===b)n++;return n>=(b==='hunter'?8:6)}
+function nicheFull(a,ams){const b=a.G.bent||a.G.nf;let n=0;for(const v of ams)if((v.G.bent||v.G.nf)===b)n++;return n>=(b==='hunter'?8:6)} // потолок на род, капли считаются вместе со взрослыми
 // если один из трёх родов в чашке вымер, самый молодой детёныш самого многочисленного рода рождается заново корнем пропавшего
 function nfSeed(d,di,dt){if(d.farm)return;const cnt={g:0,p:0,f:0};for(const v of d.ams)if(v.G)cnt[nfSp(v)]++;d.rareSp={g:cnt.g<=2||cnt.g<cnt.f*.7,p:cnt.p<=2,f:cnt.f<=2||cnt.f<cnt.g*.7}; /* редкий род не трогают; из двух жертв пасть берёт ту, которой больше */if(d.ams.length<3)return;d.sdT=(d.sdT??20)-dt;if(d.sdT>0)return;d.sdT=25;
- const miss=['g','p','f'].find(k=>!cnt[k]);if(!miss)return;const top=['g','p','f'].sort((x,y)=>cnt[y]-cnt[x])[0];if(cnt[top]<2)return;
- let k=null;for(const v of d.ams)if(v.G&&!v.held&&nfSp(v)===top&&(!k||v.age<k.age))k=v;if(!k)return;
- const G=GEN.fresh();G.nf={g:'sponge',p:'hunter',f:'fungus'}[miss];k.G=G;k.g=Math.min(k.g,.5);k.e=Math.max(k.e,.8);k.pop=1.4;{const L=newLin();k.lin=L.lin;k.hue=L.hue}vfx(di,'ring',k.x,k.y,{r:rad(k)*1.6,h:k.hue});ev(di,'в чашке снова появилась '+({g:'губка',p:'пасть',f:'грибница'})[miss]+': детёныш родился другим родом')}
+ const miss=['g','p','f'].find(k=>!cnt[k]);if(!miss||d.ams.length>=MAXA)return;
+ const G=GEN.fresh();G.nf={g:'sponge',p:'hunter',f:'fungus'}[miss];const L=newLin(),[x,y]=rndIn(.8),k=newAm({x,y,e:.9,G,hue:L.hue,lin:L.lin,gn:{fear:R(.3,.7),soc:R(.3,.7),rep:R(.3,.7)},pop:1.6});d.ams.push(k);vfx(di,'ring',x,y,{r:rad(k)*1.8,h:L.hue});ev(di,'в чашку занесло спору: появилась '+({g:'губка',p:'пасть',f:'грибница'})[miss])}
 function brTick(a,d,di,b,ra,near){nfTick(a,d,di);rareTick(a,d,di);
  // излишек: вид упёрся в потолок ниши и не делится — сытость не копит, а сбрасывает лишнее кормом в чашу. Так сытые сидячие кормят остальных
  if(a.e>thr(a)*1.1&&nicheFull(a,d.ams)){a.e-=.3;if(d.food.length<16&&!d.farm){const an=R(0,TAU),p=clampXY(a.x+Math.cos(an)*(ra+18),a.y+Math.sin(an)*(ra+18),8);addFood(d,p[0],p[1]);vfx(di,'crumb',p[0],p[1],{h:a.hue})}}
@@ -521,11 +518,11 @@ function divide(d,di,a){
  for(const k of kids){if(a.rare){if(Math.random()<RARE_KEEP){k.rare=a.rare;if(a.phx)k.phx=0}}else if(k.G.bent&&Math.random()<RARE_CHANCE)rareGive(k,di)}
   // глист переходит к потомкам
  for(const k of kids.slice(0,n))if(Math.random()<(k.sac?.95:irr?.8:k.G.step<4?1:MUT_CHANCE)){
-  let rad0=null;if(k.G.bent&&((a.cw||1)>1.25||d.ams.every(q=>q.G.bent===k.G.bent))&&Math.random()<.1){rad0=k.G.bent;k.G.bent=null} // своим стало тесно: потомок бросает путь рода и ищет свободную нишу
-  const b0=k.G.bent,tk={};if(!b0)for(const q of d.ams)if(q.G&&q.G.bent&&(rad0||q.lin!==a.lin))tk[q.G.bent]=(tk[q.G.bent]||0)+1/d.ams.length;if(rad0)tk[rad0]=(tk[rad0]||0)+1;
-  const msg=GEN.mutate(k.G,tk);
-  if(!msg)continue;k.gm=1;k.pop=1.6;news.push('родился новый род: '+msg.replace(/<[^>]+>/g,'').split('Род выбрал путь: ')[1]);
-  if(spKey(k)!==spKey(a))Object.assign(k,newLin());if(k.G.bent&&!b0)k.newBent=1;if(rad0&&k.G.bent&&k.G.bent!==rad0)ev(di,'у '+linDesc(a)+' стало тесно: потомок ушёл в свободную нишу и становится '+GEN.BENT[k.G.bent].n)}
+
+  const b0=k.G.bent;
+  const msg=GEN.mutate(k.G);
+  if(!msg)continue;k.gm=1;k.pop=1.6;news.push('род созрел: '+msg.replace(/<[^>]+>/g,'').split('Род выбрал путь: ')[1]);
+  if(k.G.bent&&!b0)k.newBent=1}
  // близнец отваливается отдельной амёбой; созревшая опухоль — третий потомок с новой мутацией
  const extra=[];
  let twoH=null;
@@ -1272,7 +1269,7 @@ bar.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return
  if(b.id==='bBack'){S.focus=-1;closeCard()}
  else if(b.id==='bNew'){confirmNew();setTimeout(ui,3100)}
  else if(b.id==='bHelp')help.hidden=false;
- else if(b.id==='bAdd'){const di=S.focus,d=S.dishes[di];if(d.ams.length>=MAXA)toast('Чашка переполнена');else if(S.feed<3)toast('Нужно 3 корма. Сдай кого-нибудь в утиль или собери ферму.');else{S.feed-=3;const L2=newLin(),[x,y]=rndIn(.5);d.ams.push(newAm({x,y,e:.8,hue:L2.hue,lin:L2.lin,gn:{fear:R(.3,.7),soc:R(.3,.7),rep:R(.3,.7)},pop:1}));vfx(di,'ring',x,y,{r:22,h:L2.hue});snd.plop();toast('Новая капля: начнёт свой род')}}
+ else if(b.id==='bAdd'){const di=S.focus,d=S.dishes[di];if(d.ams.length>=MAXA)toast('Чашка переполнена');else if(S.feed<3)toast('Нужно 3 корма. Сдай кого-нибудь в утиль или собери ферму.');else{S.feed-=3;const L2=newLin(),[x,y]=rndIn(.5);{const c={sponge:0,hunter:0,fungus:0};for(const v of d.ams)c[v.G.bent||v.G.nf]++;const G=GEN.fresh();G.nf=Object.keys(c).sort((p,q)=>c[p]-c[q]||Math.random()-.5)[0];d.ams.push(newAm({x,y,e:.8,G,hue:L2.hue,lin:L2.lin,gn:{fear:R(.3,.7),soc:R(.3,.7),rep:R(.3,.7)},pop:1}));toast('Новая капля: '+GEN.BENT[G.nf].n)}vfx(di,'ring',x,y,{r:22,h:L2.hue});snd.plop()}}
  else if(b.id==='bDel'){const i=S.focus,d=S.dishes[i];if(i<4)return;if(delArm!==i){delArm=i;toast(d.ams.length?'В чаше '+d.ams.length+' существ. Нажми 🗑 ещё раз, чтобы убрать её вместе с ними':'Нажми 🗑 ещё раз, чтобы убрать чашу');setTimeout(()=>{if(delArm===i){delArm=-1;ui()}},4000)}else{delArm=-1;closeCard();S.dishes.splice(i,1);L.splice(i,1);S.ord=(S.ord||[]).filter(q=>q!==i).map(q=>q>i?q-1:q);S.portals=[];S.focus=-1;snd.trash();toast('Чаша убрана');save()}}
  else if(b.id==='bSpd'){SPD=SPD>=3||SPD<1?1:SPD+1;ui()} // ускорение времени ×1 → ×2 → ×3, чтобы быстрее смотреть эволюцию
  else if(b.id==='bLog')showLog();
