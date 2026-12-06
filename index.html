@@ -713,7 +713,7 @@ function AMOEBA({G,t,st,P,S,E}){const R=R0*.62,lobes=[],n=6;for(let i=0;i<n;i++)
   if(hasS){const ps=[];for(const k of[-1,0,1]){const x=k*R*.55,y=-R*(.7-.12*Math.abs(k)),p=new Path2D();p.moveTo(x-R*.16,y);p.lineTo(x,y-R*.6);p.lineTo(x+R*.16,y);p.closePath();ps.push(p)}piece(c,ps,BONE)}
   const paths=lobes.map(q=>circ(q[0],q[1],q[2]));piece(c,paths,P.b);
   c.save();const U=new Path2D();for(const p of paths)U.addPath(p);c.clip(U);c.fillStyle=P.d;c.beginPath();c.ellipse(R*.2,R*.95,R*1.7,R*.5,0,0,TAU);c.fill();
-  c.fillStyle=INK;for(const[x,y]of[[-.95,.3],[-.62,.02],[1.05,-.12]]){c.beginPath();c.arc(x*R,y*R,R*.09,0,TAU);c.fill()}c.restore();
+  c.fillStyle=INK;for(const[x,y]of[[-1.02,.32],[-.7,.62],[1.05,-.12]]){c.beginPath();c.arc(x*R,y*R,R*.09,0,TAU);c.fill()}c.restore();
   piece(c,[circ(R*.42,R*.34,R*.25)],P.acc);
   c.strokeStyle='#fff';c.lineWidth=2.4;c.beginPath();c.arc(-R*.5,-R*.3,R*.55,PI*1.12,PI*1.4);c.stroke();c.beginPath();c.arc(R*.42,R*.34,R*.16,PI*1.1,PI*1.45);c.stroke();
   kface(c,G,t,P,-R*.12,-R*.14,R*.36,R0*.095)}}
