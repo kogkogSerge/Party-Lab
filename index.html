@@ -101,7 +101,13 @@ const BRANCH={
   organs:{n:'фабрика органов',w:1,lv:['в трубках проросли чужие глаза и рты','выплёвывает готовые органы соседям','органы зреют гроздьями и вылетают чаще']}},
  stentor:{
   pump:{n:'трубач-насос',w:1,lv:['раструб раздался, тянет корм издалека','затягивает и тех, кто уже выбрал путь','тянет с полчаши']},
-  portal:{n:'трубач-портал',w:1,lv:['в раструбе открылась дыра в другую чашу','ворует корм из соседней чаши','дыра раскрылась шире']}}};
+  portal:{n:'трубач-портал',w:1,lv:['в раструбе открылась дыра в другую чашу','ворует корм из соседней чаши','дыра раскрылась шире']}},
+ volvox:{
+  queen:{n:'вольвокс-матка',w:1,adv:1,lv:['внутри зреют дочерние шары','выводок больше','зреет полный выводок, скоро лопнет']},
+  planet:{n:'вольвокс-планета',w:1,lv:['обзавёлся кольцом и тянет мелочь на орбиту','появилась луна, орбита шире','две луны, спутников больше, все платят дань']}},
+ spiral:{
+  drill:{n:'спирилла-бур',w:1,adv:1,lv:['отрастила бур и сверлит всё сидячее','бур окреп','бур закалён']},
+  rewind:{n:'штопор времени',w:1,lv:['прошивает соседа и откатывает его на ступень назад','из откатанного сыплется корм','заводится вдвое быстрее']}}};
 const GEN=(function(){let LW=1.55; /* толщина контура: всегда 1 экранный пиксель, пересчитывается под масштаб холста */
 const TAU=Math.PI*2,PI=Math.PI,R0=40,INK='#14112B',BONE='#efe2cc',BONED='#bfa98c';
 const hs=(a,b=0)=>{const x=Math.sin(a*127.1+b*311.7)*43758.5453;return x-Math.floor(x)};
@@ -269,9 +275,13 @@ const PLAN={
     flatBall(c,ax,ty,br,'#FFD92E','#E0B81A',{glint:false});c.strokeStyle=INK;c.lineWidth=LW;const ph=st?0:(tt*1.6)%1;for(let k=0;k<3;k++){const r=br*(1.7+k*.9+ph*.9);c.globalAlpha=k===2?1-ph:1;for(const s2 of[-1,1]){c.beginPath();c.arc(ax,ty,r,s2>0?-.6:PI-.6,s2>0?.6:PI+.6);c.stroke()}}c.globalAlpha=1}
    // глаза: чёрные круги с бликом, широко расставлены
    const ne=S.eye?Math.min(S.eye.n,2):0,half=W*.5,er=Math.min(R0*(.06+.035*Le),ne>1?half/(ne-1)/1.6:99);for(let i=0;i<ne;i++){const k=ne>1?i/(ne-1)*2-1:0;drawEye(c,mx-(mx-0)*.25+k*half,my+ry+R0*(.24+.05*Le)-Math.abs(k)*R0*.04,er,{bead:true,ph:G.seed},t,'rgba(0,0,0,0)',P.d)}}},
- volvox({G,t,st,P,S,L,E,mv}){const Ls=L('stalk'),Le=L('eye'),tt=st?0:t,Rv=R0*(1.12+.05*Le)*(G.adv?1.22:1),fl=R0*(.12+.09*Ls),roll=st?0:(G.wp||0)*.22+tt*.22,nd=G.adv?6:S.eye?Math.min(4,S.eye.n+Math.round(Le/2)):0,ne=S.eye?S.eye.n*2+Math.round(Le):0;
-  E(0,0,Rv+fl+LW);
+ volvox({G,t,st,P,S,L,E,mv}){const Ls=L('stalk'),Le=L('eye'),tt=st?0:t,Rv=R0*(1.12+.05*Le)*(G.adv?1.22:1),fl=R0*(.12+.09*Ls),roll=st?0:(G.wp||0)*.22+tt*.22,pl=G.br==='planet'?(G.bl||1):0,nd=G.adv?(G.br==='queen'?3+(G.bl||3):6):S.eye?Math.min(4,S.eye.n+Math.round(Le/2)):0,ne=S.eye?S.eye.n*2+Math.round(Le):0;
+  E(0,0,Rv+fl+LW);if(pl)E(0,0,Rv*1.75);
   return c=>{c.lineCap=c.lineJoin='round';const nf=Math.round(14+4*Ls+(S.stalk?S.stalk.n*2:0));
+   // планета: кольцо под наклоном и луны на нём; дальняя половина рисуется до шара, ближняя — после
+   const ring=(a0,a1)=>{c.save();c.rotate(-.32);for(const[col,wd]of[[INK,Rv*.13+LW*2],[P.acc,Rv*.13]]){c.strokeStyle=col;c.lineWidth=wd;c.lineCap='butt';c.beginPath();c.ellipse(0,0,Rv*1.55,Rv*.4,0,a0,a1);c.stroke()}c.restore();c.lineCap='round'},
+    moons=front=>{for(let k=0;k<pl-1;k++){const a=(st?.9:tt*.5)+k*PI,sn=Math.sin(a);if((sn>0)!==front)continue;const x=Math.cos(a)*Rv*1.55,y=sn*Rv*.4,cs=Math.cos(-.32),ss=Math.sin(-.32);flatBall(c,x*cs-y*ss,x*ss+y*cs,Rv*.17,P.l,P.d,{glint:false})}};
+   if(pl){ring(PI,TAU);moons(false)}
    if(Ls>.04){const hair=()=>{c.beginPath();for(let i=0;i<nf;i++){const a=i/nf*TAU+G.seed,wv=st?0:Math.sin(tt*7+i*1.3)*.5;c.moveTo(Math.cos(a)*Rv,Math.sin(a)*Rv);c.quadraticCurveTo(Math.cos(a+wv*.5)*(Rv+fl*.6),Math.sin(a+wv*.5)*(Rv+fl*.6),Math.cos(a+wv)*(Rv+fl),Math.sin(a+wv)*(Rv+fl))}c.stroke()};c.strokeStyle=INK;c.lineWidth=LW;hair()}
    flatBall(c,0,0,Rv,P.b,P.d,{glint:false});
    c.save();c.beginPath();c.arc(0,0,Rv,0,TAU);c.clip();const NP=54,cells=[];for(let i=0;i<NP;i++){const y=1-2*(i+.5)/NP,rr=Math.sqrt(1-y*y),th=i*2.39996+roll;cells.push([Math.cos(th)*rr,y,Math.sin(th)*rr,i])}
@@ -281,17 +291,20 @@ const PLAN={
    // дочерние колонии внутри: плоские шарики с контуром
    for(let k=0;k<nd;k++){const a=PI*(.15+.7*(nd>1?k/(nd-1):.5))+(st?0:Math.sin(tt*.4+k)*.12),d=Rv*(G.adv?.62:.42+.08*hs(k,G.seed+11)),x=Math.cos(a)*d,y=Math.sin(a)*d*.85+Rv*(G.adv?-.02:.05),q=G.adv?Rv*.13:Rv*(.13+.02*Le);flatBall(c,x,y,q,P.acc,P.dd,{glint:false});c.fillStyle='rgba(255,255,255,.85)';c.beginPath();c.arc(x-q*.35,y-q*.35,q*.18,0,TAU);c.fill()}
    c.restore();c.strokeStyle='#fff';c.lineWidth=Rv*.06;c.lineCap='round';c.beginPath();c.arc(0,0,Rv*.8,PI*1.12,PI*1.36);c.stroke();
+   if(pl){ring(0,PI);moons(true)}
    // глаза: два чёрных круга с бликом, широко
    if(S.eye){const er=R0*(.075+.025*Le);for(const sx of[-1,1])drawEye(c,sx*Rv*.36,-Rv*.3,er,{bead:true,ph:G.seed},t,'rgba(0,0,0,0)',P.d);c.strokeStyle=INK;c.lineWidth=LW;c.beginPath();c.moveTo(-Rv*.07,-Rv*.22);c.lineTo(Rv*.07,-Rv*.22);c.stroke()}}},
  spiral({G,t,st,P,S,L,E,mv}){const Lt=L('tail'),Lm=L('mouth'),Le=L('eye'),Ls=L('spike'),tt=st?0:t,len=R0*(2.7+.32*Lt),amp=R0*.4,w=R0*(.5+.03*Lt),turns=2.2+.25*Lt,ph=st?0:(G.wp||0)*.5+tt*(1.4+3*mv),Q=[],M=44;
   for(let i=0;i<=M;i++){const u=i/M;Q.push([-len/2+u*len,Math.sin(u*turns*TAU-ph)*amp*(.3+.7*Math.min(1,u*2.5)),Math.cos(u*turns*TAU-ph)])}
-  for(const q of Q)E(q[0],q[1],w/2+LW);const hd=Q[0],tl=Q[M],dr=G.adv?R0*1.05:Lm>.04?R0*(.25+.15*Lm):0,flL=R0*(.6+.22*Lt),sz=R0*(.14+.06*Ls);E(hd[0]-dr-w*.4,hd[1],w*.3);E(tl[0]+flL,tl[1],amp);if(Ls>.04){E(0,-amp-w/2-sz*1.6,0);E(0,amp+w/2+sz*1.6,0)}
+  for(const q of Q)E(q[0],q[1],w/2+LW);const hd=Q[0],tl=Q[M],dr=G.adv?R0*(1.05+.4*((G.bl||1)-1)):Lm>.04?R0*(.25+.15*Lm):0,flL=R0*(.6+.22*Lt),sz=R0*(.14+.06*Ls);E(hd[0]-dr-w*.4,hd[1],w*.3);E(tl[0]+flL,tl[1],amp);if(G.br==='rewind')E(tl[0]+w*1.7*(G.bl||1),0,amp+w);if(Ls>.04){E(0,-amp-w/2-sz*1.6,0);E(0,amp+w/2+sz*1.6,0)}
   return c=>{c.lineCap=c.lineJoin='round';const path=(dy=0,a=0,b=M)=>{c.beginPath();for(let i=a;i<=b;i++)i>a?c.lineTo(Q[i][0],Q[i][1]+dy):c.moveTo(Q[i][0],Q[i][1]+dy);c.stroke()};
    const nfl=Math.round(1+Lt),fl=()=>{c.beginPath();for(let k=0;k<nfl;k++){const o=(k-(nfl-1)/2)*.5;c.moveTo(tl[0],tl[1]);for(let j=1;j<=8;j++){const u=j/8;c.lineTo(tl[0]+u*flL,tl[1]+o*u*R0*.5+Math.sin(u*7-ph*1.3+k)*R0*.12*u)}}c.stroke()};c.strokeStyle=INK;c.lineWidth=2.2+LW*2;fl();c.strokeStyle=P.l;c.lineWidth=2.2;fl();
    if(Ls>.04){const ps=[];for(let i=4;i<M-2;i++){const a=Q[i-1][1],b=Q[i][1],d=Q[i+1][1];if((b-a)*(d-b)<0&&Math.abs(b)>amp*.5){const s=Math.sign(b),p=new Path2D();p.moveTo(Q[i][0]-sz*.6,b+s*w*.3);p.lineTo(Q[i][0],b+s*(w*.5+sz*1.5));p.lineTo(Q[i][0]+sz*.6,b+s*w*.3);p.closePath();ps.push(p)}}piece(c,ps,BONE,LW)}
    if(dr){const p=new Path2D();p.moveTo(hd[0]-w*.1,hd[1]-w*.34);p.lineTo(hd[0]-w*.35-dr,hd[1]);p.lineTo(hd[0]-w*.1,hd[1]+w*.34);p.closePath();piece(c,[p],BONE,LW);c.strokeStyle=BONED;c.lineWidth=2;for(const k of[.35,.65]){c.beginPath();c.moveTo(hd[0]-w*.1-(w*.25+dr)*k,hd[1]-w*.34*(1-k));c.lineTo(hd[0]-w*.1-(w*.25+dr)*(k+.12),hd[1]+w*.34*(1-k-.12));c.stroke()}}
+   const rw=G.br==='rewind'?(G.bl||1):0; // штопор времени: за телом ровные отстающие копии
+   for(let k=rw;k>=1;k--){c.save();c.translate(w*1.7*k,0);c.globalAlpha=.5-.12*k;c.strokeStyle=P.b;c.lineWidth=w;path();c.restore()}
    c.strokeStyle=INK;c.lineWidth=w+LW*2;path();c.strokeStyle=P.b;c.lineWidth=w;path();c.strokeStyle=P.d;c.lineWidth=w*.34;path(w*.33);c.strokeStyle='#fff';c.lineWidth=Math.max(1.6,w*.1);path(-w*.26,4,Math.round(M*.4));
-   c.strokeStyle=P.dd;c.lineWidth=1.4;c.beginPath();for(let i=4;i<M;i+=4){const q=Q[i];c.moveTo(q[0]-w*.12,q[1]-w*.4);c.lineTo(q[0]+w*.12,q[1]+w*.4)}c.stroke();
+   c.strokeStyle=rw?'#FFD92E':P.dd;c.lineWidth=rw?3:1.4;c.beginPath();for(let i=4;i<M;i+=4){const q=Q[i];c.moveTo(q[0]-w*.12,q[1]-w*.4);c.lineTo(q[0]+w*.12,q[1]+w*.4)}c.stroke();
    const ne=S.eye?Math.min(S.eye.n,2):0;for(let i=0;i<ne;i++)drawEye(c,hd[0]-w*.12+i*w*1.05,hd[1]-w*.06,R0*(.045+.02*Le),{bead:true,ph:G.seed},t,'rgba(0,0,0,0)',P.d)}}};
 
 Object.assign(PLAN,{
@@ -1024,18 +1037,26 @@ const NOPHAGE={stentor:1,volvox:1,sponge:1,fungus:1,neuron:1,slime:1,biped:1};
 function brTick(a,d,di,b,ra,near){const T=BRANCH[b];if(!T)return;const G=a.G;
  if(!G.br||!T[G.br]){if(a.age>35&&a.e>.75&&Math.random()<.08&&GEN.evo(G,a.fin)>=5){const ids=Object.keys(T);let reef=0;near(90,v=>{if(REEF[v.G.bent])reef++});
    const w=ids.map(id=>T[id].w*(id==='reef'?1+reef:1));let r=Math.random()*w.reduce((x,y)=>x+y,0),k=0;while(k<ids.length-1&&r>w[k])r-=w[k++];
-   G.br=ids[k];G.bl=1;G.ver=(G.ver||0)+1;a.pop=1;a.brT=0;vfx(di,'ring',a.x,a.y,{r:ra*1.5,h:a.hue});ev(di,GEN.BENT[b].n+' пошёл по ветви «'+T[G.br].n+'»: '+T[G.br].lv[0])}return}
+   G.br=ids[k];G.bl=1;if(T[G.br].adv)G.adv=1;G.ver=(G.ver||0)+1;a.pop=1;a.brT=0;vfx(di,'ring',a.x,a.y,{r:ra*1.5,h:a.hue});ev(di,'развилка: '+GEN.BENT[b].n+' → «'+T[G.br].n+'»: '+T[G.br].lv[0])}return}
  const B=T[G.br];if(G.bl<B.lv.length&&a.e>.7){a.brT=(a.brT||0)+.5;if(a.brT>45){a.brT=0;G.bl++;G.ver=(G.ver||0)+1;a.pop=1;vfx(di,'ring',a.x,a.y,{r:ra*1.3,h:a.hue});ev(di,B.n+': '+B.lv[G.bl-1])}}
  const lv=G.bl;
  if(G.br==='reef'){if(lv>=2&&d.food.length<10&&Math.random()<.03*lv){const an=R(0,TAU),p=clampXY(a.x+Math.cos(an)*(ra+16),a.y-ra*.4+Math.sin(an)*16,8);addFood(d,p[0],p[1]);vfx(di,'crumb',p[0],p[1],{h:a.hue})}
   if(lv>=3)near(40,v=>{if(REEF[v.G.bent]&&v.e<1.2)v.e+=.02})}
+ // вольвокс-планета: мелочь и корм садятся на орбиту; спутники платят дань, корм по спирали падает на планету
+ else if(G.br==='planet'){let n=0;const cap=2+2*lv,Ro=ra+26;near(50+30*lv,(v,dd)=>{if(n>=cap||kin(a,v)||REEF[v.G.bent]||rad(v)>ra*.6)return;n++;const an=Math.atan2(v.y-a.y,v.x-a.x)+.3,p=clampXY(a.x+Math.cos(an)*Ro,a.y+Math.sin(an)*Ro,8);v.x+=(p[0]-v.x)*.5;v.y+=(p[1]-v.y)*.5;v.e-=.004*lv;a.e+=.004*lv});
+  for(let i=d.food.length-1;i>=0;i--){const f=d.food[i];if(f.held)continue;const dd=Math.hypot(f.x-a.x,f.y-a.y);if(dd>ra+45+25*lv)continue;if(dd<ra+8){a.e+=fval(f)*.5;d.food.splice(i,1);a.chomp=.3;continue}const an=Math.atan2(f.y-a.y,f.x-a.x)+.35,r2=dd-5;f.x=a.x+Math.cos(an)*r2;f.y=a.y+Math.sin(an)*r2}
+  if(n&&Math.random()<.02)ev(di,'вокруг вольвокса-планеты кружат спутники: '+n)}
+ // штопор времени: прошивает чужого и откатывает его на ступень назад — по ветви, а если ветви нет, по органу
+ else if(G.br==='rewind'){a.rwT=(a.rwT??4)-.5;if(a.rwT<=0)near(4,v=>{if(a.rwT>0||kin(a,v)||v.z||v.swal)return;const Sx=v.G.s,ks=Object.keys(Sx).filter(k=>Sx[k].lvl>1);
+   if(v.G.br&&v.G.bl>0){v.G.bl--;if(!v.G.bl){delete v.G.br;delete v.G.adv}}else if(ks.length){Sx[ks[Math.floor(Math.random()*ks.length)]].lvl--}else return;
+   v.G.ver=(v.G.ver||0)+1;syncM(v);v.age*=.5;v.stun=Math.max(v.stun||0,1);v.pop=1;a.rwT=lv>=3?6:12;a.e+=.12;a.chomp=.3;if(lv>=2){const p=clampXY(v.x+R(-12,12),v.y+R(-12,12),8);addFood(d,p[0],p[1])}
+   vfx(di,'ring',v.x,v.y,{r:rad(v)*1.5,h:50});ev(di,'штопор времени прошил соседа ('+GEN.nameOf(v.G)+'): тот откатился на ступень назад')})}
  else if(G.br==='organs'&&lv>=2){a.orT=(a.orT??8)-.5;if(a.orT<=0){a.orT=R(14,20)/(lv>=3?1.7:1);if(a.e>.5){let t=null,td=190;for(const v of d.ams){if(v===a||v.G.bent==='sponge'||v.held||v.z||v.swal)continue;const dd=Math.hypot(v.x-a.x,v.y-a.y);if(dd<td){td=dd;t=v}}
    if(t){const org=Math.random()<.5?'eye':'mouth',cur=t.G.s[org]?t.G.s[org].lvl:0;if(cur<4){GEN.addSys(t.G,org,cur+1);syncM(t);t.pop=1;a.e-=.15;a.pop=.6;vfx(di,'ring',a.x,a.y-ra*.6,{r:ra*.6,h:a.hue});vfx(di,'ring',t.x,t.y,{r:rad(t)*1.3,h:a.hue});ev(di,'фабрика органов выплюнула '+(org==='eye'?'глаз':'рот')+': его поймал '+GEN.nameOf(t.G))}}}}}}
 function webTick(a,d,di,dt){if(a.held||a.z||a.stoneT>0||a.swal)return;a.wbT=(a.wbT??Math.random()*.5)-dt;if(a.wbT>0)return;a.wbT=.5;
  const b=a.G.bent,ra=rad(a),near=(R2,f)=>{for(const v of d.ams){if(v===a||v.held||v.z||v.swal)continue;const dd=Math.hypot(v.x-a.x,v.y-a.y);if(dd<R2+ra+rad(v))f(v,dd)}};
  // взрослая форма: сытый зрелый трубач, вольвокс или спирилла перерастают в риф, королеву или бур
  brTick(a,d,di,b,ra,near);
- if(!a.G.adv&&(b==='volvox'||b==='spiral')&&a.age>40&&a.e>.8&&Math.random()<.08&&GEN.evo(a.G,a.fin)>=5){a.G.adv=1;a.G.ver=(a.G.ver||0)+1;a.pop=1;vfx(di,'ring',a.x,a.y,{r:ra*1.5,h:a.hue});ev(di,b==='stentor'?'трубач разросся в риф: отпочковал два раструба':b==='volvox'?'вольвокс вырос в королеву: внутри зреют дочерние шары':'спирилла отрастила бур и сверлит всё сидячее')}
  // королева-вольвокс дозревает около минуты и лопается, выпуская дочерей
  if(b==='volvox'&&a.G.adv){a.qT=(a.qT??R(50,80))-.5;if(a.qT<=0){a.e=0;return}}
  // химера «радиовышка»: нейрон, который долго бьёт током трубача, прирастает к нему антенной
