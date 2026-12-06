@@ -490,7 +490,7 @@ function upDish(d,di,dt){if(d.nests&&d.nests.length)d.nests.length=0;if(d.myc&&d
   a.v=v0*vk;a.x+=vx*vk*dt;a.y+=vy*vk*dt;
   // стенка
   // стенка: существо целиком остаётся на дне. Поля считаются по его рисунку: полширины по бокам, ступни снизу, макушка сверху
-  const E=nfExt(nfKey(a)||'g1'),zs=.72*(NZ[+(nfKey(a)||'g1')[1]]||1)*r/34,HI0=DR*.958,mx=E.w*.54*zs+4,mb=r*.95+3,mt=Math.max(r*.5,E.h*1.08*zs-r*.91)+4;
+  const E=nfExt(nfKey(a)||'g1'),zs=.72*(NZ[+(nfKey(a)||'g1')[1]]||1)*r/34,HI0=DR*.958,mx=E.w*.54*zs+4,mb=r*.95+(E.d||0)*zs+3,mt=Math.max(r*.5,E.h*1.08*zs-r*.91)+4;
   let n=inDish(a,HI0-Math.max(mx,mb)*.85);{let hit=null;if(a.x>HI0-mx){a.x=HI0-mx;hit=0}else if(a.x<-HI0+mx){a.x=-HI0+mx;hit=Math.PI}if(a.y>HI0-mb){a.y=HI0-mb;hit=Math.PI/2}else if(a.y<-HI0+mt){a.y=-HI0+mt;hit=-Math.PI/2}if(n===null&&hit!==null)n=hit}
   if(n!==null){if(Math.cos(a.a-n)>0&&!(a.wall>0)){a.ha=n+Math.PI+R(-.9,.9);a.wall=1.2;a.mvT=R(1.5,3)}} // у стенки плавно разворачивается к центру
   // еда: обволакивает всем телом
@@ -842,6 +842,7 @@ function emit(px,py,vx,vy,col,r){if(S.emit&&P)P.push({x:px,y:py,vx,vy,c:col,l:5,
 const hv=()=>S.bob?-3:0,tl=()=>S.act==='walk'?-.12:0,wk=()=>S.act==='walk'?S.leg:0,sw=(a,rest,up,hit)=>a<0?up:a>0?rest+(hit-rest)*a:rest;
 const tall=(w,h)=>()=>{x.beginPath();x.roundRect(-w/2,-h,w,h,w*.45)};
 function pup(X,r,op,ph,by,fl){const up=S.act==='walk'&&(S.leg+(ph||0))%2?2:0,cy=-r-7-up+(by||0);x.save();x.translate(X,0);if(fl)x.scale(-1,1);if(by===undefined||by===0){x.fillStyle=K;for(const sg of[-1,1]){x.fillRect(sg*r*.4-1.5,cy+r-2,3,-cy-r+2);x.fillRect(sg*r*.4-4,-3,8,3)}}body(circ(0,cy,r),O,r>20?Ol:null);mouth(r*.15,cy+r*.12,r*.62,op);eyes(0,cy-r*.68,r*.34,r>20?3:2.4);x.restore()}
+function jaw(px,py,ang,len,up){x.save();x.translate(px,py);x.rotate(ang);x.beginPath();x.moveTo(0,-7);x.lineTo(len,-4);x.lineTo(len,4);x.lineTo(0,7);x.closePath();st(O);for(let k=1;k<5;k++)T([len*k/5-6,up*-4,len*k/5,up*-16,len*k/5+6,up*-4],W);x.restore()}
 function arm(px,py,ang,len,w,f,tip,tf){x.save();x.translate(px,py);x.rotate(ang);Rc(-w/2,0,w,len,w/2,f);if(tip)E(0,len,tip,tip,tf||W);x.restore()}
 const pos=v=>Math.max(0,v);
 const F={
@@ -962,7 +963,7 @@ p6a2(){const a=S.atk,d=S.def,R2=40-pos(a)*16+pos(-a)*6,op=1-pos(a)*.8,fl=d>.3?Ma
 p6a3(){const a=S.atk,d=S.def,lx=a*24,R2=d>.3?30:40,rot=S.stp*.785*(S.act==='attack'?1:S.act==='walk'?.5:0)+S.bob*.15;x.save();x.translate(lx,-62);x.rotate(rot);for(let i=0;i<4;i++){const an=i*1.5708;x.save();x.translate(Math.cos(an)*R2,Math.sin(an)*R2);x.rotate(an);body(circ(0,0,17),O,null);mouth(-2,0,9,d>.3?.2:1);x.restore()}E(0,0,29,29,W);x.restore()},
 p6a4(){const a=S.atk,d=S.def,w=wk();tlegs(0,14,16,0);x.save();x.translate(0,-16-w);[[-.75,44],[0,62],[.75,44]].forEach(([an,len],i)=>{const hit=i===1?pos(a):0,L2=d>.3?10:len+hit*34-(i===1?pos(-a)*14:0),A=an+(i===1?pos(a)*.9:0);x.save();x.translate(an*14,-34);x.rotate(A);Rc(-5,-L2,10,L2+6,4,O);body(circ(0,-L2-18,i===1?22:18),O,null);mouth(0,-L2-16,i===1?14:11,d>.3?.25:1);eyes(0,-L2-(i===1?34:30),4,2.4);x.restore()});body(dome(0,0,104,50),O,Ol,-10);eyes(0,-30,6,2.8);x.restore()},
 p6a5(){const a=S.atk,d=S.def,w=wk();tlegs(0,7,12,0);x.save();x.translate(0,-12-w);[[-.8,32],[0,46],[.8,32]].forEach(([an,len],i)=>{const hit=S.act==='attack'&&S.stp>=2+i&&S.stp<=3+i,A=d>.3?an*.25:an+(hit?.3:0),L2=d>.3?10:len+(hit?22:0);x.save();x.translate(0,-54);x.rotate(A);Rc(-4,-L2,8,L2+4,3,O);body(circ(0,-L2-14,16),O,null);mouth(0,-L2-12,10,d>.3?.2:1);eyes(0,-L2-25,3.5,2.4);x.restore()});body(tall(36,64),O,Ol,-12);eyes(0,-40,6,2.8);x.restore()},
-p6a6(){const a=S.atk,d=S.def,up=d>.3?-10:pos(a)*30;x.save();x.translate(0,-up);body(()=>{x.beginPath();x.ellipse(0,2,58,42,0,0,Math.PI);x.closePath()},O,Ol);x.beginPath();x.ellipse(0,2,48,30,0,0,Math.PI);x.closePath();st(M);for(let i=0;i<5;i++)T([-44+i*18,2,-35+i*18,16+pos(a)*6,-26+i*18,2],W);for(let i=0;i<4;i++)T([-30+i*18,30-Math.abs(i-1.5)*5,-21+i*18,14,-12+i*18,30-Math.abs(i-1.5)*5],W);x.restore();if(d<.3)for(const sg of[-1,1]){x.fillStyle=K;x.fillRect(sg*28-1.5,-30-up,3,30);E(sg*28,-34-up,10,10,O);x.beginPath();x.arc(sg*28,-34-up,3.5,0,6.2832);x.fillStyle=K;x.fill()}x.strokeStyle=K;x.lineWidth=1;x.beginPath();x.moveTo(-76,.5);x.lineTo(76,.5);x.stroke();x.lineWidth=lw},
+p6a6(){const a=S.atk,d=S.def,up=d>.3?-10:pos(a)*30;x.save();x.translate(0,-up);body(()=>{x.beginPath();x.ellipse(0,2,58,42,0,0,Math.PI);x.closePath()},O,Ol);x.beginPath();x.ellipse(0,2,48,30,0,0,Math.PI);x.closePath();st(M);for(let i=0;i<5;i++)T([-44+i*18,2,-35+i*18,16+pos(a)*6,-26+i*18,2],W);x.save();x.beginPath();x.ellipse(0,2,48,30,0,0,Math.PI);x.closePath();x.clip();for(let i=0;i<4;i++)T([-31+i*18,36,-21+i*18,15,-11+i*18,36],W);x.restore();x.beginPath();x.ellipse(0,2,48,30,0,0,Math.PI);x.closePath();x.lineWidth=lw;x.strokeStyle=K;x.stroke();x.restore();if(d<.3)for(const sg of[-1,1]){x.fillStyle=K;x.fillRect(sg*28-1.5,-30-up,3,30);E(sg*28,-34-up,10,10,O);x.beginPath();x.arc(sg*28,-34-up,3.5,0,6.2832);x.fillStyle=K;x.fill()}x.strokeStyle=K;x.lineWidth=1;x.beginPath();x.moveTo(-76,.5);x.lineTo(76,.5);x.stroke();x.lineWidth=lw},
 p6a7(){const a=S.atk,d=S.def,lx=a*26,rot=d>.3?1.5708:(S.act==='walk'?S.leg*.2:0)+pos(a)*1.2-pos(-a)*.3;x.save();x.translate(lx,d>.3?-26:-62);x.rotate(rot);for(let i=0;i<16;i++){const an=i*.3927,px=Math.cos(an)*24,py=Math.sin(an)*56;x.save();x.translate(px,py);x.rotate(Math.atan2(py/56*24,px/24*56)+1.5708);T([-7,0,0,-14,7,0],W);x.restore()}body(()=>{x.beginPath();x.ellipse(0,0,26,58,0,0,6.2832)},O,Ol);eyes(0,-4,7,2.8);x.restore()},
 p4c0(){const a=S.atk,d=S.def,cy=-72+hv()+pos(a)*38;x.save();x.translate(0,cy);x.rotate(tl());for(const sg of[-1,1])T([sg*24,-10,sg*46,-16-d*-8,sg*26,8],W);x.strokeStyle=W;x.lineWidth=5;x.beginPath();x.moveTo(0,-26);x.quadraticCurveTo(0,-56,26,-50);x.stroke();x.strokeStyle=K;x.lineWidth=lw;x.beginPath();x.moveTo(0,-26);x.quadraticCurveTo(0,-56,26,-50);x.stroke();E(30,-48,8,8,d>.3?G:Y);body(()=>{x.beginPath();x.ellipse(0,0,32,28,0,0,6.2832)},O,Ol);mouth(0,8,15+pos(a)*5,d>.3?.2:1);eyes(0,-16,7,3);x.restore()},
 p4c1(){const a=S.atk,d=S.def,up=pos(a)*44;x.save();x.translate(0,-up);x.setLineDash([4,3]);x.beginPath();x.ellipse(0,24,26,22,0,0,6.2832);x.strokeStyle=K;x.lineWidth=lw;x.stroke();x.setLineDash([]);mouth(0,24,15+pos(a)*5,1);x.strokeStyle=K;x.beginPath();x.moveTo(0,-26);x.quadraticCurveTo(0,-56,22,-48);x.stroke();E(26,-46,8,8,Y);if(d<.3){body(dome(0,0,72,30),O,Ol);eyes(0,-12,6,2.8)}x.restore();x.strokeStyle=K;x.lineWidth=1;x.beginPath();x.moveTo(-70,.5);x.lineTo(70,.5);x.stroke();x.lineWidth=lw},
@@ -1133,9 +1134,9 @@ function nfTick(a,d,di){if(!a._cl&&a.G){a._cl=1;nfClean(a)}if(d.farm||a.held||!a
  a.fmT=(kind==='ranged'?R(3,4.5):kind==='area'?R(4,6):R(2.5,4))*(me==='p'?1.6:1)}
 // размеры рисунка формы в её единицах (ширина и высота от земли), меряются один раз на форму
 const NFEXT={};function nfExt(k){let e=NFEXT[k];if(e)return e;const W0=440,H0=340,c=document.createElement('canvas');c.width=W0;c.height=H0;const x=c.getContext('2d',{willReadFrequently:true});x.setTransform(1,0,0,1,W0/2,H0-40);
- try{NF.draw(x,k,{act:'idle',bob:0,leg:0,atk:0,def:0,shot:0,emit:false,stp:0,fr:false},[],false,1.8)}catch(_){return NFEXT[k]={w:70,h:60}}
- const d=x.getImageData(0,0,W0,H0).data;let x0=W0,x1=0,y0=H0;for(let j=0;j<H0;j+=2)for(let i=0;i<W0;i+=2)if(d[(j*W0+i)*4+3]>40){if(i<x0)x0=i;if(i>x1)x1=i;if(j<y0)y0=j}
- return NFEXT[k]=x1>x0?{w:2*Math.max(W0/2-x0,x1-W0/2),h:H0-40-y0}:{w:70,h:60}}
+ try{NF.draw(x,k,{act:'idle',bob:0,leg:0,atk:0,def:0,shot:0,emit:false,stp:0,fr:false},[],false,1.8)}catch(_){return NFEXT[k]={w:70,h:60,d:0}}
+ const d=x.getImageData(0,0,W0,H0).data;let x0=W0,x1=0,y0=H0,y1=0;for(let j=0;j<H0;j+=2)for(let i=0;i<W0;i+=2)if(d[(j*W0+i)*4+3]>40){if(i<x0)x0=i;if(i>x1)x1=i;if(j<y0)y0=j;if(j>y1)y1=j}
+ return NFEXT[k]=x1>x0?{w:2*Math.max(W0/2-x0,x1-W0/2),h:H0-40-y0,d:Math.max(0,y1-(H0-40))}:{w:70,h:60,d:0}} // d — насколько форма уходит ниже линии дна (ямы, ковры-ловушки)
 const SPW=280,SPH=210,SPX=140,SPY=125,SBOX=new WeakMap(); // холст спрайта и точка тела на нём
 // как вписать существо в спрайт: ноги на земле, длинные тела уменьшаются, чтобы поместиться
 function kitSpr(a,t,r,gw,gl,gb){if(!isFinite(r)||r<=0)r=14;const sc=r/34,G=a.G;
@@ -1216,7 +1217,7 @@ function drawAm(a,t,fr,lw,ox,oy){
   if(shk){dx+=Math.sin(t*70)*shk*3.5*sc;dy+=Math.cos(t*53)*shk*1.5*sc;sx*=1+.13*shk+.05*shk*Math.sin(t*41);sy*=1+.1*shk-.05*shk*Math.sin(t*41);rot+=Math.sin(t*37)*.06*shk}
   sx*=bo;sy*=bo;
   g.save();g.translate(x+spx,y+spy-(a.rideUp||0));
-  {const lf=cl(-dy/(11*sc),0,1.4);g.fillStyle='rgba(124,174,227,.5)';g.beginPath();g.ellipse(dx,31*sc,19*sc*(1-.12*hop)*sx*(1-.26*lf),3.6*sc*(1-.26*lf),0,0,TAU);g.fill()}
+  if(!((nfExt(nk0).d||0)>8)){const lf=cl(-dy/(11*sc),0,1.4);g.fillStyle='rgba(124,174,227,.5)';g.beginPath();g.ellipse(dx,31*sc,19*sc*(1-.12*hop)*sx*(1-.26*lf),3.6*sc*(1-.26*lf),0,0,TAU);g.fill()}
   if(!A.gs&&!gw){const I=idleT(A,f,sc);if(I){dx+=I[0];dy+=I[1];sx*=I[2];sy*=I[3];rot+=I[4]}}
   sx*=gsx;sy*=gsy;dy+=gdy*sc;
   g.translate(dx,dy+28*sc);g.rotate(rot);g.scale(sx,sy);g.translate(0,-28*sc);
