@@ -263,7 +263,7 @@ function topSlots(S){const used=[],out={},free=(a,w)=>used.every(u=>Math.abs(u[0
 const PLAN={
  stentor({G,t,st,P,S,L,E,mv}){const Lm=L('mouth'),Lt=L('tail'),Le=L('eye'),Ls=L('spike'),tt=st?0:t,con=st?0:mv>.3?1:0,sm=st?0:(G.smear||0),
    // движение по референсу: поза держится, меняется рывком через смаз; детали мигают ступенями
-   bl=G.bl||0,pm=G.br==='pump'?bl:0,pt=G.br==='portal'?bl:0,H=R0*(1.5+.38*Lt)*(1-.5*con)*(1+.05*pm)*(sm>0?.62:sm<0?1.22:1),W=R0*(.62+.14*Lm)*(1-.25*con)*(1+.27*pm)*(sm>0?1.5:sm<0?.8:1),fw=R0*(.16+.03*Lt),sway=0,gulp=st?0:(G.chomp||0),gq=gulp>.25?1:gulp>0?.45:0,blink=!st&&!gq&&((tt*.21+G.seed)%1)<.03,
+   bl=G.bl||0,pm=G.br==='pump'?bl:0,pt=G.br==='portal'?bl:0,H=R0*(1.5+.38*Lt)*(1-.5*con)*(1+.05*pm)*(sm>0?.62:sm===-1?1.22:sm<0?.94:1),W=R0*(.62+.14*Lm)*(1-.25*con)*(1+.27*pm)*(sm>0?1.5:sm===-1?.8:sm<0?1.06:1),fw=R0*(.16+.03*Lt),sway=0,gulp=st?0:(G.chomp||0),gq=gulp>.25?1:gulp>0?.45:0,blink=!st&&!gq&&((tt*.21+G.seed)%1)<.04,
    mx=-R0*.25+sway,my=-H*.55,fy=H*.45,ry=W*(.36+.3*gq)*(blink?.4:1),cl2=R0*(.16+.04*Lm);
   E(mx,my,W+cl2+LW);E(0,fy,fw*(Lt>2?1.1:.5)+LW);if(G.chim==='radio')E(mx,my-R0*1.15,R0*.55);if(G.adv){E(mx-W*1.5,my+H*.3,W*.5);E(mx+W*1.5,my+H*.3,W*.5)}if(pt)E(mx,my-ry-R0*(.3+.26*pt),W*.7);
   return c=>{c.translate(0,R0*(1.5+.38*Lt)*(1+.05*pm)*.45-fy);/* ножка стоит на месте, как бы ни менялась высота */c.lineCap=c.lineJoin='round';
@@ -2723,10 +2723,10 @@ function kitSpr(a,t,r){if(!isFinite(r)||r<=0)r=14;const sc=r/34,G=a.G;
  G.reach=Math.max(a.tn&&a.tn.k>0?a.tn.k:0,a.tn2&&a.tn2.k>0?a.tn2.k:0);G.reachN=(a.tn&&a.tn.k>0?1:0)+(a.tn2&&a.tn2.k>0?1:0);
  if(SP.ch>0||G.reach>0||SP.key!==key||tt-SP.t>KRT*(.85+.3*((a.id*.618)%1))||tt<SP.t){const c=SP.cv,w=Math.ceil(SPW*psq),hh=Math.ceil(SPH*psq);if(c.width!==w||c.height!==hh){c.width=w;c.height=hh}const x2=c.getContext('2d');x2.setTransform(1,0,0,1,0,0);x2.clearRect(0,0,w,hh);
   G.wp=((G.wp||0)+(a.held?0:(a.v||0))*cl(tt-SP.t,.016,.3)*SPD*6.283/(.5*rad(a)))%6283;GEN.tick(G,cl(tt-SP.t,.016,.3)*SPD);G.hue=a.hue;G.spc=spc||(G.bent==='leuko'?'leuko':null);G.gl=a.gl>0?Math.ceil(a.gl*4)/4:0;G.fin=a.fin||null;G.rk=a.rare||null;G.dh=0;G.buzz=a.bz?1:0;G.nap=a.nap>0?1:0;G.red=a.rage>0||a.rare==='pent'||a.rare==='vamp'&&a.vt?1:0;G.tw=a.twT>0&&a.rare==='twin'?1:0;if(G.bent==='tick')G.sat=Math.round(cl(a.e/thr(a),0,1.2)*8)/8;G.mv=still?0:Math.min(1,(a.v||0)/18);G.chomp=SP.ch>0?SP.ch:0;
-  /* смаз: в момент смены позы существо на пару кадров сплющивается или вытягивается, плавных переходов нет */if(G.bent==='stentor'){const cn=G.mv>.3?1:0;if(SP.cn!==undefined&&SP.cn!==cn)SP.smT=tt;SP.cn=cn;G.smear=SP.smT!==undefined&&tt-SP.smT>=0&&tt-SP.smT<.17?(cn?1:-1):0}
+  /* смаз: в момент смены позы существо на пару кадров сплющивается или вытягивается, плавных переходов нет */if(G.bent==='stentor'){const cn=G.mv>.3?1:0;if(SP.cn!==undefined&&SP.cn!==cn)SP.smT=tt;SP.cn=cn;{const q=SP.smT!==undefined&&tt>=SP.smT?tt-SP.smT:9;G.smear=q<.17?(cn?1:-1):q<.34?(cn?0:-.5):0}}
   const B=sprBox(G);
   x2.setTransform(psq,0,0,psq,SPX*psq,SPY*psq);if(a.flatT>0)x2.scale(1.4,.5);if(a.ball>0)x2.scale(.85,.85);
-  x2.translate(0,30);x2.scale(-a._f*B.k,B.k);x2.translate(-B.x,-B.bottom);GEN.render(x2,GEN.layout(G,tt+a.ph));SP.key=key;SP.t=tt}
+  x2.translate(0,30);x2.scale(-a._f*B.k,B.k);x2.translate(-B.x,-B.bottom);{const wp0=G.wp;G.wp=Math.floor(wp0/.785)*.785;GEN.render(x2,GEN.layout(G,Math.floor((tt+a.ph)*6)/6));G.wp=wp0}SP.key=key;SP.t=tt} // поза держится шестую долю секунды, шаг ног — восемь поз на цикл
  return{SP,sc,spc}}
 // состояние анимации: жуёт после еды, вспышка от удара
 function kitAn(a,t){let A=AN.get(a);if(!A){A={pe:a.e,ch:0,lt:t,pp:a.pop||0};AN.set(a,A)}const dt=cl(t-A.lt,0,.1);A.lt=t;A.ch=Math.max(0,A.ch-dt*SPD);
@@ -2736,7 +2736,8 @@ function kitAn(a,t){let A=AN.get(a);if(!A){A={pe:a.e,ch:0,lt:t,pp:a.pop||0};AN.s
  if(A.it===undefined)A.it=R(2,8);A.it-=dt*SPD;if(A.it<=0&&!(a.stun>0)&&!(a.stoneT>0)){const F=a.fin||form(a)||'drop',fav={spider:'twitch',hedge:'shake',jelly:'stretch',fish:'stretch',leech:'stretch',shrimp:'twitch',ant:'twitch',spitter:'puff',snout:'shake',arm:'flex'}[F];A.ik=Math.random()<.55&&fav&&a.fg!==0?fav:['shake','look','stretch','look'][Math.floor(Math.random()*4)];A.ii=0;A.it=R(5,11)}
  if(A.ik){A.ii+=dt*SPD;if(A.ii>.7)A.ik=null}return A}
 // смещение и растяжка от привычки: [dx,dy,sx,sy,rot]
-function idleT(A,f,sc){if(!A.ik)return null;const u=A.ii/.7,e=Math.sin(u*Math.PI);switch(A.ik){
+function idleT(A,f,sc){if(!A.ik)return null;const u=Math.floor(A.ii/.7*6)/6,e=Math.sin(u*Math.PI); // ступенями: поза держится, потом скачком следующая
+ switch(A.ik){
  case 'shake':return[Math.sin(u*TAU*5)*3*sc*e,0,1+.05*e,1-.04*e,Math.sin(u*TAU*5)*.08*e];
  case 'hop':return[0,-Math.sin(u*Math.PI)*12*sc,1-.08*e,1+.1*e,0];
  case 'stretch':return[0,0,1-.08*e,1+.16*e,0];
@@ -2802,7 +2803,9 @@ function drawAm(a,t,fr,lw,ox,oy){
   {const lf=cl(-dy/(11*sc),0,1.4);g.fillStyle='#A9CBEE';g.beginPath();g.ellipse(dx,31*sc,19*sc*(1-.12*hop)*sx*(1-.26*lf),3.6*sc*(1-.26*lf),0,0,TAU);g.fill()}
   // следы рывка и удара хвостом — светлые штрихи на тёмном дне
   if(a.jump>0){g.strokeStyle='rgba(235,225,245,.45)';g.lineCap='round';g.lineWidth=2.2*lw;for(const o of[-.45,0,.45]){g.beginPath();g.moveTo(-f*r*1.3,o*r);g.lineTo(-f*r*2.1,o*r*1.25);g.stroke()}}
-  {const I=idleT(A,f,sc);if(I){dx+=I[0];dy+=I[1];sx*=I[2];sy*=I[3];rot+=I[4]}}g.translate(dx,dy+28*sc);g.rotate(rot);g.scale(sx,sy);g.translate(0,-28*sc);
+  {const I=idleT(A,f,sc);if(I){dx+=I[0];dy+=I[1];sx*=I[2];sy*=I[3];rot+=I[4]}}
+  /* язык движения: поза меняется рывком. Тронулся — на кадр вытянут вдоль хода, встал — сплющен в высоту, затем короткая доводка в обратную сторону */
+  if(a.G.bent&&a.G.bent!=='stentor'&&!a.held){const now=performance.now(),mvn=(a.v||0)>6;if(A.mvS!==undefined&&A.mvS!==mvn&&now-(A.smT||0)>520){A.smT=now;A.smK=mvn?1:-1}A.mvS=mvn;const q=A.smT?(now-A.smT)/1000:9;if(q<.13){sx*=A.smK>0?1.24:.84;sy*=A.smK>0?.8:1.2}else if(q<.24){sx*=A.smK>0?.96:1.06;sy*=A.smK>0?1.05:.95}}g.translate(dx,dy+28*sc);g.rotate(rot);g.scale(sx,sy);g.translate(0,-28*sc);
   g.drawImage(SP.cv,-SPX*sc,-SPY*sc,SPW*sc,SPH*sc);
   if((a.rare&&a.rare!=='twin')||a.z){const Bq=sprBox(a.G);BADX=-(Bq.w*Bq.k*.32*sc/.9+r*.16);BADY=(30-Bq.h*Bq.k)*sc/.9-r*.02;g.save();{const bx=x+f*.9*BADX,by=y+.9*BADY;if(curD&&curD.ams.some(b=>b!==a&&!b.held&&Math.hypot(b.x-bx,b.y-rad(b)*.25-by)<rad(b)*.9+r*.32))g.globalAlpha=.5}g.scale(f*.9,.9);g.strokeStyle=edge;rareBody(a,r,t,lw,fill,dark,edge);g.restore();BADX=BADY=null} // знаки редких мутаций поверх спрайта
   if(0){g.save();g.scale(f,1);g.strokeStyle=edge;drawOdd(a,r,t,lw,fill,dark,edge,form(a));g.restore();}
