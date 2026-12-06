@@ -376,7 +376,7 @@ function dishStory(d){const sg=d.sg;if(!sg||(S.time||0)-sg.t0<45)return'';const 
  if((d.loot||[]).length)P.push('На дне лежит сырьё: '+d.loot.reduce((n,m)=>n+m.n,0)+'.');
  d.sg=null;saga(d);if(P.length<2)return'';const tail=P.filter(q=>/не хватает|сырьё/.test(q)),body=P.filter(q=>!/не хватает|сырьё/.test(q)).slice(0,4);return body.concat(tail.slice(0,2)).join(' ')}
 let storyFoc=-1,storyT=0;const storyEl=document.getElementById('story');storyEl.addEventListener('click',()=>{storyEl.hidden=true});
-function storyShow(){if(S.focus===storyFoc)return;storyFoc=S.focus;storyEl.hidden=true;if(S.focus<0||FF)return;const t=dishStory(S.dishes[S.focus]);if(t){storyEl.innerHTML='<b>Чаша '+dnum(S.focus)+', пока тебя не было.</b> '+t;storyEl.hidden=false;clearTimeout(storyT);storyT=setTimeout(()=>{storyEl.hidden=true},14000)}}
+function storyShow(){storyEl.hidden=true;return;const t=dishStory(S.dishes[S.focus]);if(t){storyEl.innerHTML='<b>Чаша '+dnum(S.focus)+', пока тебя не было.</b> '+t;storyEl.hidden=false;clearTimeout(storyT);storyT=setTimeout(()=>{storyEl.hidden=true},14000)}}
 function gateWho(d,a,b){const W=d.gw||(d.gw={});if(!d.ams.some(v=>v.id===W[b]&&v.gate))W[b]=a.id;if(!W['n'+b+a.gate]){W['n'+b+a.gate]=1;ev(S.dishes.indexOf(d),KINDN[b]+' не хватает вещества «'+RESN[a.gate===4?GATE4[b]:'elix']+'»: без него растёт втрое медленнее')}}
 function webTick(a,d,di,dt){if(a.held)return;a.wbT=(a.wbT??Math.random()*.5)-dt;if(a.wbT>0)return;a.wbT=.5;
  const b=a.G.bent,ra=rad(a),near=(R2,f)=>{for(const v of d.ams){if(v===a||v.held)continue;const dd=Math.hypot(v.x-a.x,v.y-a.y);if(dd<R2+ra+rad(v))f(v,dd)}};
@@ -721,7 +721,7 @@ function growFood(d,di,dt){if(d.bloom>0)d.bloom-=dt;if(d.dryT>0)return;const K=(
  if(d.lived&&!d.ams.length&&!(d.corpses||[]).length){d.spT=(d.spT??R(60,120))-dt;if(d.spT<=0){d.spT=undefined;const a=newAm({e:.8,x:R(-60,60),y:R(-60,60),gn:{fear:R(.3,.7),soc:R(.3,.7),rep:R(.3,.7)},pop:1.6});Object.assign(a,newLin());d.ams.push(a);
   for(let i=0;i<4;i++)addFood(d);ev(di,'в пустую чашу занесло спору: жизнь начинается заново')}}else d.spT=undefined}
 // летопись: событие в чашке. Пока идёт прокрутка — без всплывашек
-function ev(di,s){const L=S.log=S.log||[],T=S.time||0,o=L.slice(-8).find(e=>e.di===di&&e.s===s&&T-e.t<120);if(o){o.n=(o.n||1)+1;o.t=T}else L.push({t:T,di,s});if(L.length>80)L.splice(0,L.length-80);if(!FF)toast(dname(di)+': '+s)}
+function ev(di,s){const L=S.log=S.log||[],T=S.time||0,o=L.slice(-8).find(e=>e.di===di&&e.s===s&&T-e.t<120);if(o){o.n=(o.n||1)+1;o.t=T}else L.push({t:T,di,s});if(L.length>80)L.splice(0,L.length-80)}
 const dname=di=>S.dishes[di].farm?'Ферма':'Чаша '+dnum(di);
 // имя рода для летописи: цвет и чем он особенный
 const HUEW=[[15,'красных'],[40,'оранжевых'],[65,'жёлтых'],[95,'салатовых'],[150,'зелёных'],[185,'бирюзовых'],[215,'голубых'],[255,'синих'],[290,'фиолетовых'],[335,'розовых'],[361,'красных']];
@@ -1263,12 +1263,13 @@ const temper=d=>TEMPER[d.tm]||TEMPER[d.tm=TEMK[Math.floor(Math.random()*TEMK.len
 function pour(a,d,di,ra,me,r,cap){const Sl=d.slime||(d.slime=[]);if(Sl.length>=(cap||10)||a.pourT>0)return false;Sl.push({x:a.x,y:a.y+ra*.3,t:0,lin:a.lin,hue:a.hue,r,sp:me});a.pourT=1;a.fmA=.45;vfx(di,'drip',a.x,a.y+ra*.3,{r:ra,c:me==='g'?'#C9E64A':me==='p'?'#FF8A1F':'#F4A3B5'});return true}
 const EVN=[['bloom','цветение','rgba(201,230,74,.3)'],['dryT','засуха','rgba(255,217,46,.3)'],['sporeT','споры','rgba(255,92,138,.28)'],['rutT','гон','rgba(255,90,40,.26)'],['limeT','прилив','rgba(90,170,255,.32)']];
 const evNow=d=>EVN.find(e=>d[e[0]]>0);
-function sceneStart(d,a,v,cap,T){d.scene={a:a.id,v:v?v.id:-1,ids:v?[a.id,v.id]:[a.id],cap,t:0,T:T||12};return d.scene}
+const SCEMO={'охота':['hungry','panic'],'стая на охоте':['hungry','panic'],'месть':['angry','fear'],'отпор':['angry','fear'],'пир':['love',null],'осада':['angry',null],'стычка у корма':['angry','fear']};
+function sceneStart(d,a,v,cap,T){d.scene={a:a.id,v:v?v.id:-1,ids:v?[a.id,v.id]:[a.id],cap,t:0,T:T||12,et:0};const E=SCEMO[cap]||[];if(E[0])emote(a,E[0]);if(v&&E[1]){emote(v,E[1]);if(cap==='охота'||cap==='стая на охоте'){v.nfT=1.6;v.nfx=a.x;v.nfy=a.y}}return d.scene}
 function sceneTick(d,dt){if(d.scCd>0)d.scCd-=dt;if(d.ftCd>0)d.ftCd-=dt;const sc=d.scene;if(!sc)return;sc.t+=dt;const A=d.ams.find(q=>q.id===sc.a&&!q.gone&&!q.held),V=sc.v<0?1:d.ams.find(q=>q.id===sc.v&&!q.gone&&!q.held);
+ sc.et=(sc.et||0)+dt;if(sc.et>2.6&&A){sc.et=0;const E=SCEMO[sc.cap]||[];if(E[0])emote(A,E[0]);if(V&&V!==1&&E[1])emote(V,E[1])} // участники сами показывают, что происходит: голод, злость, страх
+
  if(!A||!V||sc.t>sc.T||(V!==1&&sc.t>3&&Math.hypot(A.x-V.x,A.y-V.y)>230)){d.scene=null;d.scCd=(sc.cap==='пир'?R(9,15):R(5,9))*(d.tm==='quiet'?1.6:d.tm==='wild'?.7:1)}}
-function drawScene(d,t,lw){const sc=d.scene;if(!sc||sc.t<.15)return;const pos=q=>{const a=d.ams.find(v=>v.id===q);if(!a||a.held)return null;const A=kitAn(a),r=rad(a),k=nfKey(a)||'g1',E=nfExt(k),zs=.72*(NZ[+k[1]]||1)*r/34;return{x:A.vx??a.x,y:A.vy??a.y,top:(A.vy??a.y)+30*r/34-E.h*zs,r}},A=pos(sc.a),V=sc.v<0?null:pos(sc.v);if(!A)return;
- g.save();g.lineCap='round';if(V){const up=Math.floor(t*4)%2*2*lw;g.fillStyle='#fff';g.strokeStyle=INK;g.lineWidth=1.5*lw;g.lineJoin='round';g.beginPath();g.moveTo(V.x-9*lw,V.top-21*lw-up);g.lineTo(V.x+9*lw,V.top-21*lw-up);g.lineTo(V.x,V.top-8*lw-up);g.closePath();g.fill();g.stroke()}
- g.font=`700 ${Math.max(15,16*lw)}px Onest,sans-serif`;g.textAlign='center';g.lineJoin='round';g.lineWidth=6*lw;g.strokeStyle='#fff';const ty=A.top-12*lw;g.strokeText(sc.cap,A.x,ty);g.fillStyle=INK;g.fillText(sc.cap,A.x,ty);g.restore()}
+function drawScene(d,t,lw){}
 function storyTick(d,di,dt){if(d.farm)return;sceneTick(d,dt);
  if(d.tm==='lime'&&d.ams.length){d.lmT=(d.lmT??R(20,40))-dt;if(d.lmT<=0){d.lmT=R(35,55);const Wl=d.walls||(d.walls=[]);if(Wl.length<4){const[x,y]=rndIn(.75);if(!Wl.some(w=>Math.hypot(w.x-x,w.y-y)<40)){Wl.push({x,y,hp:1,t:0,lin:-1});vfx(di,'ring',x,y,{r:14,h:210})}}}}for(const f of['dryT','sporeT','rutT','limeT'])if(d[f]>0)d[f]-=dt;
  if(d.walls){for(const w of d.walls){w.t+=dt;if(w.crk>0)w.crk-=dt}if(d.walls.some(w=>w.hp<=0)){for(const w of d.walls)if(w.hp<=0){mark(d,'rubble',w.x,w.y);saga(d).broke++}d.walls=d.walls.filter(w=>w.hp>0)}}
@@ -1325,7 +1326,7 @@ function nfTick(a,d,di){if(!a._cl&&a.G){a._cl=1;nfClean(a)}if(d.farm||a.held||!a
  // память в поведении: вне сцены существо держится рядом со спасителем и обходит заклятого врага стороной
  if(a.rel&&a.rel.length&&!(d.scene&&d.scene.ids.includes(a.id))&&M[1]!=='Т'){a.rlT=(a.rlT??R(1,4))-.5;if(a.rlT<=0){a.rlT=R(3,5);let en=null,ed=120,sv=null;for(const r of a.rel){const v=d.ams.find(q=>q.id===r.id&&!q.gone&&!q.held);if(!v)continue;const dd=dist(v);if(r.k==='f'&&r.n>=4&&dd<ed&&me!=='p'){ed=dd;en=v}else if((r.k==='s'||(r.k==='d'&&r.n>=4))&&dd>80&&dd<260)sv=v}
   if(me!=='p'&&!(a.hitT>0)){let nb=null,nd=72;for(const v of d.ams)if(v!==a&&v.G&&!v.held&&!v.gone&&nfSp(v)!=='p'&&nfSp(v)!==me&&!(a.rel||[]).some(r=>r.id===v.id&&r.k==='f')){const dd=dist(v);if(dd<nd){nd=dd;nb=v}}if(nb&&Math.random()<.22){const r=relAdd(a,nb,'d',1);if(r&&r.n===4)ev(di,'«'+M[0]+'» №'+a.id+' привязался к «'+relNm(nb)+'» №'+nb.id+': давно живут бок о бок')}}
-  if(en){a.a=a.cd=Math.atan2(a.y-en.y,a.x-en.x);a.vc=Math.max(a.vc||0,26);emote(a,'fear')}else if(sv){a.a=a.cd=Math.atan2(sv.y-a.y,sv.x-a.x);a.vc=Math.max(a.vc||0,18)}}}
+  if(en){a.a=a.cd=Math.atan2(a.y-en.y,a.x-en.x);a.vc=Math.max(a.vc||0,26);emote(a,'fear')}else if(sv){a.a=a.cd=Math.atan2(sv.y-a.y,sv.x-a.x);a.vc=Math.max(a.vc||0,18);emote(a,'love')}else if(a.rel.some(r=>(r.k==='s'||(r.k==='d'&&r.n>=4))&&d.ams.some(v=>v.id===r.id&&!v.gone&&dist(v)<80))&&Math.random()<.4)emote(a,'love')}}
  // лужи настоящие: чужой в едкой луже вязнет и слабеет
  if(d.slime)for(const m of d.slime)if(m.sp&&m.sp!==me&&Math.hypot(m.x-a.x,m.y-a.y)<m.r*1.5){a.nslow=Math.max(a.nslow||0,.6);a.e-=.005;break}
  if(d.mines)for(const m of d.mines)if(m.sp!==me&&m.t>1&&!m.go&&Math.hypot(m.x-a.x,m.y-a.y)<ra+7){m.go=1;a.e-=.06;a.stun=Math.max(a.stun||0,1.2);a.pop=.5;a.hitT=4;vfx(di,m.sp==='p'?'bite':'hit',m.x,m.y,{r:m.sp==='p'?10:0});if(!d.mn1){d.mn1=1;ev(di,'кто-то наступил на ловушку')}break}
