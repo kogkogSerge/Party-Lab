@@ -331,7 +331,7 @@ const PLAN={
    if(rw>=2){const Rk=amp+w*(1.2+.5*rw),dial=new Path2D();dial.arc(0,0,Rk,0,TAU);piece(c,[dial],rw>=3?'#FFD92E':'#fff');c.fillStyle='#E6F1FC';c.beginPath();c.arc(0,0,Rk-w*.34,0,TAU);c.fill();c.strokeStyle=INK;c.lineWidth=LW;c.stroke();c.beginPath();for(let k=0;k<12;k++){const a=k/12*TAU;c.moveTo(Math.cos(a)*(Rk-w*.34),Math.sin(a)*(Rk-w*.34));c.lineTo(Math.cos(a)*(Rk-w*.7),Math.sin(a)*(Rk-w*.7))}c.stroke()} // штопор времени: за телом ровные отстающие копии
    for(let k=rw;k>=1;k--){c.save();c.translate(w*1.7*k,0);c.globalAlpha=.5-.12*k;c.strokeStyle=P.b;c.lineWidth=w;path();c.restore()}
    c.strokeStyle=INK;c.lineWidth=w+LW*2;path();c.strokeStyle=P.b;c.lineWidth=w;path();c.strokeStyle=P.d;c.lineWidth=w*.34;path(w*.33);c.strokeStyle='#fff';c.lineWidth=Math.max(1.6,w*.1);path(-w*.26,4,Math.round(M*.4));
-   c.lineCap='butt';c.strokeStyle=rw?'#FFD92E':P.acc;c.lineWidth=w;for(let i=7;i<M-3;i+=6)path(0,i,i+3);c.lineCap='round';c.strokeStyle='#fff';c.lineWidth=Math.max(1.6,w*.1);path(-w*.26,4,Math.round(M*.4));
+   c.strokeStyle=rw?'#FFD92E':P.dd;c.lineWidth=rw?3:1.4;c.beginPath();for(let i=4;i<M;i+=4){const q=Q[i];c.moveTo(q[0]-w*.12,q[1]-w*.4);c.lineTo(q[0]+w*.12,q[1]+w*.4)}c.stroke();
    const ne=S.eye?Math.min(S.eye.n,2):0;for(let i=0;i<ne;i++)drawEye(c,hd[0]-w*.12+i*w*1.05,hd[1]-w*.06,R0*(.045+.02*Le),{bead:true,ph:G.seed},t,'rgba(0,0,0,0)',P.d)}}};
 
 Object.assign(PLAN,{
@@ -376,19 +376,19 @@ Object.assign(PLAN,{
    if(G.chim==='factory')for(let i=0;i<T.length;i++){const q=T[i],up=st?.5:.5+.5*Math.sin(tt*1.4+i*2.1),hr=q.w*.42,hx=q.tx+Math.cos(q.a)*hr*(.3+up),hy=q.ty+Math.sin(q.a)*hr*(.3+up),hex=new Path2D();for(let k=0;k<6;k++){const an=-PI/2+k*PI/3;k?hex.lineTo(hx+Math.cos(an)*hr,hy+Math.sin(an)*hr):hex.moveTo(hx+Math.cos(an)*hr,hy+Math.sin(an)*hr)}hex.closePath();piece(c,[hex],'#8B5CF0',LW);c.fillStyle='#6A3FD6';c.beginPath();c.moveTo(hx,hy);c.lineTo(hx+hr*.87,hy-hr*.5);c.lineTo(hx+hr*.87,hy+hr*.5);c.lineTo(hx,hy+hr);c.closePath();c.fill();c.fillStyle=INK;c.beginPath();c.arc(hx-hr*.3,hy,hr*.2,0,TAU);c.fill()}
    if(!st){c.fillStyle='rgba(225,240,255,.6)';for(let i=0;i<T.length;i++){const q=T[i],u=(tt*.45+i*.31)%1;c.globalAlpha=.7*(1-u);c.beginPath();c.arc(q.tx+Math.cos(q.a)*u*R0*.6+Math.sin(tt*3+i)*2,q.ty+Math.sin(q.a)*u*R0*.6-u*R0*.2,R0*(.04+.05*u),0,TAU);c.fill()}c.globalAlpha=1}
    if(S.eye){for(const sx of[-1,1])drawEye(c,sx*R0*.36,by+R0*.06,R0*(.065+.025*Le),{bead:true,ph:G.seed},t,'rgba(0,0,0,0)',P.d);c.strokeStyle=INK;c.lineWidth=LW;c.beginPath();c.moveTo(-R0*.07,by+R0*.16);c.lineTo(R0*.07,by+R0*.16);c.stroke()}}},
- neuron({G,t,st,P,S,L,E,mv}){const Lt=L('tent'),Le=L('eye'),Lk=L('stalk'),tt=st?0:t,n=8,Rs=R0*(.72+.05*Le),len=R0*(.55+.28*Lt)*(G.br==='puppet'?.5:G.br==='net'?1+.2*(G.bl||1):1),segs=[],mains=[];
-  const br=(x,y,a,l,w,d,sd)=>{const a2=a+(st?0:Math.sin(tt*1.4+sd*3+d)*.07*(d+1)),ex=x+Math.cos(a2)*l,ey=y+Math.sin(a2)*l;segs.push([x,y,ex,ey,w,d]);E(ex,ey,w/2+LW);if(d===0)mains.push([x,y,ex,ey]);if(d<0){br(ex,ey,a2-.5-.2*hs(sd,d),l*.62,w*.62,d+1,sd+1.7);br(ex,ey,a2+.5+.2*hs(sd+5,d),l*.62,w*.62,d+1,sd+3.1)}};
-  for(let i=0;i<n;i++){const a=i/n*TAU-PI/2;br(Math.cos(a)*Rs*.7,Math.sin(a)*Rs*.7,a,len*1.5*(i%2?.82:1),R0*.07,0,i*2.3+G.seed)}
+ neuron({G,t,st,P,S,L,E,mv}){const Lt=L('tent'),Le=L('eye'),Lk=L('stalk'),tt=st?0:t,n=Math.min(8,3+(S.tent?S.tent.n:2)),Rs=R0*(.5+.05*Le),len=R0*(.55+.28*Lt)*(G.br==='puppet'?.5:G.br==='net'?1+.2*(G.bl||1):1),segs=[],mains=[];
+  const br=(x,y,a,l,w,d,sd)=>{const a2=a+(st?0:Math.sin(tt*1.4+sd*3+d)*.07*(d+1)),ex=x+Math.cos(a2)*l,ey=y+Math.sin(a2)*l;segs.push([x,y,ex,ey,w,d]);E(ex,ey,w/2+LW);if(d===0)mains.push([x,y,ex,ey]);if(d<(Lt>2.2?2:1)){br(ex,ey,a2-.5-.2*hs(sd,d),l*.62,w*.62,d+1,sd+1.7);br(ex,ey,a2+.5+.2*hs(sd+5,d),l*.62,w*.62,d+1,sd+3.1)}};
+  for(let i=0;i<n;i++){const a=i/n*TAU+G.seed+(hs(i,G.seed)-.5)*.3;br(Math.cos(a)*Rs*.7,Math.sin(a)*Rs*.7,a,len*(.8+.4*hs(i+2,G.seed)),R0*(.2+.02*Lt),0,i*2.3+G.seed)}
   E(0,0,Rs+LW);if(G.br==='puppet'){E(-R0*1.65,-R0*1.85,LW);E(R0*1.75,R0*2.3,LW)}
   return c=>{c.lineCap=c.lineJoin='round';const pass=(col,k,add)=>{c.strokeStyle=col;for(const d of[2,1,0]){c.beginPath();let w=0;for(const s of segs)if(s[5]===d){c.moveTo(s[0],s[1]);c.lineTo(s[2],s[3]);w=s[4]}if(w){c.lineWidth=w*k+add;c.stroke()}}};
    const bl=G.bl||1;
    // сеть: концы главных отростков связаны ровным многоугольником нитей
    if(G.br==='net'&&mains.length>2){c.strokeStyle=INK;c.lineWidth=LW;c.beginPath();mains.forEach((m,i)=>i?c.lineTo(m[2],m[3]):c.moveTo(m[2],m[3]));c.closePath();c.stroke();if(bl>=2){c.beginPath();mains.forEach((m,i)=>{const x=(m[0]+m[2])/2,y=(m[1]+m[3])/2;i?c.lineTo(x,y):c.moveTo(x,y)});c.closePath();c.stroke()}}
-   pass(INK,1,LW*2);pass(INK,1,0);
+   pass(INK,1,LW*2);pass(P.b,1,0);
    if(G.br==='net')for(const m of mains)flatBall(c,m[2],m[3],R0*(.07+.02*bl),P.acc,P.dd,{glint:false});
    flatBall(c,0,0,Rs,P.b,P.d);
    if(!st){c.fillStyle='#fff3a0';mains.forEach((m,i)=>{const u=(tt*.9+i*.37)%1;c.globalAlpha=1-u;c.beginPath();c.arc(m[0]+(m[2]-m[0])*u,m[1]+(m[3]-m[1])*u,R0*.06,0,TAU);c.fill()});c.globalAlpha=1}
-   {const tipR=R0*(.13+.02*Lk);for(const s of segs)if(s[5]===0){c.fillStyle=INK;c.beginPath();c.arc(s[2],s[3],tipR+LW,0,TAU);c.fill();c.fillStyle=P.acc;c.beginPath();c.arc(s[2],s[3],tipR,0,TAU);c.fill()}}
+   {const tipR=R0*(.05+.02*Lk);for(const s of segs)if(s[5]===(Lt>2.2?2:1)){c.fillStyle=INK;c.beginPath();c.arc(s[2],s[3],tipR+LW,0,TAU);c.fill();c.fillStyle=P.acc;c.beginPath();c.arc(s[2],s[3],tipR,0,TAU);c.fill()}}
    // кукловод: крестовина над телом и ровные параллельные нити с крючками, поверх отростков
    if(G.br==='puppet'){const n2=2+bl,wd=R0*1.5,yb=-R0*1.75,yh=R0*1.7,bar=new Path2D();bar.roundRect(-wd-R0*.1,yb-R0*.07,wd*2+R0*.2,R0*.14,R0*.07);c.strokeStyle=INK;c.lineWidth=LW;c.beginPath();for(let k=0;k<n2;k++){const x=-wd+2*wd*k/(n2-1);c.moveTo(x,yb);c.lineTo(x,yh);c.arc(x+R0*.09,yh,R0*.09,PI,0,true)}c.stroke();piece(c,[bar],BONE);for(let k=0;k<bl;k++){const kk=[0,n2-1,Math.floor(n2/2)][k],x=-wd+2*wd*kk/(n2-1)+R0*.09,y=yh+R0*.3;flatBall(c,x,y,R0*.24,'#fff','#D9E2F2',{glint:false});c.fillStyle='#0d0712';for(const e of[-1,1]){c.beginPath();c.arc(x+e*R0*.09,y-R0*.02,R0*.04,0,TAU);c.fill()}}}
    if(S.eye){const er=Rs*(.12+.02*Le);for(const sx of[-1,1])drawEye(c,sx*Rs*.48,-Rs*.06,er,{bead:true,ph:G.seed},t,'rgba(0,0,0,0)',P.d);c.strokeStyle=INK;c.lineWidth=LW;c.beginPath();c.moveTo(-Rs*.09,Rs*.06);c.lineTo(Rs*.09,Rs*.06);c.stroke()}else{c.fillStyle=P.dd;c.beginPath();c.arc(Rs*.1,Rs*.05,Rs*.3,0,TAU);c.fill()}}}});
@@ -688,9 +688,9 @@ const KID={
  // губка: комочек с одной трубкой
  sponge({G,t,P,E}){const by=R0*.2;E(0,by,R0*.6);E(0,-R0*.75,R0*.3);E(-R0*.7,by+R0*.35,0);E(R0*.7,by+R0*.35,0);return c=>{c.lineCap=c.lineJoin='round';const parts=[circ(-R0*.3,by,R0*.4),circ(R0*.3,by,R0*.4),circ(0,by-R0*.1,R0*.42),...linePaths({P:[[0,by-R0*.2],[0,-R0*.4],[0,-R0*.6]],w0:R0*.5,w1:R0*.5})];piece(c,parts,P.b);
   c.fillStyle='#2a0d1c';c.beginPath();c.ellipse(0,-R0*.66,R0*.17,R0*.13,0,0,TAU);c.fill();kface(c,G,t,P,0,by+R0*.02,R0*.2,R0*.07)}},
- // нейрон: тельце с тремя короткими отростками без ветвей
- neuron({G,t,P,E}){const r=R0*.42;E(0,0,r+R0*.5);return c=>{c.lineCap=c.lineJoin='round';const seg=()=>{c.beginPath();for(let k=0;k<3;k++){const a=-PI/2+k*TAU/3;c.moveTo(Math.cos(a)*r*.7,Math.sin(a)*r*.7);c.lineTo(Math.cos(a)*(r+R0*.36),Math.sin(a)*(r+R0*.36))}c.stroke()};c.strokeStyle=INK;c.lineWidth=R0*.16+LW*2;seg();c.strokeStyle=P.b;c.lineWidth=R0*.16;seg();
-  for(let k=0;k<3;k++){const a=-PI/2+k*TAU/3;flatBall(c,Math.cos(a)*(r+R0*.4),Math.sin(a)*(r+R0*.4),R0*.07,P.acc,P.dd,{glint:false})}flatBall(c,0,0,r,P.b,P.d);kface(c,G,t,P,0,-r*.08,r*.45,R0*.065)}},
+ // нейрон: шар на восьми ровных спицах с шариками (форма из раннего макета)
+ neuron({G,t,P,E}){const r=R0*.42,L2=r+R0*.42;E(0,0,L2+R0*.14);return c=>{c.lineCap=c.lineJoin='round';c.strokeStyle=INK;c.lineWidth=R0*.06;c.beginPath();for(let k=0;k<8;k++){const a=k/8*TAU-PI/2;c.moveTo(Math.cos(a)*r*.8,Math.sin(a)*r*.8);c.lineTo(Math.cos(a)*L2,Math.sin(a)*L2)}c.stroke();
+  for(let k=0;k<8;k++){const a=k/8*TAU-PI/2;flatBall(c,Math.cos(a)*L2,Math.sin(a)*L2,R0*.1,P.acc,P.dd,{glint:false})}flatBall(c,0,0,r,P.b,P.d);kface(c,G,t,P,0,-r*.08,r*.42,R0*.07)}},
  // гриб: одна шляпка на короткой ножке
  fungus({G,t,P,E}){const cw=R0*.52,ty=-R0*.25,by=R0*.45;E(0,ty-cw*.6,cw+LW);E(0,by,R0*.4);return c=>{c.lineCap=c.lineJoin='round';piece(c,[circ(-R0*.18,by,R0*.24),circ(R0*.18,by,R0*.24),...linePaths({P:[[0,by],[0,(by+ty)/2],[0,ty]],w0:R0*.34,w1:R0*.26})],P.t);
   const cap=new Path2D();cap.moveTo(-cw,ty);cap.bezierCurveTo(-cw*1.05,ty-cw*1.25,cw*1.05,ty-cw*1.25,cw,ty);cap.quadraticCurveTo(0,ty+cw*.28,-cw,ty);cap.closePath();piece(c,[cap],P.d);tex(c,cap,'dots',0,-cw,ty-cw*1.25,cw*2,cw*1.5,cw*.15);kface(c,G,t,P,0,ty+R0*.3,R0*.12,R0*.06)}},
