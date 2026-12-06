@@ -147,6 +147,7 @@ const SYS={eye:{n:'глаза',w:3},mouth:{n:'рот',w:2.4},leg:{n:'ноги',w
 const LV=['зачаток','малый','крупный','огромный'];
 const CNT={eye:1,leg:1,tent:2,horn:1,stalk:1},CAPD={eye:2,leg:1,tent:4,horn:2,stalk:2},CAPX={eye:6,leg:4,tent:8,horn:3,stalk:4};
 /* путь рода: подходящие органы (вес), форма тела, лимиты, походка, повадка */
+/* первая волна: в игре только четыре рода, остальные лежат в коде выключенными */const ROSTER={sponge:1,hunter:1,phage:1,fungus:1};
 const BENT={
  hunter:{bias:-2.4,key:['mouth','leg','eye'],n:'пасть',t:{mouth:6,eye:2.5,leg:4,spike:1,horn:1},b:{len:0,head:1.2},plan:'maw',cap:{leg:3,eye:6},claw:1,maw:1,mk:[0,0,2],nk:[0],habit:'круглая пасть на ножках: гоняется за теми, кто мельче, и кусает'},
  armor:{bias:1.8,key:['shell','leg','eye','mouth'],mk:[0,2],n:'броненосец',t:{shell:6,leg:4,spike:2,eye:2,tail:2,nose:1.5,ear:1.2,horn:1,mouth:1},b:{len:1.5,head:.8,body:1.3,taper:.2,neck:.1},cap:{leg:2},claw:1,stalkEye:.35,habit:'при угрозе прячется под панцирь и ждёт'},
@@ -216,7 +217,7 @@ function mutate0(G){
  for(let k=0;k<10&&!msg;k++){const r=Math.random()*s;msg=opts[Wc.findIndex(v=>v>=r)][1]()}
  if(!msg)return null;
  G.step++;
- if(!G.bent&&(Object.keys(S).length>=3&&G.step>=5||G.pre&&G.step>=4)){let best=G.pre||null,bv=-1e9;if(!best)for(const k in BENT){const v=Object.keys(S).reduce((a,t)=>a+(Math.min(BENT[k].t[t]||0,2.5)||-1.5),-(BENT[k].bias||0)-(BENT[k].plan||k==='leuko'?0:5))+rnd(0,6)-(TAKEN&&TAKEN[k]?2+TAKEN[k]*5:0);if(v>bv){bv=v;best=k}}
+ if(!G.bent&&(Object.keys(S).length>=3&&G.step>=5||G.pre&&G.step>=4)){let best=G.pre||null,bv=-1e9;if(!best)for(const k in BENT){if(!ROSTER[k])continue;const v=Object.keys(S).reduce((a,t)=>a+(Math.min(BENT[k].t[t]||0,2.5)||-1.5),-(BENT[k].bias||0)-(BENT[k].plan||k==='leuko'?0:5))+rnd(0,6)-(TAKEN&&TAKEN[k]?2+TAKEN[k]*5:0);if(v>bv){bv=v;best=k}}
   G.bent=best;msg+=`. Род выбрал путь: <b>${BENT[best].n}</b>`}
  return msg}
 const FEM={капля:1,гусеница:1,муха:1,рыба:1,звезда:1,спирилла:1,губка:1,грибница:1,пасть:1};
