@@ -50,6 +50,21 @@ select{font:inherit;font-size:14px;color:var(--txt);background:var(--panel2);bor
 #jokRow .jr{display:inline-flex;gap:6px;pointer-events:auto}
 #jokRow .jk{position:relative;width:64px;height:58px;padding:4px;background:#fff;border:1.5px solid #14112B;border-radius:10px;box-shadow:0 3px 0 #9CB8DA;font:600 11px/1.15 Onest,sans-serif;color:#14112B;overflow:hidden;display:flex;align-items:center;justify-content:center;text-align:center}
 #jokRow .jk.act{background:#F1F4FA}
+/* рука */
+#jokRow .jk{width:58px;height:34px;font-size:10px;padding:2px 3px;border-radius:8px}
+#jokRow .jk i{height:4px}
+#jokRow .jp{margin-top:3px;font-size:11px}
+#jokRow .hd{display:inline-flex;gap:5px;align-items:flex-end;margin-top:8px;pointer-events:auto}
+#jokRow .en{font:12px/1.1 Onest,sans-serif;background:#fff;border:1.5px solid #14112B;border-radius:10px;padding:6px 7px;align-self:center}
+#jokRow .en b{display:block;font-size:20px;color:#2F6BFF}
+#jokRow .hc{position:relative;width:66px;height:88px;padding:23px 4px 4px;border:1.5px solid #14112B;border-radius:10px;box-shadow:0 3px 0 #9CB8DA;font:600 11px/1.15 Onest,sans-serif;color:#14112B;display:flex;flex-direction:column;align-items:center;text-align:center;gap:3px;transition:none;overflow:hidden;letter-spacing:-.2px}
+#jokRow .hc span{font-weight:400;font-size:9.5px;line-height:1.1;color:#3B3F63}
+#jokRow .hc s{position:absolute;left:4px;top:4px;width:17px;height:17px;border-radius:50%;background:#14112B;color:#fff;text-decoration:none;font-size:11px;line-height:17px}
+.c-r{background:#FFD9D2}.c-b{background:#D6E8FF}.c-g{background:#EAF4FF}.c-y{background:#FFF0A8}
+#jokRow .hc.no{opacity:.45}
+#jokRow .hc.sel{transform:translateY(-10px);border-width:2.5px;box-shadow:0 5px 0 #E0263C}
+#chron .dkl{display:flex;flex-wrap:wrap;gap:5px}#chron .dkc{padding:4px 8px;font-size:13px;border:1.5px solid #14112B}#chron .dkc span{opacity:.5}
+#jokRow{bottom:calc(env(safe-area-inset-bottom) + 72px)}
 #jokRow .jk.em{background:none;border:1.5px dashed #7F9CC4;box-shadow:none}
 #jokRow .jk i{position:absolute;left:0;bottom:0;height:5px;background:#2F6BFF}
 #jokRow .jk.rdy{background:#FFE14D}
@@ -563,7 +578,7 @@ const JOK=[['spikes','Частокол','в начале боя на твоей 
 const FLK=[['sol','прилив: три шипа перед твоим отрядом'],['tea','споры: все враги заражены и слабеют'],['broth','бульон: отряд лечится'],['quick','жжёнка: враги оглушены на три секунды'],['ash','зола: твой отряд ускоряется на восемь секунд'],['meal','костная мука: каждый враг теряет четверть сил']];
 const RUNLV=8,runJ=k=>jc(k)>0,rnd1=A=>A[Math.floor(Math.random()*A.length)];
 function runMul(a,v){const r=S.run,pl=(r&&r.pl)||{};let m=6;if(a.tm===0){m*=1+.2*(pl[nfSp(a)]||0);if(r&&r.rage>0)m*=2;if(nfSp(a)==='p'){if(runJ('pack'))m*=1+.3*jc('pack')*r.team.filter(q=>q!==a&&q.e>0&&nfSp(q)==='p').length;if(r.syn&&r.syn.p)m*=1.15}if(runJ('vamp'))a.e+=.012*jc('vamp')}
- if(v.tm===0){m/=(1+.12*(pl[nfSp(v)]||0))*(v.tuf||1);if(runJ('shell'))m*=Math.pow(.75,jc('shell'));if(runJ('thorns'))a.e-=.012*jc('thorns')}if(a.tm===1)m*=(.34+.14*(r?r.lvl:1))*(r&&r.route&&r.route.elite?1.2:1);return m}
+ if(v.tm===0){m/=(1+.12*(pl[nfSp(v)]||0))*(v.tuf||1);if(v.shT>0)m*=.5;if(runJ('shell'))m*=Math.pow(.75,jc('shell'));if(runJ('thorns'))a.e-=.012*jc('thorns')}if(a.tm===1)m*=(.34+.14*(r?r.lvl:1))*(r&&r.route&&r.route.elite?1.2:1);return m}
 function mkCre(kind,st,tm){const G=GEN.fresh();G.pre=kind;for(let i=0;i<4;i++)GEN.mutate(G);delete G.pre;const L2=newLin(),a=newAm({e:1.2,G,hue:L2.hue,lin:L2.lin,gn:{fear:.3,soc:.5,rep:.5},pop:1,tm,age:60});setSt(a,st);return a}
 function setSt(a,st){a.g=st<=2?.5:1;if(st>=4){a.G.br=1;a.G.bl=st-3}else{delete a.G.br;delete a.G.bl}a.G.ver=(a.G.ver||0)+1}
 function runDish(){return S.dishes.find(d=>d.battle)}
@@ -580,14 +595,14 @@ function runRollAnim(idx){if(rollTm){clearInterval(rollTm);rollTm=null}const K3=
 function runRollGo(){const r=S.run;if(!r||r.st!=='roll')return;delete r.spins;delete r.hold;runLevel();chron.hidden=true;closeCard();snd.evo();ui()}
 // подготовка: бой не идёт, пока игрок не нажмёт «в бой»; своих можно расставить на левой половине
 function runFocus(v){const r=S.run;r.foc=r.foc===v.id?0:v.id;v.pop=.5;snd.plop();runHudUp()}
-function runFight(){const r=S.run,d=runDish();if(!r||r.st!=='prep'||!d)return;r.st='fight';d.bT=0;closeCard();snd.evo();ui()}
+function runFight(){const r=S.run,d=runDish();if(!r||r.st!=='prep'||!d)return;r.st='fight';d.bT=0;handDeal();closeCard();snd.evo();ui()}
 // полоска пути: пройденные чаши, текущая, последняя со звездой
 function runPath(){const r=S.run;if(!r)return'';const done=r.st==='pick'||r.st==='route'||r.st==='win'?r.lvl:r.lvl-1,cur=r.st==='route'?r.lvl+1:r.st==='pick'||r.st==='win'?0:r.lvl;let h='<div class="rp">';for(let i=1;i<=RUNLV;i++)h+='<i class="'+(i<=done?'d':i===cur?'c':'')+'">'+(i===RUNLV?'★':i)+'</i>';return h+'</div>'}
 function runHudUp(){jokRowUp();const el=document.getElementById('runHud'),r=S.run,d=r&&runDish(),on=!!(d&&S.focus===S.dishes.indexOf(d)&&(r.st==='prep'||r.st==='fight'));el.hidden=!on;if(!on)return;let me=0,en=0;for(const a of d.ams){if(a.gone||a.e<=0)continue;if(a.tm===0)me++;else en++}d.cK=me+':'+en;
- el.innerHTML=runPath()+'<div class="g">'+(r.st==='prep'?'<b>Расставь своих слева и жми «в бой»</b><br>тап по существу — кто это и чем бьёт':'<b>Победи всех чужих</b> · твоих '+me+' · чужих '+en+'<br>тап по чужому — весь отряд бьёт его')+'</div>'}
+ el.innerHTML=runPath()+'<div class="g">'+(r.st==='prep'?'<b>Расставь своих слева и жми «в бой»</b><br>тап по существу — кто это и чем бьёт':(r.sel!=null&&r.hand&&r.hand[r.sel]?'<b>Тапни в чаше, куда сыграть «'+btlOf(r.hand[r.sel])[1]+'»</b><br>тап по карте ещё раз — отмена':'<b>Победи всех чужих</b> · твоих '+me+' · чужих '+en+'<br>тап по чужому — цель, карты внизу — приёмы'))+'</div>'}
 function runLevel(){const r=S.run,d=runDish(),k=r.lvl,rt=r.route||{},boss=k>=RUNLV;d.ams=[];d.food=[];d.corpses=[];d.slime=[];d.mines=[];d.walls=[];d.loot=[];d.marks=[];d.scene=null;d.bT=0;d.tm=rt.tm||d.tm;d.twin=runJ('twin')?1:0;for(const f of['bloom','dryT','sporeT','rutT','limeT'])d[f]=0;
  r.team=r.team.filter(a=>a.e>0&&!a.gone);const syn=r.syn=runSyn(r.team);r.team.forEach((a,i)=>{a.tm=0;{const m=r.team.length;a.x=-125+(i%2)*45;a.y=m>1?-100+i*210/(m-1):0}a.e=Math.max(a.e,thr(a)*(runJ('rest')?1.3:.9))+(syn.all?.3:0)+(d.tm==='rich'?.2:0);a.stun=0;a.hitT=0;a.fmT=R(1,2);a.inT=0;a.gone=0;a.held=false;a.sboost=0;d.ams.push(a)});
- const n=boss?3:Math.min(4,2+Math.floor(k/3)),st=Math.min(5,2+Math.floor(k*.55))+(rt.elite?1:0);for(let i=0;i<n;i++){const kind=rt.bias&&Math.random()<.75?rt.bias:rnd1(GEN.KINDS),a=mkCre(kind,boss?(i?4:6):Math.min(6,Math.max(3,st-(i%2))),1);a.x=125-(i%2)*45;a.y=n>1?-100+i*210/(n-1):0;a._f=-1;a.fmT=R(1.5,2.5);a.e=Math.min(1.3,.65+.09*k)*(k<=2?.75:1)+(d.tm==='rich'?.2:0);if((k>=5&&Math.random()<.3)||rt.elite)a.rare=rnd1(RK);if(runJ('rain')||syn.f){a.inT=syn.f&&runJ('rain')?16:10;a.inL=r.team[0]?r.team[0].lin:0;a.inH=340}d.ams.push(a)}
+ const n=boss?4:Math.min(5,2+Math.floor(k/2)),st=Math.min(5,2+Math.floor(k*.55))+(rt.elite?1:0);for(let i=0;i<n;i++){const kind=rt.bias&&Math.random()<.75?rt.bias:rnd1(GEN.KINDS),a=mkCre(kind,boss?(i?4:6):Math.min(6,Math.max(3,st-(i%2))),1);a.x=125-(i%2)*45;a.y=n>1?-100+i*210/(n-1):0;a._f=-1;a.fmT=R(1.5,2.5);a.e=Math.min(1.3,.65+.09*k)*(k<=2?.75:1)+(d.tm==='rich'?.2:0);if((k>=5&&Math.random()<.3)||rt.elite)a.rare=rnd1(RK);if(runJ('rain')||syn.f){a.inT=syn.f&&runJ('rain')?16:10;a.inL=r.team[0]?r.team[0].lin:0;a.inH=340}d.ams.push(a)}
  if(runJ('spikes'))for(const y of[-70,0,70])d.walls.push({x:-40,y,hp:1,t:0,lin:-1});if(syn.g)for(const y of[-35,35])d.walls.push({x:-20,y,hp:1,t:0,lin:-1});r.st='prep'}
 function runFlask(k){const r=S.run,d=runDish();if(!r||r.st!=='fight'||!((r.fl[k]||0)>0))return;r.fl[k]--;const di=S.dishes.indexOf(d),mine=d.ams.filter(a=>a.tm===0&&a.e>0),foe=d.ams.filter(a=>a.tm===1&&a.e>0);let cx=0,cy=0;for(const a of mine){cx+=a.x;cy+=a.y}cx/=mine.length||1;cy/=mine.length||1;
  if(k==='sol')for(const o of[-40,0,40]){const q=clampXY(cx+45,cy+o,DR*.8);d.walls.push({x:q[0],y:q[1],hp:1,t:0,lin:-1})}
@@ -597,9 +612,9 @@ function runFlask(k){const r=S.run,d=runDish();if(!r||r.st!=='fight'||!((r.fl[k]
  else if(k==='ash')for(const a of mine){a.sboost=8;a.pop=.5}
  else if(k==='meal')for(const a of foe){a.e*=.75;a.pop=.6}
  vfx(di,'ring',k==='sol'||k==='broth'||k==='ash'?cx:60,cy,{r:22,h:k==='tea'?340:k==='broth'?50:210});snd.plop();ui()}
-function runTick(d,di,dt){const r=S.run;if(!r||r.st!=='fight')return;d.bT+=dt;for(const a of d.ams){if(a.y>DR*.66)a.y=DR*.66;if(a.y<-DR*.56)a.y=-DR*.56;if(a.x>DR*.8)a.x=DR*.8;if(a.x<-DR*.8)a.x=-DR*.8} /* крупные спрайты не вылезают за край чаши */if(r.foc&&!d.ams.some(v=>v.id===r.foc&&v.e>0&&!v.gone))r.foc=0;if(r.rage>0)r.rage-=dt;r._ju=(r._ju||0)+dt;if(r._ju>.3){r._ju=0;jokRowUp()}if(r.jl)r.jl.forEach((k,i)=>{const j=jokOf(k);if(j&&j[4]&&r.chg[i]<1){r.chg[i]=Math.min(1,r.chg[i]+dt/14);if(r.chg[i]>=1){snd.plop();jokRowUp()}}}); /* активные джокеры копят заряд и сами по себе, медленно */let me=0,en=0;for(const a of d.ams){if(a.gone||a.e<=0)continue;if(a.tm===0)me++;else en++}if(d.cK!==me+':'+en)runHudUp();
+function runTick(d,di,dt){const r=S.run;if(!r||r.st!=='fight')return;d.bT+=dt;for(const a of d.ams){if(a.y>DR*.66)a.y=DR*.66;if(a.y<-DR*.56)a.y=-DR*.56;if(a.x>DR*.8)a.x=DR*.8;if(a.x<-DR*.8)a.x=-DR*.8} /* крупные спрайты не вылезают за край чаши */if(r.foc&&!d.ams.some(v=>v.id===r.foc&&v.e>0&&!v.gone))r.foc=0;if(r.rage>0)r.rage-=dt;r.en=Math.min(ENMAX,(r.en||0)+dt/2.5);for(const a of d.ams)if(a.shT>0)a.shT-=dt;r._ju=(r._ju||0)+dt;if(r._ju>.3){r._ju=0;jokRowUp()}if(r.jl)r.jl.forEach((k,i)=>{const j=jokOf(k);if(j&&j[4]&&r.chg[i]<1){r.chg[i]=Math.min(1,r.chg[i]+dt/14);if(r.chg[i]>=1){snd.plop();jokRowUp()}}}); /* активные джокеры копят заряд и сами по себе, медленно */let me=0,en=0;for(const a of d.ams){if(a.gone||a.e<=0)continue;if(a.tm===0)me++;else en++}if(d.cK!==me+':'+en)runHudUp();
  if(d.bT>(d.tm==='harsh'?40:60))for(const a of d.ams)a.e-=dt*(a.tm?.05:.025)*(1+Math.max(0,d.bT-70)/25); // затянувшийся бой: чаша пересыхает, слабеют все, чужие быстрее
- if(!en&&me){r.st='pick';r.team=d.ams.filter(a=>a.tm===0&&a.e>0&&!a.gone);for(const a of r.team)a.e=Math.min(thr(a)*1.2,a.e+.4);if(runJ('stock')){const f=rnd1(FLK)[0];r.fl[f]=(r.fl[f]||0)+1}
+ if(!en&&me){r.st='pick';r.hand=null;r.sel=null;r.team=d.ams.filter(a=>a.tm===0&&a.e>0&&!a.gone&&!a.tmp);for(const a of r.team)a.e=Math.min(thr(a)*1.2,a.e+.4);if(runJ('stock')){const f=rnd1(FLK)[0];r.fl[f]=(r.fl[f]||0)+1}
   const RS=S.rs=S.rs||{n:0,best:0,wins:0};RS.best=Math.max(RS.best,r.lvl);r.rage=0;if(r.lvl<RUNLV)runWin();if(r.lvl>=RUNLV){r.st='win';RS.n++;RS.wins++;for(const k of BASE)gain(k,10);gain('elix',1);trophy('run',di)}setTimeout(()=>{if(S.run&&S.run.st!=='fight')runShow()},900);ui()}
  else if(!me){r.st='over';const RS=S.rs=S.rs||{n:0,best:0,wins:0};RS.n++;RS.best=Math.max(RS.best,r.lvl-1);for(const k of BASE)gain(k,2*(r.lvl-1));setTimeout(()=>{if(S.run&&S.run.st!=='fight')runShow()},900);ui()}}
 function runPicks(){const r=S.run,T=r.team,o=[],nm=a=>'«'+NFM[nfKey(a)][0]+'»',elite=r.route&&r.route.elite;
@@ -623,6 +638,36 @@ function runShow(){const r=S.run,RS=S.rs||{n:0,best:0,wins:0};if(!r){chronIn.inn
  else if(r.st==='route'){const Rt=r.routes||runRoutes(),KB={sponge:'больше губок',hunter:'больше пастей',fungus:'больше грибницы'};chronIn.innerHTML=`<h2>Куда дальше</h2>${runPath()}${runTeamHtml()}<p><b>Следующая чаша, ${r.lvl+1} из ${RUNLV}:</b></p>${Rt.map((q,i)=>`<div class="rr"><span class="rt"><b>${q.boss?'Последняя чаша: вершина рода с охраной':TEMPER[q.tm].n[0].toUpperCase()+TEMPER[q.tm].n.slice(1)+' чаша'+(q.elite?' · опасная':'')}</b><br><span class="t">${q.boss?'среда: '+TEMPER[q.tm].n:(q.bias?KB[q.bias]:'смешанный отряд')+(q.elite?'; враги сильнее и с мутациями, зато среди наград точно будет джокер':'')}${q.tm==='harsh'?'; чаша пересыхает раньше':q.tm==='rich'?'; все выносливее':q.tm==='lime'?'; шипы растут сами':q.tm==='spore'?'; зараза держится дольше':''}</span></span><span class="rb"><button data-run="g${i}">идти</button></span></div>`).join('')}`;chron.hidden=false}
  else if(r.st==='win'||r.st==='over'){chronIn.innerHTML=`<h2>${r.st==='win'?'Все чаши взяты':'Отряд пал в чаше '+r.lvl}</h2><p>${r.st==='win'?'В лабораторию ушло по десять штук сырья и эликсир.':'В лабораторию ушло по '+2*(r.lvl-1)+' штук сырья за взятые чаши.'} Забегов: ${RS.n}, лучший результат: чаша ${RS.best}.</p>${runPath()}<p style="text-align:center"><button data-run="x">в лабораторию</button> <button data-run="n">новый забег</button></p>`;chron.hidden=false}
  else{chronIn.innerHTML=`<h2>Забег: чаша ${r.lvl} из ${RUNLV}</h2>${runPath()}${runTeamHtml(1)}<p class="t">${r.st==='prep'?'Бой начнётся, когда нажмёшь «в бой». До этого своих можно перетащить по левой половине чаши. ':''}Чужие тёмные, с зубчатыми полосами и жёлтыми злыми глазами; твои светлые. Полоска под существом — его силы.</p><p style="text-align:center"><button id="chronOk">смотреть</button> <button data-run="x">бросить забег</button></p>`;chron.hidden=false}}
+// ===== Рука приёмов: колода забега, в бою 4 карты в руке, сок копится, карта играется тапом (или тапом и точкой в чаше) =====
+// [ключ, имя, коротко, цена в соке, нужна ли точка в чаше, цвет]
+const BTL=[['spike','Шип','шип в точку',1,1,'g'],['acid','Кислота','урон врагам в точке',2,1,'r'],['net','Сеть','оглушить врагов в точке',2,1,'r'],
+ ['spore','Споры','заразить и замедлить врагов',2,1,'r'],['feed','Подкормка','лечит своих в точке',1,1,'b'],['guard','Щит','свои в точке держат удар',2,1,'b'],
+ ['dash','Рывок','отряд быстрее 5 с',1,0,'y'],['frenzy','Гон','отряд бьёт вдвое 4 с',3,0,'y'],['idea','Озарение','взять ещё две карты',0,0,'y'],['drop','Капля','временный боец в точке',3,1,'b']];
+const btlOf=k=>BTL.find(b=>b[0]===k),HAND=4,ENMAX=10,BTLD={spike:'ставит известковый шип туда, куда тапнешь',acid:'враги в круге теряют силы',net:'враги в круге оглушены на 2,5 с',spore:'враги в круге заражены и медленнее',feed:'твои в круге лечатся',guard:'твои в круге 6 с получают вдвое меньше урона',dash:'весь отряд 5 с движется и бьёт быстрее',frenzy:'весь отряд 4 с бьёт вдвое сильнее',idea:'бесплатно: ещё две карты в руку',drop:'в точке появляется капля твоего рода; после боя уходит'};
+const BTL0=['spike','spike','acid','net','feed','dash','spore','idea'];
+function shuf(A){for(let i=A.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[A[i],A[j]]=[A[j],A[i]]}return A}
+function handDeal(){const r=S.run;r.dk=r.dk||BTL0.slice();r.pile=shuf(r.dk.slice());r.disc=[];r.hand=[];r.en=3;r.sel=null;handDraw(HAND)}
+function handDraw(n){const r=S.run;for(let i=0;i<n&&r.hand.length<HAND+2;i++){if(!r.pile.length){if(!r.disc.length)break;r.pile=shuf(r.disc);r.disc=[]}r.hand.push(r.pile.pop())}}
+function handTap(i){const r=S.run;if(!r||r.st!=='fight'||!r.hand)return;const k=r.hand[i],b=btlOf(k);if(!b)return;
+ if(r.en<b[3]){toast('мало сока: нужно '+b[3]);snd.ui();return}
+ if(b[4]){r.sel=r.sel===i?null:i;snd.ui();jokRowUp();runHudUp();return}handPlay(i,0,0)}
+function handPlay(i,x,y){const r=S.run,d=runDish();if(!r||!d||r.st!=='fight')return;const k=r.hand[i],b=btlOf(k);if(!b||r.en<b[3])return;r.en-=b[3];r.hand.splice(i,1);r.disc.push(k);r.sel=null;
+ const di=S.dishes.indexOf(d),foes=d.ams.filter(a=>a.tm===1&&a.e>0&&!a.gone),mine=d.ams.filter(a=>a.tm===0&&a.e>0&&!a.gone),near=(L0,R0)=>L0.filter(a=>Math.hypot(a.x-x,a.y-y)<R0);
+ if(k==='spike')d.walls.push({x,y,hp:1,t:0,lin:-1});
+ else if(k==='acid'){for(const a of near(foes,62)){a.e-=.2/(a.tuf||1);a.pop=.6}vfx(di,'goo',x,y,{r:40,c:'#9BD23C'});vfx(di,'ring',x,y,{r:62,h:90})}
+ else if(k==='net'){for(const a of near(foes,72)){a.stun=Math.max(a.stun||0,2.5);a.pop=.5}vfx(di,'ring',x,y,{r:72,h:210})}
+ else if(k==='spore'){for(const a of near(foes,80)){a.inT=10;a.inL=mine[0]?mine[0].lin:0;a.inH=340;a.nslow=Math.max(a.nslow||0,5);a.pop=.5}vfx(di,'puff',x,y,{r:50,c:'#F06BB0'});vfx(di,'ring',x,y,{r:80,h:330})}
+ else if(k==='feed'){for(const a of near(mine,85)){a.e=Math.min(thr(a)*1.2,a.e+thr(a)*.3);a.pop=.5}vfx(di,'ring',x,y,{r:85,h:120})}
+ else if(k==='guard'){for(const a of near(mine,85)){a.shT=6;a.pop=.5}vfx(di,'ring',x,y,{r:85,h:210})}
+ else if(k==='dash')for(const a of mine){a.sboost=Math.max(a.sboost||0,5);a.pop=.4}
+ else if(k==='frenzy'){r.rage=Math.max(r.rage||0,4);for(const a of mine){a.pop=.6;vfx(di,'ring',a.x,a.y,{r:rad(a)*1.6,h:5})}}
+ else if(k==='idea')handDraw(2);
+ else if(k==='drop'&&d.ams.length<MAXA){const src=rnd1(mine.length?mine:r.team);const c=mkCre(src?KS[nfSp(src)]:'sponge',2,0);c.x=x;c.y=y;c.tmp=1;c.e=.7;c.pop=1.2;d.ams.push(c);vfx(di,'ring',x,y,{r:30,h:200})}
+ handDraw(1);snd.evo();jokRowUp();runHudUp()}
+function handHtml(){const r=S.run;
+ if(r.st!=='fight'||!r.hand)return`<div class="hd"><span class="en">колода: ${(r.dk||BTL0).length} приёмов · в бою раздадут ${HAND}</span></div>`;
+ return`<div class="hd"><span class="en" title="сок: копится сам">сок <b>${Math.floor(r.en)}</b></span>${r.hand.map((k,i)=>{const b=btlOf(k),ok=r.en>=b[3];return`<button class="hc c-${b[5]}${ok?'':' no'}${r.sel===i?' sel':''}" data-hc="${i}"><s>${b[3]}</s><b>${b[1]}</b><span>${b[2]}</span></button>`}).join('')}</div>`}
+
 // ===== Балатро в забеге: гены (деньги забега), лавка, наборы, джокеры в ряд, таро, планеты =====
 // джокеры: [ключ, имя, что делает, цена, заряд (сколько ударов отряда нужно; 0 — постоянный)]
 const JOKX={spikes:4,pack:6,rain:5,broth:5,twin:6,haste:7,shell:6,greed:5,mutagen:5,vamp:6,thorns:5,big:5,stock:4,slow:6,rest:4,scout:3};
@@ -642,20 +687,21 @@ const KS={g:'sponge',p:'hunter',f:'fungus'},KN2={g:'губка',p:'пасть',f
 const TAR=[['tower','Башня','существо вырастает на ступень, форма случайна',1],['star','Звезда','существо получает случайную редкую мутацию',1],['wheel','Колесо','существо становится другим родом той же ступени',1],
  ['death','Смерть','существо становится копией самого сильного другого в отряде',1],['chariot','Колесница','существо навсегда держит удар в полтора раза лучше',1],['lovers','Влюблённые','в отряд приходит капля того же рода, третья ступень',1],
  ['hanged','Повешенный','существо уходит из отряда, за него 8 генов',1],['hermit','Отшельник','гены удваиваются (не больше +12)',0],['emperor','Император','два случайных реагента',0],['fool','Шут','случайный джокер, если есть место',0]];
-const tarOf=k=>TAR.find(t=>t[0]===k),PACKS={cre:['Набор капель','одно существо из трёх',4],tar:['Набор таро','одна карта таро из трёх',4],pla:['Набор планет','одна планета из трёх',4],jok:['Набор джокеров','один джокер из двух',6]};
+const tarOf=k=>TAR.find(t=>t[0]===k),PACKS={cre:['Набор капель','одно существо из трёх',4],tar:['Набор таро','одна карта таро из трёх',4],pla:['Набор планет','одна планета из трёх',4],jok:['Набор джокеров','один джокер из двух',6],btl:['Набор приёмов','один приём в колоду из трёх',4]};
 function runCardOf(k){const r=S.run;
  if(k==='jok'){const j=rnd1(JOK.filter(q=>!r.jl.includes(q[0])||q[0]==='mirror'));return{t:'jok',j:j[0],c:j[3]}}
  if(k==='tar'){const t=rnd1(TAR);return{t:'tar',k:t[0],c:3}}
+ if(k==='btl'){const b=rnd1(BTL.filter(q=>q[0]!=='idea'||Math.random()<.5));return{t:'btl',k:b[0],c:3}}
  if(k==='pla'){const p=Math.random()<.12?PLAN[3]:rnd1(PLAN.slice(0,3));return{t:'pla',k:p[0],c:p[0]==='all'?6:3}}
  const kind=rnd1(GEN.KINDS),a=mkCre(kind,runJ('big')?4:3,0);return{t:'cre',a,c:5}}
-function cardName(o){if(o.t==='jok')return'Джокер «'+jokOf(o.j)[1]+'»';if(o.t==='tar')return'Таро «'+tarOf(o.k)[1]+'»';if(o.t==='pla')return'Планета «'+PLAN.find(p=>p[0]===o.k)[1]+'»';if(o.t==='cre')return'«'+NFM[nfKey(o.a)][0]+'» в отряд';return''}
-function cardDesc(o){if(o.t==='jok'){const j=jokOf(o.j);return j[2]+(j[4]?' · активный':'')}if(o.t==='tar')return tarOf(o.k)[2];if(o.t==='pla')return PLAN.find(p=>p[0]===o.k)[2];if(o.t==='cre')return KN2[nfSp(o.a)]+', ступень '+stageOf(o.a)+' · '+NFM[nfKey(o.a)][5];return''}
-function cardIcon(o){return o.t==='cre'?`<img src="${atlasIcon(nfKey(o.a),true)}" alt="" class="ci">`:`<span class="ck ck-${o.t}">${o.t==='jok'?'Дж':o.t==='tar'?'Т':o.t==='pla'?'◐':''}</span>`}
+function cardName(o){if(o.t==='jok')return'Джокер «'+jokOf(o.j)[1]+'»';if(o.t==='tar')return'Таро «'+tarOf(o.k)[1]+'»';if(o.t==='pla')return'Планета «'+PLAN.find(p=>p[0]===o.k)[1]+'»';if(o.t==='cre')return'«'+NFM[nfKey(o.a)][0]+'» в отряд';if(o.t==='btl')return'Приём «'+btlOf(o.k)[1]+'»';return''}
+function cardDesc(o){if(o.t==='jok'){const j=jokOf(o.j);return j[2]+(j[4]?' · активный':'')}if(o.t==='tar')return tarOf(o.k)[2];if(o.t==='pla')return PLAN.find(p=>p[0]===o.k)[2];if(o.t==='cre')return KN2[nfSp(o.a)]+', ступень '+stageOf(o.a)+' · '+NFM[nfKey(o.a)][5];if(o.t==='btl')return'в колоду: '+BTLD[o.k]+' · сок '+btlOf(o.k)[3];return''}
+function cardIcon(o){return o.t==='cre'?`<img src="${atlasIcon(nfKey(o.a),true)}" alt="" class="ci">`:`<span class="ck ck-${o.t}">${o.t==='jok'?'Дж':o.t==='tar'?'Т':o.t==='pla'?'◐':o.t==='btl'?btlOf(o.k)[3]:''}</span>`}
 // после победы: гены и лавка
 function runWin(){const r=S.run,d=runDish(),alive=r.team.length,rt=r.route||{},base=rt.elite?6:4,intr=Math.min(jc('bank')?8:5,Math.floor((r.cash||0)/5));
  r.earn=[['за чашу',base],['за выживших',alive],['проценты (1 за каждые 5 генов)',intr]];r.cash=(r.cash||0)+base+alive+intr;runShopNew(!!rt.elite);r.st='shop'}
 function runShopNew(elite){const r=S.run,n=2+jc('greed'),it=[];if(elite)it.push(runCardOf('jok'));
- while(it.length<n){const x=Math.random();it.push(runCardOf(x<.38?'jok':x<.62?'tar':x<.82?'pla':'cre'))}
+ while(it.length<n){const x=Math.random();it.push(runCardOf(x<.3?'jok':x<.5?'btl':x<.68?'tar':x<.85?'pla':'cre'))}
  const pk=Object.keys(PACKS),p1=rnd1(pk);let p2=rnd1(pk);while(p2===p1)p2=rnd1(pk);r.shop={it,pk:[{k:p1},{k:p2}],rr:2};r.pack=null;r.tarT=null}
 function runCash(c){const r=S.run;if((r.cash||0)<c){toast('не хватает генов');snd.ui();return false}r.cash-=c;return true}
 // взять карту (купленную или из набора)
@@ -663,6 +709,7 @@ function runTake(o){const r=S.run;
  if(o.t==='jok'){if(r.jl.length>=JMAX){toast('ряд джокеров полон: продай одного');return false}r.jl.push(o.j);r.chg.push(0)}
  else if(o.t==='pla'){for(const s of o.k==='all'?['g','p','f']:[o.k])r.pl[s]=(r.pl[s]||0)+1}
  else if(o.t==='cre'){if(r.team.length>=4){toast('в отряде уже четверо');return false}r.team.push(o.a)}
+ else if(o.t==='btl'){(r.dk=r.dk||BTL0.slice()).push(o.k)}
  else if(o.t==='tar'){const t=tarOf(o.k);if(t[3]){if(!r.team.length)return false;r.tarT=o.k}else runTarot(o.k,null)}
  snd.evo();return true}
 function runTarot(k,a){const r=S.run,i=a?r.team.indexOf(a):-1;
@@ -682,9 +729,10 @@ function runShopAct(v){const r=S.run;if(!r)return;const sh=r.shop,c=v[0],n=+v.sl
  if(r.pack){if(c==='o'){const o=r.pack.o[n];if(o&&runTake(o))r.pack=null}else if(c==='q')r.pack=null;runShow();ui();return}
  if(c==='b'){const o=sh.it[n];if(o&&!o.sold&&(r.cash||0)>=o.c&&(o.t!=='jok'||r.jl.length<JMAX)&&(o.t!=='cre'||r.team.length<4)){if(runCash(o.c)&&runTake(o))o.sold=1}else if(o&&!o.sold)toast(r.cash<o.c?'не хватает генов':o.t==='jok'?'ряд джокеров полон: продай одного':'в отряде уже четверо')}
  else if(c==='p'){const p=sh.pk[n];if(p&&!p.sold&&runCash(PACKS[p.k][2])){p.sold=1;const m=p.k==='jok'?2:3,o=[];for(let i=0;i<m;i++)o.push(runCardOf(p.k));r.pack={k:p.k,o};snd.evo()}}
- else if(c==='r'){if(runCash(sh.rr)){const keep=sh.it.length;sh.it=[];while(sh.it.length<keep){const x=Math.random();sh.it.push(runCardOf(x<.38?'jok':x<.62?'tar':x<.82?'pla':'cre'))}sh.rr++;snd.ui()}}
+ else if(c==='r'){if(runCash(sh.rr)){const keep=sh.it.length;sh.it=[];while(sh.it.length<keep){const x=Math.random();sh.it.push(runCardOf(x<.3?'jok':x<.5?'btl':x<.68?'tar':x<.85?'pla':'cre'))}sh.rr++;snd.ui()}}
  else if(c==='s'){const k=r.jl[n];if(k){r.jl.splice(n,1);r.chg.splice(n,1);r.cash+=Math.max(1,Math.floor(jokOf(k)[3]/2));snd.ui()}}
  else if(c==='l'||c==='m'){const j=c==='l'?n-1:n+1;if(j>=0&&j<r.jl.length){[r.jl[n],r.jl[j]]=[r.jl[j],r.jl[n]];[r.chg[n],r.chg[j]]=[r.chg[j],r.chg[n]]}}
+ else if(c==='d'){const dk=r.dk=r.dk||BTL0.slice();if(dk.length>5&&dk[n]&&runCash(2))dk.splice(n,1);else if(dk.length<=5)toast('в колоде должно остаться хотя бы пять')}
  else if(c==='g'){r.shop=null;r.st='route';runRoutes()}
  runShow();ui()}
 function runJokHtml(edit){const r=S.run;if(!r.jl.length)return'<p class="t">Джокеров пока нет. Их ряд стоит под чашей во время боя и срабатывает слева направо.</p>';
@@ -698,6 +746,7 @@ function runShopHtml(){const r=S.run,sh=r.shop;
  <p><b>Наборы</b></p>${sh.pk.map((p,i)=>{const P=PACKS[p.k];return`<div class="rr${p.sold?' sold':''}"><span class="ck ck-pack">✦</span><span class="rt"><b>${P[0]}</b><br><span class="t">${P[1]}</span></span><span class="rb">${p.sold?'открыт':`<button data-sh="p${i}">${P[2]} генов</button>`}</span></div>`}).join('')}
  <p style="text-align:center"><button data-sh="r0">обновить лавку · ${sh.rr} гена</button></p>
  <p><b>Твои джокеры</b> <span class="t">${r.jl.length} из ${JMAX}, срабатывают слева направо</span></p>${runJokHtml(true)}${runPlHtml()}
+ <p><b>Колода приёмов</b> <span class="t">${(r.dk||BTL0).length} карт · убрать карту — 2 гена</span></p><div class="dkl">${(r.dk||BTL0).map((k,i)=>`<button data-sh="d${i}" class="dkc c-${btlOf(k)[5]}">${btlOf(k)[1]} <span>×</span></button>`).join('')}</div>
  <p class="t"><b>Отряд:</b> ${r.team.map(a=>NFM[nfKey(a)][0]+' ('+stageOf(a)+(a.rare?', ★':'')+')').join(' · ')}</p>
  <p style="text-align:center"><button data-sh="g0" class="hot">дальше</button></p>`}
 // заряд активных джокеров: каждый удар отряда
@@ -708,11 +757,11 @@ function runJokFire(i){const r=S.run,d=runDish();if(!r||r.st!=='fight'||!d)retur
  if(k==='pulse')for(const a of d.ams)if(a.tm===0&&a.e>0){a.e=Math.min(thr(a)*1.2,a.e+thr(a)*.35*n);a.pop=.6;vfx(di,'ring',a.x,a.y,{r:rad(a)*1.6,h:120})}
  snd.evo();jokRowUp()}
 // ряд джокеров под чашей
-function jokRowUp(){const el=document.getElementById('jokRow');if(!el)return;const r=S.run,d=r&&runDish(),on=!!(d&&S.focus===S.dishes.indexOf(d)&&(r.st==='prep'||r.st==='fight')&&r.jl);el.hidden=!on;if(!on)return;
+function jokRowUp(){const el=document.getElementById('jokRow');if(!el)return;const r=S.run,d=r&&runDish(),on=!!(d&&S.focus===S.dishes.indexOf(d)&&(r.st==='prep'||r.st==='fight')&&r.jl);el.hidden=!on;if(!on)return;if(!on)return;
  const pl=r.pl||{},ps=['g','p','f'].filter(k=>pl[k]).map(k=>KN2[k]+' '+(pl[k]+1)).join(' · ');
- el.innerHTML=`<div class="jr">${r.jl.map((k,i)=>{const j=jokOf(k),q=r.chg[i]||0,rd=j[4]&&q>=1;return`<button class="jk${j[4]?' act':''}${rd?' rdy':''}" data-jk="${i}"><b>${j[1]}</b>${j[4]?`<i style="width:${Math.round(q*100)}%"></i>`:''}</button>`}).join('')}${'<span class="jk em"></span>'.repeat(Math.max(0,JMAX-r.jl.length))}</div>${ps?`<div class="jp">планеты: ${ps}</div>`:''}`}
+ el.innerHTML=`<div class="jr">${r.jl.map((k,i)=>{const j=jokOf(k),q=r.chg[i]||0,rd=j[4]&&q>=1;return`<button class="jk${j[4]?' act':''}${rd?' rdy':''}" data-jk="${i}"><b>${j[1]}</b>${j[4]?`<i style="width:${Math.round(q*100)}%"></i>`:''}</button>`}).join('')}${'<span class="jk em"></span>'.repeat(Math.max(0,JMAX-r.jl.length))}</div>${ps?`<div class="jp">планеты: ${ps}</div>`:''}${handHtml()}`}
 function jokTap(i){const r=S.run;if(!r)return;const k=r.jl[i],j=jokOf(k);if(!j)return;if(j[4]&&r.chg[i]>=1&&r.st==='fight'){runJokFire(i);return}toast(j[1]+': '+j[2]+(j[4]?' (заряд '+Math.round((r.chg[i]||0)*100)+' %)':''))}
-document.addEventListener('click',e=>{const b=e.target.closest('button[data-sh]');if(b){au();snd.ui();runShopAct(b.dataset.sh);return}const jb=e.target.closest('button[data-jk]');if(jb){au();jokTap(+jb.dataset.jk)}});
+document.addEventListener('click',e=>{const b=e.target.closest('button[data-sh]');if(b){au();snd.ui();runShopAct(b.dataset.sh);return}const jb=e.target.closest('button[data-jk]');if(jb){au();jokTap(+jb.dataset.jk);return}const hb=e.target.closest('button[data-hc]');if(hb){au();handTap(+hb.dataset.hc)}});
 
 function upDish(d,di,dt){if(d.battle&&S.run&&S.run.st!=='fight'){spread(d,dt);for(const a of d.ams)if(a.tm===0&&a.x>-25)a.x=-25;return}if(d.battle){runTick(d,di,dt);d.food.length=0;if(d.detr)d.detr.length=0;if(d.loot)d.loot.length=0;d.seed=0} /* в бою еды нет: ни корма, ни крошек от трупов, ни сырья на дне */
  spread(d,dt);if(d.nests&&d.nests.length)d.nests.length=0;if(d.myc&&d.myc.length)d.myc.length=0;if(d.webs&&d.webs.length)d.webs.length=0;nfSeed(d,di,dt);{const c={},n=d.ams.length;for(const a of d.ams){const k=a.G.bent||'-';c[k]=(c[k]||0)+1}for(const a of d.ams)a.cw=n>=6?.72+.95*c[a.G.bent||'-']/n:1}
@@ -974,7 +1023,7 @@ function layout(){const ah=H-TOP-BOT,T=[],lab=26,O=ordOf(),n=O.length,more=n<max
  if(S.focus<0){const gx=14,gy=16;let best=null;for(let c=1;c<=sl;c++){const rows=Math.ceil(sl/c),r=Math.min((W-gx*(c+1))/(2*c),(ah-lab*rows-gy*(rows-1))/(2.16*rows));if(!best||r>best.r+.5)best={c,rows,r}}
   const{c,rows,r}=best,y0=TOP+(ah-(2.16*r*rows+lab*rows+gy*(rows-1)))/2,pos=q=>{const row=Math.floor(q/c),inRow=row===rows-1?sl-row*c:c;return{x:W/2+((q%c)-(inRow-1)/2)*(2*r+gx),y:y0+lab+r+row*(2.16*r+lab+gy)}};
   O.forEach((i,q)=>T[i]=Object.assign(pos(q),{R:r}));if(more)PLUS=Object.assign(pos(n),{R:r*.42})}
- else if(S.dishes[S.focus]&&S.dishes[S.focus].battle){const big=Math.min(W/2-10,(ah-lab-30)/2),y0=TOP+(ah-(lab+2*big))/2; // в бою на экране только боевая чаша: остальные уезжают вниз, за край
+ else if(S.dishes[S.focus]&&S.dishes[S.focus].battle){const big=Math.min(W/2-10,(ah-lab-30-150)/2),y0=TOP+(ah-150-(lab+2*big))/2; // в бою на экране только боевая чаша: остальные уезжают вниз, за край
   for(const i of O)T[i]=i===S.focus?{x:W/2,y:y0+lab+big,R:big}:{x:W/2,y:H+300,R:30}}
  else{const k=n-1+(more?1:0),gap=k>3?12:22,th=Math.min(42,(W-24-(k-1)*gap)/(2*k)),gy=14,big=Math.min(W/2-10,(ah-lab-gy-22-th*2)/2),y0=TOP+(ah-(lab+2*big+gy+22+2*th))/2,tx=j=>W/2+(j-(k-1)/2)*(th*2+gap),ty=y0+lab+2*big+gy+22+th;let j=0;
   for(const i of O){if(i===S.focus)T[i]={x:W/2,y:y0+lab+big,R:big};else{T[i]={x:tx(j),y:ty,R:th};j++}}if(more)PLUS={x:tx(j),y:ty,R:th*.8}}
@@ -1758,6 +1807,7 @@ cv.addEventListener('pointerup',e=>{if(!drag)return;const d=drag;drag=null;const
   if(to!==d.di){F.cells.splice(F.cells.indexOf(d.ce),1);const D=S.dishes[to];D.cells=D.cells||[];if(D.cells.length<36){D.cells.push(d.ce);d.ce.t=0;snd.plop();toast(D.farm?'Колония пересажена на ферму':'В чаше '+dnum(to)+' будет сад')}else{F.cells.push(d.ce);toast('Там уже тесно')}}return}
  if(d.moved&&d.th>=0){const to=thumbAt(px,py,d.th);if(to>=0){const O=ordOf(),i=O.indexOf(d.th),j=O.indexOf(to);O[i]=to;O[j]=d.th;snd.plop();save()}return}
  if(d.moved)return;
+ if(S.run&&S.run.st==='fight'&&S.run.sel!=null&&d.di>=0&&S.dishes[d.di]&&S.dishes[d.di].battle){const q=clampXY(...toLocal(d.di,px,py),DR*.8);handPlay(S.run.sel,q[0],q[1]);return} // выбранный приём играется в точку, куда тапнули
  if(PLUS&&!d.am&&Math.hypot(px-PLUS.x,py-PLUS.y)<PLUS.R+8){buyDish();return}
  if(d.lb>=0&&!d.am){S.focus=d.lb;closeCard();ui();return}
  if(d.am){if(S.dishes[d.di].battle&&d.am.tm===1&&S.run&&S.run.st==='fight'){runFocus(d.am);return}openCard(d.am,d.di);return}
