@@ -22,7 +22,7 @@ canvas{width:100%;height:auto;display:block;border:1px solid #111;border-radius:
 const c=document.getElementById('c'),X1=c.getContext('2d'),X2=document.getElementById('a').getContext('2d'),X3=document.getElementById('b').getContext('2d');let x=X1,small=false;
 const AC='#C9E64A',K='#111',W='#fff';let PK='#F4A3B5',B='#2F8BFF',Bl='#5BA4FF',D='#12357A',O='#FF8A1F',Ol='#FFA54D',M='#6E1423',C='#FF5C8A',Cl='#FF82A6',L='#9B7BFF',Ll='#B39BFF',Y='#FFD92E',G='#A3A3AE',R='#B3262E';
 // чужие в бою: тёмное тело, горячие зубчатые полосы, жёлтые глаза со щелью и злой бровью
-let foe=false;const PAL0=[PK,B,Bl,D,O,Ol,M,C,Cl,L,Ll,Y,G,R],PALF=['#C2255C','#27306B','#39E6FF','#0B0B1E','#5A1620','#FF3B1F','#D4142A','#4A1240','#FF2E93','#3B1A66','#B04DFF','#FFB300','#5A5A66','#FF2E3A'];
+let foe=false;const PAL0=[PK,B,Bl,D,O,Ol,M,C,Cl,L,Ll,Y,G,R],PALF=['#C2255C','#27306B','#3E55B0','#0B0B1E','#5A1620','#8E2A2A','#D4142A','#4A1240','#7E2470','#3B1A66','#5C33A0','#FFB300','#5A5A66','#FF2E3A'];
 function hostile(on){foe=!!on;const P=foe?PALF:PAL0;[PK,B,Bl,D,O,Ol,M,C,Cl,L,Ll,Y,G,R]=P}
 let lw=1.4,S={act:'idle',bob:0,leg:0,atk:0,def:0,shot:0,emit:false},P=null;
 function st(f){x.fillStyle=f;x.fill();x.lineWidth=lw;x.strokeStyle=K;x.lineJoin='round';x.lineCap='round';x.stroke()}
