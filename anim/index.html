@@ -20,16 +20,19 @@ canvas{width:100%;height:auto;display:block;border:1px solid #111;border-radius:
 <canvas id="b" width="1400" height="10000"></canvas>
 </main><script>
 const c=document.getElementById('c'),X1=c.getContext('2d'),X2=document.getElementById('a').getContext('2d'),X3=document.getElementById('b').getContext('2d');let x=X1,small=false;
-const AC='#C9E64A',PK='#F4A3B5',K='#111',W='#fff',B='#2F8BFF',Bl='#5BA4FF',D='#12357A',O='#FF8A1F',Ol='#FFA54D',M='#6E1423',C='#FF5C8A',Cl='#FF82A6',L='#9B7BFF',Ll='#B39BFF',Y='#FFD92E',G='#A3A3AE',R='#B3262E';
+const AC='#C9E64A',K='#111',W='#fff';let PK='#F4A3B5',B='#2F8BFF',Bl='#5BA4FF',D='#12357A',O='#FF8A1F',Ol='#FFA54D',M='#6E1423',C='#FF5C8A',Cl='#FF82A6',L='#9B7BFF',Ll='#B39BFF',Y='#FFD92E',G='#A3A3AE',R='#B3262E';
+// чужие в бою: тёмное тело, горячие зубчатые полосы, жёлтые глаза со щелью и злой бровью
+let foe=false;const PAL0=[PK,B,Bl,D,O,Ol,M,C,Cl,L,Ll,Y,G,R],PALF=['#C2255C','#27306B','#39E6FF','#0B0B1E','#5A1620','#FF3B1F','#D4142A','#4A1240','#FF2E93','#3B1A66','#B04DFF','#FFB300','#5A5A66','#FF2E3A'];
+function hostile(on){foe=!!on;const P=foe?PALF:PAL0;[PK,B,Bl,D,O,Ol,M,C,Cl,L,Ll,Y,G,R]=P}
 let lw=1.4,S={act:'idle',bob:0,leg:0,atk:0,def:0,shot:0,emit:false},P=null;
 function st(f){x.fillStyle=f;x.fill();x.lineWidth=lw;x.strokeStyle=K;x.lineJoin='round';x.lineCap='round';x.stroke()}
-function body(path,f,l,belly){x.save();path();x.fillStyle=f;x.fill();x.clip();if(l){x.fillStyle=l;for(const o of[-26,-6,14]){x.beginPath();x.moveTo(o,-90);x.lineTo(o+9,-90);x.lineTo(o-31,10);x.lineTo(o-40,10);x.fill()}}if(belly){x.fillStyle=W;x.fillRect(-80,belly,160,60)}x.restore();path();x.lineWidth=lw;x.strokeStyle=K;x.lineJoin='round';x.stroke()}
+function body(path,f,l,belly){x.save();path();x.fillStyle=f;x.fill();x.clip();if(l&&foe){x.fillStyle=l;for(const yy of[-64,-40,-16]){x.beginPath();x.moveTo(-80,yy);for(let i=0;i<=16;i++)x.lineTo(-80+i*10,yy+(i%2?-7:0));for(let i=16;i>=0;i--)x.lineTo(-80+i*10,yy+(i%2?0:7)+1);x.closePath();x.fill()}}else if(l){x.fillStyle=l;for(const o of[-26,-6,14]){x.beginPath();x.moveTo(o,-90);x.lineTo(o+9,-90);x.lineTo(o-31,10);x.lineTo(o-40,10);x.fill()}}if(belly){x.fillStyle=W;x.fillRect(-80,belly,160,60)}x.restore();path();x.lineWidth=lw;x.strokeStyle=K;x.lineJoin='round';x.stroke()}
 const dome=(cx,by,w,h)=>()=>{x.beginPath();x.ellipse(cx,by,w/2,h,0,Math.PI,0);x.closePath()};
 const circ=(cx,cy,r)=>()=>{x.beginPath();x.arc(cx,cy,r,0,6.2832)};
 function E(cx,cy,rx,ry,f){x.beginPath();x.ellipse(cx,cy,rx,ry,0,0,6.2832);st(f)}
 function Rc(a,b,w,h,r,f){x.beginPath();x.roundRect(a,b,w,h,r);st(f)}
 function T(p,f){x.beginPath();x.moveTo(p[0],p[1]);x.lineTo(p[2],p[3]);x.lineTo(p[4],p[5]);x.closePath();st(f)}
-function eyes(cx,cy,d,r){r*=1.5;d=Math.max(d,r*1.25);if(small){r*=1.7;d=Math.max(d,r*1.15)}for(const s of[-1,1]){x.beginPath();x.arc(cx+s*d,cy,r,0,6.2832);x.fillStyle=K;x.fill();if(small)continue;x.beginPath();x.arc(cx+s*d-r*.3,cy-r*.3,r*.3,0,6.2832);x.fillStyle=W;x.fill()}}
+function eyes(cx,cy,d,r){r*=1.5;d=Math.max(d,r*1.25);if(small){r*=1.7;d=Math.max(d,r*1.15)}if(foe){for(const s of[-1,1]){const ex=cx+s*d;x.beginPath();x.arc(ex,cy,r*1.15,0,6.2832);x.fillStyle='#FFE14A';x.fill();x.lineWidth=lw*.8;x.strokeStyle=K;x.stroke();x.fillStyle=K;x.fillRect(ex-r*.22,cy-r*.8,r*.44,r*1.6);x.beginPath();x.moveTo(ex-s*r*1.5,cy-r*.15);x.lineTo(ex+s*r*1.5,cy-r*1.7);x.lineTo(ex-s*r*1.5,cy-r*1.9);x.closePath();x.fill()}return}for(const s of[-1,1]){x.beginPath();x.arc(cx+s*d,cy,r,0,6.2832);x.fillStyle=K;x.fill();if(small)continue;x.beginPath();x.arc(cx+s*d-r*.3,cy-r*.3,r*.3,0,6.2832);x.fillStyle=W;x.fill()}}
 function legs(cx,d,h,ph,w){w=(w||5)*1.5;for(let i=0;i<2;i++){const up=S.act==='walk'&&((S.leg+(ph||0))%2)===i;x.fillStyle=K;x.fillRect(cx-d+2*d*i-w/2+(up?Math.max(4,d*.3):0),-h-2,w,h+2-(up?Math.max(6,h*.5):0))}} // шаг: поднятая нога заметно короче и вынесена вперёд, опорная стоит
 function siphon(cx,by,w,h,ang){if(h<2)return;x.save();x.translate(cx,by);x.rotate(ang||0);Rc(-w/2,-h,w,h+4,2,B);E(0,-h,w*.62,w*.26,W);x.beginPath();x.ellipse(0,-h,w*.36,w*.13,0,0,6.2832);x.fillStyle=D;x.fill();x.restore()}
 function dots(L){x.fillStyle=D;for(const[a,b,r]of L){x.beginPath();x.arc(a,b,small?r*1.4:r,0,6.2832);x.fill()}}
