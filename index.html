@@ -859,6 +859,8 @@ function layout(){const ah=H-TOP-BOT,T=[],lab=26,O=ordOf(),n=O.length,more=n<max
  if(S.focus<0){const gx=14,gy=16;let best=null;for(let c=1;c<=sl;c++){const rows=Math.ceil(sl/c),r=Math.min((W-gx*(c+1))/(2*c),(ah-lab*rows-gy*(rows-1))/(2.16*rows));if(!best||r>best.r+.5)best={c,rows,r}}
   const{c,rows,r}=best,y0=TOP+(ah-(2.16*r*rows+lab*rows+gy*(rows-1)))/2,pos=q=>{const row=Math.floor(q/c),inRow=row===rows-1?sl-row*c:c;return{x:W/2+((q%c)-(inRow-1)/2)*(2*r+gx),y:y0+lab+r+row*(2.16*r+lab+gy)}};
   O.forEach((i,q)=>T[i]=Object.assign(pos(q),{R:r}));if(more)PLUS=Object.assign(pos(n),{R:r*.42})}
+ else if(S.dishes[S.focus]&&S.dishes[S.focus].battle){const big=Math.min(W/2-10,(ah-lab-30)/2),y0=TOP+(ah-(lab+2*big))/2; // в бою на экране только боевая чаша: остальные уезжают вниз, за край
+  for(const i of O)T[i]=i===S.focus?{x:W/2,y:y0+lab+big,R:big}:{x:W/2,y:H+300,R:30}}
  else{const k=n-1+(more?1:0),gap=k>3?12:22,th=Math.min(42,(W-24-(k-1)*gap)/(2*k)),gy=14,big=Math.min(W/2-10,(ah-lab-gy-22-th*2)/2),y0=TOP+(ah-(lab+2*big+gy+22+2*th))/2,tx=j=>W/2+(j-(k-1)/2)*(th*2+gap),ty=y0+lab+2*big+gy+22+th;let j=0;
   for(const i of O){if(i===S.focus)T[i]={x:W/2,y:y0+lab+big,R:big};else{T[i]={x:tx(j),y:ty,R:th};j++}}if(more)PLUS={x:tx(j),y:ty,R:th*.8}}
  return T}
